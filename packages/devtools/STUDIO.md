@@ -19,3 +19,9 @@ Verify with `bun run test:unit test/plan02.test.tsx`.
 Debugger → **Reverse debugging**. Start at the final decision. Backtrack shows the preceding recorded comparison or group with its operands. Return to outcome resets the cursor. Skipped checks, expired runs and unrecorded operands cannot be recovered.
 
 Verify with `bun run test:unit test/plan03.test.tsx`.
+
+### 4. Conditional watches
+
+Debugger → **Conditional watches**. Enter a constraint using a captured input path, operator and value. Arm to scan the last 50 rows and follow new inputs, even after switching views. A match triggers a notification. Disarm to remove the watch. Configuration can supply multiple constraints through watches. Runs without captured inputs are ignored.
+
+Verify with `bun run test:unit test/plan04.test.tsx`.

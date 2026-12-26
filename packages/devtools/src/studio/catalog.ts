@@ -3,6 +3,7 @@ import type { StudioProps } from "./ui";
 import Why from "./Why";
 import Fix from "./Fix";
 import Reverse from "./Reverse";
+import Watches from "./Watches";
 export const catalog: {
   tab: string;
   title: string;
@@ -14,4 +15,9 @@ catalog.push({
   title: "Reverse debugging",
   tab: "Debugger",
   component: Reverse,
+});
+catalog.push({
+  title: "Conditional watches",
+  tab: "Debugger",
+  component: Watches,
 });

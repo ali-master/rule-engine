@@ -1,3 +1,4 @@
+import { watches } from "./watch";
 import type { AssistantRequest } from "./Assistant";
 import { extensions, alerts } from "./plugins";
 import type { Extensions, DevtoolsPlugin } from "./plugins";
@@ -10,6 +11,7 @@ export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
   assistant?: (request: AssistantRequest) => Promise<unknown>;
+  watches?: import("@usex/rule-engine").Constraint[];
   plugins?: DevtoolsPlugin[];
   alerts?: Parameters<typeof alerts>[0];
   appearance?: Appearance;
@@ -57,6 +59,7 @@ export function createDevtools(options: DevtoolsConfig = {}) {
       options.enabled === false
         ? []
         : [
+            watches(options.watches),
             ...(options.plugins ?? []),
             ...(options.alerts ? [alerts(options.alerts)] : []),
           ],
