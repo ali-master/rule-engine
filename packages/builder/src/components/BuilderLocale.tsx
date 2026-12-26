@@ -14,11 +14,11 @@ export function BuilderLocale({
   dir?: "ltr" | "rtl";
 }) {
   return (
-    <LocaleContext.Provider value={messages}>
+    <LocaleContext value={messages}>
       <div lang={lang} dir={dir}>
         {children}
       </div>
-    </LocaleContext.Provider>
+    </LocaleContext>
   );
 }
 export function useLabels() {
