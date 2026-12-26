@@ -271,3 +271,9 @@ Verify with `bun run test:unit test/plan44.test.tsx`.
 Assistant → **AI rule review**. Paste a valid candidate and review the outbound diff and both definitions. Submit for a review of priority, boundaries, fallback behavior, regressions and missing tests. No input history is sent and no edits are applied.
 
 Verify with `bun run test:unit test/plan45.test.tsx`.
+
+### 46. Dynamic Island
+
+Choose dock.variant 'dynamic-island'. The launcher switches to a transient error or slow-call preview using performance.slowThreshold. Click to inspect, or wait four seconds for the compact status. Set dock.adaptive false to keep the compact shape. The checkout demo uses the new variant.
+
+Verify with `bun run test:unit test/plan46.test.tsx`.

@@ -37,6 +37,8 @@ export interface DevtoolsConfig extends RecordingOptions {
   openEditor?: (source: string) => void;
   target?: HTMLElement;
   dock?: {
+    variant?: "classic" | "dynamic-island";
+    adaptive?: boolean;
     position?: "bottom-center" | "bottom-left" | "bottom-right";
     offset?: number;
     draggable?: boolean;

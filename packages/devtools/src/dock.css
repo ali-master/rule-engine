@@ -1316,3 +1316,41 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
 .studio td.ok {
   background: color-mix(in srgb, var(--mint) 9%, transparent);
 }
+.launch[data-variant="dynamic-island"] {
+  border-radius: 50px;
+  padding: 5px 13px 5px 6px;
+  min-height: 44px;
+  background: linear-gradient(125deg, #2c2348, #13121df7);
+  border: 1px solid #625389;
+}
+.island {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 210px;
+  transition: width 0.4s cubic-bezier(0.22, 1.3, 0.33, 1);
+}
+.island strong,
+.island code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.island > .logo {
+  border-radius: 50%;
+}
+.island > svg {
+  margin-inline-start: auto;
+}
+.island:is(.error, .slow) {
+  width: min(310px, 75vw);
+  color: #ffc480;
+}
+.island.error {
+  color: #ff95ae;
+}
+.island.error .logo {
+  background: #bd4165;
+}
+.island.slow .logo {
+  background: #a96814;
+}

@@ -1,3 +1,4 @@
+import { Island } from "./Island";
 import { xray } from "./xray";
 import { catalog } from "./studio/catalog";
 import { Assistant } from "./Assistant";
@@ -372,6 +373,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
         </button>
       ) : !open ? (
         <button
+          data-variant={dock.variant}
           aria-label="Open Rule DevTools"
           title="Open Rule DevTools"
           className={`launch ${layout.position} ${dock.autoHide ? "hide" : ""}`}
@@ -381,26 +383,49 @@ function Dock({ recorder, options, sdk }: DockProps) {
           }}
           onClick={(e) => {
             if (!movedRef.current || !e.detail) {
+              if (
+                dock.variant === "dynamic-island" &&
+                latest &&
+                dock.adaptive !== false &&
+                (latest.error ||
+                  latest.duration >= (options.performance?.slowThreshold ?? 10))
+              ) {
+                setSelected(latest.key);
+                setTab("Rules");
+                setTool("");
+              }
               if (panel.mode === "popup") detach();
               else setOpen(true);
             }
             movedRef.current = false;
           }}
         >
-          <span className="logo">
-            <Layers />
-          </span>
-          <strong>Rule DevTools</strong>
-          {dock.showBadge !== false && (
-            <b className="count">{policies.length}</b>
-          )}
-          <i className={paused ? "off" : latest?.error ? "error" : ""} />
-          {live}
-          {dock.showActivity !== false && <Spark runs={runs} />}
-          {dock.showMetrics !== false && latest && (
-            <code>{milliseconds(latest.duration)} ms</code>
-          )}
-          <PanelBottomOpen />
+          {dock.variant === "dynamic-island" ? (
+            <Island
+              latest={dock.adaptive === false ? undefined : latest}
+              limit={options.performance?.slowThreshold ?? 10}
+              live={live}
+              count={dock.showBadge === false ? undefined : policies.length}
+            />
+          ) : (
+            <>
+              {" "}
+              <span className="logo">
+                <Layers />
+              </span>
+              <strong>Rule DevTools</strong>
+              {dock.showBadge !== false && (
+                <b className="count">{policies.length}</b>
+              )}
+              <i className={paused ? "off" : latest?.error ? "error" : ""} />
+              {live}
+              {dock.showActivity !== false && <Spark runs={runs} />}
+              {dock.showMetrics !== false && latest && (
+                <code>{milliseconds(latest.duration)} ms</code>
+              )}
+              <PanelBottomOpen />
+            </>
+          )}{" "}
         </button>
       ) : (
         <section

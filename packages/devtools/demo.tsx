@@ -193,6 +193,7 @@ if (params.get("view") === "inspector") void import("./inspector");
 else {
   const tools = createDevtools({
     environment: "checkout",
+    dock: { variant: "dynamic-island" },
     appearance: { theme: "midnight" },
     panel: { open: params.has("panel"), rememberLayout: true },
     recording: { captureInputs: true, captureOutputs: true },
