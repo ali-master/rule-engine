@@ -1001,3 +1001,12 @@ Pass `snapshot.trace` to TraceReplay to inspect steps. Call `await engine.recons
 ## Phase 23C — Conservative optimization
 
 Use `const { rule: candidate, removed, findings } = optimizeRule(rule)` with plain immutable JSON input. This removes adjacent identical deterministic built-in numeric comparisons or primitive equality checks on simple fields in each AND, OR or NONE. Repeating the same pure Boolean does not change those gates. It preserves annotated checks, messages, self references, dynamic facts, custom operators and route order. Do not change the operator registry between optimization and execution. Findings describe potential further improvements and are not applied. The decision should agree, but paths and counts can change. Run the policy tests and regression suite before adopting a revision.
+
+## Incremental evaluation
+
+Create one session per policy and caller with `const update = engine.incremental(rule)`.
+Pass a complete single input to `await update(input)` on each change. The normal trace
+marks reused comparisons with `reused: true`. Both resolved operands must match.
+Only built-in scalar equality and ordering checks without custom messages qualify.
+Facts, mutations and other operators still run when reached. Each session retains the
+latest eligible operand pair per visited path. Discard it to release data or change policy.

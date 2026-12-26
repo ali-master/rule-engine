@@ -1,3 +1,4 @@
+import { isComparison } from "./comparable";
 import { ObjectDiscovery } from "@root/services/object-discovery";
 import { operatorRegistry } from "@root/operators/registry";
 import { ConditionTypes } from "@root/enums";
@@ -20,6 +21,7 @@ export interface TraceStep {
   durationMs: number;
   operator?: string;
   field?: string;
+  reused?: boolean;
   actual?: unknown;
   expected?: unknown;
 }
@@ -44,7 +46,12 @@ export interface DecisionRecord {
   checks: RecordedCheck[];
   trace: ExecutionTrace;
 }
+export type ComparisonMemo = Map<
+  string,
+  { left: unknown; right: unknown; result: EvaluationResult }
+>;
 interface Recorder {
+  memo?: ComparisonMemo;
   capture?: RecordedCheck[];
   playback?: RecordedCheck[];
   onStep?: StepHandler;
@@ -294,6 +301,7 @@ export class Evaluator<T = any> {
     facts?: FactProviders,
     onStep?: StepHandler,
     capture?: RecordedCheck[],
+    memo?: ComparisonMemo,
   ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
     const result = await asyncResult(
@@ -306,6 +314,7 @@ export class Evaluator<T = any> {
           includeValues,
           onStep,
           capture,
+          memo,
           indexed: Array.isArray(rule.conditions),
         },
       ),
@@ -592,12 +601,35 @@ export class Evaluator<T = any> {
       criteria,
     );
 
-    const result = yield* this.runOperator(
-      constraint,
-      criteria,
-      fieldValue,
-      constraintValue,
-    );
+    const memo =
+      trace?.memo &&
+      !constraint.message &&
+      !constraint.field.startsWith("@fact:") &&
+      [fieldValue, constraintValue].every((v) =>
+        ["string", "number", "boolean"].includes(typeof v),
+      ) &&
+      isComparison(constraint.operator)
+        ? trace.memo
+        : undefined;
+    const hit = memo?.get(path);
+    const reused =
+      hit &&
+      Object.is(hit.left, fieldValue) &&
+      Object.is(hit.right, constraintValue);
+    const result = reused
+      ? ({ ...hit.result } as EvaluationResult<T>)
+      : yield* this.runOperator(
+          constraint,
+          criteria,
+          fieldValue,
+          constraintValue,
+        );
+    if (memo && !reused)
+      memo.set(path, {
+        left: fieldValue,
+        right: constraintValue,
+        result: { ...result },
+      });
     trace?.capture?.push(
       structuredClone({
         path,
@@ -613,6 +645,7 @@ export class Evaluator<T = any> {
       field: constraint.field,
       isPassed: result.isPassed,
       durationMs: performance.now() - start,
+      ...(reused ? { reused: true } : {}),
       ...(trace.includeValues
         ? { actual: fieldValue, expected: constraintValue }
         : {}),

@@ -10,15 +10,7 @@ import { RuleEngine } from "./rule-engine";
 
 import { Operators } from "@root/enums";
 
-import { operatorRegistry } from "@root/operators/registry";
-import {
-  NotEqualsOperator,
-  LessThanOrEqualsOperator,
-  LessThanOperator,
-  GreaterThanOrEqualsOperator,
-  GreaterThanOperator,
-  EqualsOperator,
-} from "@root/operators/implementations/comparison";
+import { isComparison } from "./comparable";
 import { detectConflicts } from "./conflicts";
 
 export function prioritize<T>(
@@ -262,24 +254,14 @@ export async function counterfactual(rule: RuleType, input: CriteriaObject) {
   const { result } = await RuleEngine.getInstance().trace(rule, candidate);
   return result.isPassed ? { changes, candidate, result } : null;
 }
-const comparable = new Map<string, Function>([
-  [Operators.Equals, EqualsOperator],
-  [Operators.NotEquals, NotEqualsOperator],
-  [Operators.GreaterThan, GreaterThanOperator],
-  [Operators.LessThan, LessThanOperator],
-  [Operators.GreaterThanOrEquals, GreaterThanOrEqualsOperator],
-  [Operators.LessThanOrEquals, LessThanOrEqualsOperator],
-]);
 export function optimizeRule(rule: RuleType) {
   const validation = RuleEngine.validate(rule);
   if (!validation.isValid) throw validation;
   const draft = structuredClone(rule);
   let removed = 0;
   function safe(check: Constraint) {
-    const expected = comparable.get(check.operator);
     return (
-      expected &&
-      operatorRegistry.get(check.operator)?.constructor === expected &&
+      isComparison(check.operator) &&
       /^\w+$/.test(check.field) &&
       !check.message &&
       !check.note &&

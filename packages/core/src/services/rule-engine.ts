@@ -185,6 +185,23 @@ export class RuleEngine {
     return this.evaluator.reconstruct(record);
   }
 
+  incremental(rule: RuleType) {
+    this.assertValid(rule);
+    const snapshot = structuredClone(rule);
+    const memo: import("./evaluator").ComparisonMemo = new Map();
+    return async (input: CriteriaObject) => {
+      if (Array.isArray(input)) throw new TypeError("Expected one input");
+      return this.evaluator.trace(
+        snapshot,
+        await this.mutator.mutate(input),
+        false,
+        this.config.facts,
+        undefined,
+        undefined,
+        memo,
+      );
+    };
+  }
   async trace<T = unknown>(
     rule: RuleType,
     criteria: CriteriaObject,
