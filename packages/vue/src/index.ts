@@ -6,7 +6,7 @@ import type {
   ExecutionTrace,
   CriteriaObject,
 } from "@usex/rule-engine";
-export function useRule(rule: Ref<RuleType>, input: Ref<CriteriaObject>) {
+function watchRule(rule: Ref<RuleType>, input: Ref<CriteriaObject>) {
   const pending = shallowRef(true);
   const trace = shallowRef<ExecutionTrace>();
   const error = shallowRef<unknown>();
@@ -33,3 +33,5 @@ export function useRule(rule: Ref<RuleType>, input: Ref<CriteriaObject>) {
   );
   return { pending, trace, error, stop };
 }
+
+export { watchRule as useRule };

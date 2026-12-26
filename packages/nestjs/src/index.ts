@@ -48,11 +48,9 @@ export class RulePipe implements PipeTransform {
   }
 }
 
+const createEngine = () => RuleEngine.getInstance();
 @Module({
-  providers: [
-    { provide: RuleEngine, useFactory: () => RuleEngine.getInstance() },
-    RuleGuard,
-  ],
+  providers: [{ provide: RuleEngine, useFactory: createEngine }, RuleGuard],
   exports: [RuleEngine, RuleGuard],
 })
 export class RuleEngineModule {}
