@@ -13,6 +13,7 @@ import Heat from "./Heat";
 import Machine from "./Machine";
 import Alternatives from "./Alternatives";
 import Branches from "./Branches";
+import Batch from "./Batch";
 export const catalog: {
   tab: string;
   title: string;
@@ -54,4 +55,9 @@ catalog.push({
   title: "Scenario branches",
   tab: "Playground",
   component: Branches,
+});
+catalog.push({
+  title: "Batch simulation",
+  tab: "Playground",
+  component: Batch,
 });

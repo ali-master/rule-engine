@@ -208,6 +208,7 @@
         "@usex/rule-engine-builder": "workspace:*",
         "@usex/rule-engine-testing": "workspace:*",
         "@usex/rule-engine-visualizer": "workspace:*",
+        "csv-parse": "^7.0.3",
         "lucide-react": "^1.66.0",
         "zod": "^4.1.8",
       },

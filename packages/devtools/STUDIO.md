@@ -79,3 +79,9 @@ Verify with `bun run test:unit test/plan12.test.tsx`.
 Playground → **Scenario branches**. Select a parent, edit a copy and fork. Each branch stores its own immutable input and rule version in this view. Select any node to revisit it or execute the active draft. Switching views discards the tree.
 
 Verify with `bun run test:unit test/plan13.test.tsx`.
+
+### 14. Batch simulation
+
+Playground → **Batch simulation**. Paste a JSON array or headered CSV. Numbers and true/false in CSV become typed values. Simulate up to 10,000 rows or 4 MiB. Results include outcome counts, elapsed time and the first 25 errors. Work yields between chunks.
+
+Verify with `bun run test:unit test/plan14.test.tsx`.

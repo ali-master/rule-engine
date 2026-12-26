@@ -23,7 +23,8 @@
     "@usex/rule-engine-builder": "workspace:*",
     "@usex/rule-engine-testing": "workspace:*",
     "lucide-react": "^1.66.0",
-    "zod": "^4.1.8"
+    "zod": "^4.1.8",
+    "csv-parse": "^7.0.3"
   },
   "peerDependencies": {
     "react": "^19.3.1",
