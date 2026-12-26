@@ -195,3 +195,26 @@ export function dependencies(rules: Readonly<Record<string, RuleType>>) {
   }
   return graph;
 }
+export function executionStats(traces: readonly ExecutionTrace[]): Highlights {
+  const totals = new Map<
+    string,
+    { count: number; passed: number; duration: number }
+  >();
+  for (const trace of traces)
+    for (const step of trace.steps) {
+      if (step.kind === "default") continue;
+      const row = totals.get(step.path) ?? { count: 0, passed: 0, duration: 0 };
+      row.count++;
+      row.passed += Number(step.isPassed);
+      row.duration += step.durationMs;
+      totals.set(step.path, row);
+    }
+  const highlights: Highlights = new Map();
+  for (const [path, { count, passed, duration }] of totals) {
+    highlights.set(path, {
+      tone: "neutral",
+      label: `${passed} passed · ${count - passed} failed · ${(duration / count).toFixed(2)} ms avg`,
+    });
+  }
+  return highlights;
+}

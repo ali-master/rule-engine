@@ -14,6 +14,7 @@ export { exportPng } from "./reports";
 export { exportPdf } from "./reports";
 export { exportMermaid } from "./reports";
 export { dependencies } from "./reports";
+export { executionStats } from "./reports";
 export { RuleVisualizer } from "./RuleVisualizer";
 export type { RuleVisualizerProps } from "./RuleVisualizer";
 export { VisualDiff } from "./VisualDiff";

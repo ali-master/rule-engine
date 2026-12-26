@@ -179,3 +179,7 @@ Use `exportMermaid(rule)` to return a Mermaid flowchart string. Place it in a me
 ## Phase 17H — Field dependency graph
 
 Render `<DependencyGraph rules={{ shipping, discount }} />` for a directed adjacency list from each field or dynamic fact to all policies consuming it. The dependencies helper returns a Map of names to sets. Literal comparison references beginning with $. are included. Expand local references first. The graph cannot infer hidden reads inside user callbacks or relationships between differently spelled paths.
+
+## Phase 17I — Execution statistics
+
+Pass `highlights={executionStats(traces)}` to RuleVisualizer for pass counts, failure counts and mean milliseconds per visited check. Each completed visit contributes once. Unvisited nodes and fallback markers do not contribute. Compare traces of the same revision and exclude debugger waits. Group timing includes children.

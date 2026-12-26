@@ -7,6 +7,7 @@ import {
   exportPng,
   exportPdf,
   exportMermaid,
+  executionStats,
   dependencies,
   coverageMap,
   compareGraphs,
@@ -107,4 +108,17 @@ it("indexes distinct consumers of shared fields and comparison references", () =
   });
   expect([...index.get("n")!]).toEqual(["one", "two"]);
   expect([...index.get("$.limit")!]).toEqual(["two"]);
+});
+it("averages only completed visits", () => {
+  const marks = executionStats([
+    trace,
+    {
+      ...trace,
+      steps: [{ ...trace.steps[0], isPassed: false, durationMs: 4 }],
+    },
+  ]);
+  expect(marks.get(trace.steps[0].path)?.label).toBe(
+    "1 passed · 1 failed · 3.00 ms avg",
+  );
+  expect(marks.get(trace.steps[1].path)?.label).toContain("3.00 ms");
 });
