@@ -10,6 +10,7 @@ export type EvaluationMode =
   | "matches"
   | "truth";
 export interface EvaluationEvent {
+  overridden?: boolean;
   id: number;
   engine: object;
   mode: EvaluationMode;
@@ -78,6 +79,14 @@ export function beginEvaluation(
   const start = performance.now();
   return new Observation(event, start);
 }
+type Override = (event: Readonly<EvaluationEvent>) => boolean | undefined;
+const overrides = new Set<Override>();
+export function registerDevelopmentOverride(handler: Override) {
+  overrides.add(handler);
+  return () => {
+    overrides.delete(handler);
+  };
+}
 export class Observation {
   constructor(
     readonly event: EvaluationEvent,
@@ -91,6 +100,18 @@ export class Observation {
       includeValues: true,
       indexed: Array.isArray(rule.conditions),
     };
+  }
+  decision<T>(value: T): T {
+    for (const handler of overrides) {
+      const flag = handler(this.event);
+      if (flag === undefined) continue;
+      this.event.overridden = true;
+      const result = () => ({ isPassed: flag, value: flag });
+      return this.finish(
+        (Array.isArray(value) ? value.map(result) : result()) as T,
+      );
+    }
+    return this.finish(value);
   }
   finish<T>(value: T) {
     notify({

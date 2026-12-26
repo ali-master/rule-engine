@@ -1,4 +1,7 @@
-import { observeEvaluations } from "@usex/rule-engine";
+import {
+  registerDevelopmentOverride,
+  observeEvaluations,
+} from "@usex/rule-engine";
 import type {
   TraceStep,
   RuleType,
@@ -9,6 +12,7 @@ import type {
 } from "@usex/rule-engine";
 
 export interface RecordingOptions {
+  allowOverrides?: boolean;
   captureState?: () => unknown;
   enabled?: boolean;
   environment?: string;
@@ -36,6 +40,7 @@ export interface Policy {
   rule: RuleType;
 }
 export interface Run extends Policy {
+  overridden?: boolean;
   application?: unknown;
   key: string;
   at: number;
@@ -357,6 +362,7 @@ export function createRecorder(config: RecordingOptions = {}) {
       const result = resultFor(e, i);
       runs.push({
         ...start.policy,
+        overridden: e.overridden,
         application: start.application,
         key: String(++serial),
         at: e.startedAt,
@@ -394,8 +400,23 @@ export function createRecorder(config: RecordingOptions = {}) {
     }
     commit(runs);
   }
+  const overrides = new Map<string, boolean>();
+  const stopOverride =
+    config.enabled !== false && config.allowOverrides
+      ? registerDevelopmentOverride((e) => {
+          if (!overrides.size) return;
+          const revision = fingerprint(clean(e.rule));
+          return overrides.get(registration(e, revision)?.id ?? revision);
+        })
+      : undefined;
   const off = config.enabled === false ? () => {} : observeEvaluations(observe);
   return {
+    override(id: string, value?: boolean) {
+      if (!stopOverride || disposed)
+        throw new Error("Development overrides are disabled");
+      if (value === undefined) overrides.delete(id);
+      else overrides.set(id, value);
+    },
     register,
     append(incoming: readonly Run[]) {
       if (disposed || snapshot.paused || config.enabled === false) return;
@@ -446,6 +467,8 @@ export function createRecorder(config: RecordingOptions = {}) {
     destroy() {
       disposed = true;
       off();
+      stopOverride?.();
+      overrides.clear();
       listeners.clear();
       pending.clear();
       registrations.clear();

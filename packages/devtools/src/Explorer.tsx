@@ -52,6 +52,7 @@ export function Outcome({ run }: { run: Run }) {
     <span
       className={run.error ? "bad" : run.trace.result.isPassed ? "ok" : "warn"}
     >
+      {run.overridden ? "Override · " : ""}
       {run.error ? "Error" : run.trace.result.isPassed ? "Matched" : "Fallback"}
     </span>
   );

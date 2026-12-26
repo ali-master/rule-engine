@@ -97,3 +97,9 @@ Verify with `bun run test:unit test/plan15.test.tsx`.
 Rules → **Rule X-ray**. Enable the overlay to see all visible elements marked with data-rule-id and their most recent recorded decision. Select a label to open its rule. Scroll, resize and DOM updates reposition labels. Hide overlays or unmount to remove them. inspector.xray enables this initially.
 
 Verify with `bun run test:unit test/plan16.test.tsx`.
+
+### 17. Live overrides
+
+Rules → **Live overrides**. Development clients only. Set allowOverrides to true behind your build-time development flag. Force a boolean match or fallback on a named policy with tools.override(id, true) or use the controls here. Pass undefined to restore. Applies after successful evaluate and compiled calls, including cached and batch results. Values become booleans. Original checks still run, caches stay intact, and overridden rows are labelled. Never enable on authorization or production paths.
+
+Verify with `bun run test:unit test/plan17.test.tsx`.

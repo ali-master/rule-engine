@@ -151,8 +151,7 @@ export class RuleEngine {
           obs,
         );
         const output = structuredClone(result);
-        obs?.finish(output);
-        return output;
+        return obs ? obs.decision(output) : output;
       } catch (error) {
         obs?.fail(error);
         throw error;
@@ -354,8 +353,7 @@ export class RuleEngine {
         if (this.cache.has(cacheKey)) {
           if (obs) obs.event.cache = "hit";
           const cached = this.cache.get(cacheKey);
-          obs?.finish(cached);
-          return cached;
+          return obs ? obs.decision(cached) : cached;
         }
       }
 
@@ -387,8 +385,7 @@ export class RuleEngine {
         }
       }
 
-      obs?.finish(result);
-      return result;
+      return obs ? obs.decision(result) : result;
     } catch (error) {
       obs?.fail(error);
       throw error;

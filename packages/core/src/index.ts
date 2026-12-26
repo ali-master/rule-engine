@@ -2,6 +2,7 @@ export {
   type EvaluationEvent,
   type EvaluationMode,
   observeEvaluations,
+  registerDevelopmentOverride,
 } from "./services/diagnostics";
 // Enums
 export * from "@root/enums";
