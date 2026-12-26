@@ -160,3 +160,26 @@ export async function evaluateComputed(
   }
   return RuleEngine.getInstance().trace(rule, { ...input, computed });
 }
+
+export function evaluateScheduled(
+  rule: RuleType,
+  input: CriteriaObject,
+  schedule: { start?: number; end?: number; enabled?: boolean },
+  now = Date.now(),
+) {
+  const { start, end, enabled = true } = schedule;
+  if (
+    !Number.isFinite(now) ||
+    (start !== undefined && !Number.isFinite(start)) ||
+    (end !== undefined && !Number.isFinite(end)) ||
+    (start !== undefined && end !== undefined && start >= end)
+  )
+    throw new RangeError("Invalid schedule");
+  if (
+    !enabled ||
+    (start !== undefined && now < start) ||
+    (end !== undefined && now >= end)
+  )
+    return Promise.resolve(null);
+  return RuleEngine.getInstance().trace(rule, input);
+}

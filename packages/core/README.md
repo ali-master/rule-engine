@@ -979,3 +979,7 @@ Call `await evaluateComputed(rule, input, { gross: x => x.price * x.qty, net: x 
 ## Phase 16H — Three-valued logic
 
 Call `await engine.truth(rule, input)` to ask whether any route matches. True and false indicate a definite answer. Null means unknown. An undefined field or unresolved comparison reference makes a leaf unknown, even for an existence check. Explicit null values are passed to operators. False dominates AND, true dominates OR and NONE negates OR. A known answer short-circuits. Unknown never selects a payload. Decide how to handle it explicitly. Ordinary evaluate is unchanged. Run `bun run test:unit test/policies.spec.ts`.
+
+## Phase 16I — Activation schedule
+
+Call `await evaluateScheduled(rule, input, { enabled: true, start, end }, now)` with epoch milliseconds. The optional clock defaults to Date.now(). Start is inclusive, end exclusive and absent bounds are open. Invalid bounds throw synchronously. A disabled or inactive rule resolves to null without loading facts. Active rules return a trace including any fallback. This gates calls, it does not schedule background jobs.

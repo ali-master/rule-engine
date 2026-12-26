@@ -5,6 +5,7 @@ import {
   Operators,
   expandRules,
   evaluateWindow,
+  evaluateScheduled,
   evaluateComputed,
   decide,
   chainRules,
@@ -142,4 +143,12 @@ it("uses three-valued AND, OR and NONE when inputs are missing", async () => {
     await engine.truth({ conditions: { none: checks } }, { x: 0 }),
   ).toBeNull();
   expect(await engine.truth(rule, {})).toBeNull();
+});
+it("runs scheduled policies only within inclusive start and exclusive end", async () => {
+  const schedule = { start: 5, end: 10 };
+  expect(await evaluateScheduled(rule, {}, schedule, 4)).toBeNull();
+  expect(await evaluateScheduled(rule, { x: 2 }, schedule, 5)).not.toBeNull();
+  expect(await evaluateScheduled(rule, {}, schedule, 10)).toBeNull();
+  expect(await evaluateScheduled(rule, {}, { enabled: false }, 6)).toBeNull();
+  expect(() => evaluateScheduled(rule, {}, { start: 10, end: 10 })).toThrow();
 });
