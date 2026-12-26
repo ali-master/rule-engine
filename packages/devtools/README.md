@@ -218,3 +218,5 @@ Install `@usex/rule-engine-ai` on your server. Import `createAssistant` from `@u
 ### Identity and retention
 
 Automatic IDs use the sanitized rule content. Masked-only changes can share a revision. Register stable IDs before the first evaluation to associate revisions. Compiled and incremental evaluators clone their rules, so a snapshot inherits metadata only when one registration has that revision. Replacing a registration is safe across hot reloads. History is capped at 1,000 runs by default (maximum 50,000). The policy catalog retains at most the greater of 100 or the configured history limit. A failed batch lists attempted rows and retains the original batch size.
+
+Use **Step through** in Playground for a fresh interactive evaluation. Next check advances one step, Continue finishes the traversal and Stop cancels before later checks. Leaving the view also releases a paused evaluator. This never pauses application requests. Use Debugger for recorded inputs whose providers are unavailable.

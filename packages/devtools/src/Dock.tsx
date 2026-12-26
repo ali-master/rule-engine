@@ -426,7 +426,11 @@ function Dock({ recorder, options, sdk }: DockProps) {
                   <button
                     key={name}
                     aria-pressed={tab === name}
-                    onClick={() => setTab(name)}
+                    onClick={() => {
+                      if (policy && ["Playground", "Assistant"].includes(name))
+                        setPolicyId(policy.id);
+                      setTab(name);
+                    }}
                   >
                     <Icon />
                     {t(name)}

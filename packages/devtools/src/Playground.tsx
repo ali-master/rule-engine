@@ -1,6 +1,6 @@
-import { useState, Suspense, lazy } from "react";
+import { useState, useRef, useEffect, Suspense, lazy } from "react";
 import { RuleEngine, Evaluator } from "@usex/rule-engine";
-import type { RuleType, ExecutionTrace } from "@usex/rule-engine";
+import type { TraceStep, RuleType, ExecutionTrace } from "@usex/rule-engine";
 import type { Run, Policy } from "./runtime";
 import { json } from "./model";
 import { Code } from "./Explorer";
@@ -31,11 +31,15 @@ function parse(raw: string): RuleType {
     throw new Error("Check rule conditions, operators and values");
   return rule;
 }
-export async function simulate(raw: string, data: string) {
+export async function simulate(
+  raw: string,
+  data: string,
+  onStep?: (step: Readonly<TraceStep>) => Promise<void>,
+) {
   const input = JSON.parse(data);
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new Error("Enter a JSON object for input");
-  return new Evaluator().trace(parse(raw), input, true);
+  return new Evaluator().trace(parse(raw), input, true, undefined, onStep);
 }
 function comparable(run: Run) {
   return {
@@ -65,13 +69,16 @@ export function Playground({
   const [result, setResult] = useState<ExecutionTrace>();
   const [diff, setDiff] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [paused, setPaused] = useState<Readonly<TraceStep>>();
+  const resume = useRef<(mode: "next" | "finish" | "stop") => void>(() => {});
+  useEffect(() => () => resume.current("stop"), []);
   function reset() {
     setError("");
     setResult(undefined);
     setDiff([]);
     setDraft(undefined);
   }
-  async function execute(edit = false) {
+  async function execute(edit = false, debug = false) {
     reset();
     try {
       if (edit) {
@@ -79,7 +86,25 @@ export function Playground({
         return;
       }
       setBusy(true);
-      const output = await simulate(raw, input);
+      let stepping = true;
+      const output = await simulate(
+        raw,
+        input,
+        debug
+          ? async (step) => {
+              if (!stepping) return;
+              setPaused(step);
+              const mode = await new Promise<"next" | "finish" | "stop">(
+                (resolve) => {
+                  resume.current = resolve;
+                },
+              );
+              setPaused(undefined);
+              if (mode === "stop") throw new Error("Sandbox stopped");
+              stepping = mode === "next";
+            }
+          : undefined,
+      );
       setResult(output);
       setDiff(
         changes(
@@ -108,6 +133,9 @@ export function Playground({
         <button disabled={busy} onClick={() => execute()}>
           Run sandbox
         </button>
+        <button disabled={busy} onClick={() => execute(false, true)}>
+          Step through
+        </button>
         <button disabled={busy} onClick={() => execute(true)}>
           Open in Builder
         </button>
@@ -123,6 +151,25 @@ export function Playground({
           Reset from selection
         </button>
       </div>
+      {paused && (
+        <div className="card">
+          <strong>
+            {paused.path} · {paused.isPassed ? "Passed" : "Failed"}
+          </strong>
+          <pre>
+            {json({
+              field: paused.field,
+              actual: paused.actual,
+              expected: paused.expected,
+            })}
+          </pre>
+          <div className="tools">
+            <button onClick={() => resume.current("next")}>Next check</button>
+            <button onClick={() => resume.current("finish")}>Continue</button>
+            <button onClick={() => resume.current("stop")}>Stop</button>
+          </div>
+        </div>
+      )}
       {error && (
         <p role="alert" className="bad">
           {error}
@@ -174,13 +221,7 @@ export function Playground({
             .reverse()
             .filter((r) => r.key !== base.key)
             .map((r) => (
-              <details key={r.key}>
-                <summary>
-                  #{r.key} · {r.environment} · {r.name} ·{" "}
-                  {(r.duration - base.duration).toFixed(2)} ms
-                </summary>
-                <Delta a={base} b={r} />
-              </details>
+              <Comparison key={r.key} base={base} r={r} />
             ))}
         </>
       )}
@@ -192,5 +233,19 @@ function Delta({ a, b }: { a: Run; b: Run }) {
     <pre>
       {changes(comparable(a), comparable(b)).join("\n") || "No changes"}
     </pre>
+  );
+}
+
+function Comparison({ base, r }: { base: Run; r: Run }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <details onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      {" "}
+      <summary>
+        #{r.key} · {r.environment} · {r.name} ·{" "}
+        {(r.duration - base.duration).toFixed(2)} ms
+      </summary>
+      {expanded && <Delta a={base} b={r} />}
+    </details>
   );
 }
