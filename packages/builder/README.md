@@ -716,3 +716,7 @@ Render `<RuleAssistant rule={rule} ask={ask} onApply={setRule} />` next to the e
 ## Phase 18A — Schema-driven fields
 
 Use `<TreeRuleBuilder fields={schemaFields(schema)} />`. Object properties become nested JSON paths. String, integer, number, boolean, object and array leaves map to field controls. String date formats use date controls. Title, description and enum options are propagated. Use resolved acyclic property schemas with simple ASCII identifiers. Resolve references and unions before calling. The adapter does not validate inputs against the schema. Run `bun run test:unit tests/authoring.test.tsx` here for the authoring helpers.
+
+## Phase 18B — Autocomplete
+
+Use `autocomplete(schemaFields(schema), searchText)` on input change. It returns matching fields with compatible operators and enumerated values. Case-insensitive path and label matches come first with all choices. Other rows contain only matching operator names, labels or value labels. An empty query returns all options. Pass the chosen field to SmartValueInput or use the results in your own combobox.

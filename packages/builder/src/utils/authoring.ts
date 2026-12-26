@@ -1,4 +1,6 @@
 import type { FieldConfig } from "../types";
+
+import { getOperatorsForFieldType } from "./operators";
 interface FieldSchema {
   type?: string;
   title?: string;
@@ -45,4 +47,33 @@ export function schemaFields(schema: FieldSchema): FieldConfig[] {
   }
   visit(schema, "$");
   return fields;
+}
+export function autocomplete(fields: readonly FieldConfig[], query: string) {
+  const key = query.trim().toLowerCase();
+  return fields
+    .map((field) => {
+      const operators = getOperatorsForFieldType(field.type);
+      const values = field.values ?? [];
+      const matches = [field.name, field.label ?? ""].some((s) =>
+        s.toLowerCase().includes(key),
+      );
+      return {
+        field,
+        operators: matches
+          ? operators
+          : operators.filter((op) =>
+              [op.label ?? "", op.name].some((v) =>
+                v.toLowerCase().includes(key),
+              ),
+            ),
+        values: matches
+          ? values
+          : values.filter((v) => v.label.toLowerCase().includes(key)),
+        matches,
+      };
+    })
+    .filter(
+      (item) => item.matches || item.operators.length || item.values.length,
+    )
+    .sort((a, b) => Number(b.matches) - Number(a.matches));
 }

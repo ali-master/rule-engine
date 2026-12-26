@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
-import { schemaFields } from "../src/utils/authoring";
+import { schemaFields, autocomplete } from "../src/utils/authoring";
+
 const fields = schemaFields({
   properties: {
     account: {
@@ -16,4 +17,13 @@ it("derives nested field types and enum choices", () => {
   expect(() =>
     schemaFields({ properties: { "dot.name": { type: "string" } } }),
   ).toThrow();
+});
+it("suggests matching enum values and compatible operators", () => {
+  expect(autocomplete(fields, "gold")[0].values).toEqual([
+    { value: "Gold", label: "Gold" },
+  ]);
+  expect(
+    autocomplete(fields, "greater-than").map((row) => row.field.type),
+  ).toContain("number");
+  expect(autocomplete(fields, "account.age")[0].field.label).toBe("Age");
 });
