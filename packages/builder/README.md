@@ -732,3 +732,7 @@ Create `const blocks = ruleBlocks(localStorage)`. Use `blocks.save("eligible", g
 ## Phase 18E — Bulk editing
 
 Call `editChecks(rule, (check, path) => selected.has(path) ? { ...check, field: "tier" } : check)` and pass the result to the store's setRule once. Each leaf in AND, OR or NONE receives its JSON path. Return a replacement or the original check. The helper clones the input and validates the whole draft. Errors abort the edit before it reaches the store.
+
+## Phase 18F — Inline documentation
+
+Use the Author note field on a constraint in the tree or standard editor. The optional note string travels with the rule JSON independently from the evaluation message. Clearing the field omits the note on JSON export. Do not put secrets in notes. Run the authoring tests to verify read-only display.

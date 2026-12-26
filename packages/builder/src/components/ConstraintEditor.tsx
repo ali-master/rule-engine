@@ -37,9 +37,9 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
     }
   };
 
-  const handleMessageChange = (message: string) => {
+  const handleTextChange = (key: "message" | "note", text: string) => {
     if (onUpdate) {
-      onUpdate({ ...constraint, message: message || undefined });
+      onUpdate({ ...constraint, [key]: text || undefined });
     }
   };
 
@@ -102,6 +102,16 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
               </div>
             </div>
 
+            <label>
+              Author note
+              <Input
+                value={constraint.note ?? ""}
+                disabled={readOnly}
+                onChange={(event) =>
+                  handleTextChange("note", event.target.value)
+                }
+              />
+            </label>
             <div className="space-y-2">
               <Label
                 htmlFor={`${path}-message`}
@@ -113,7 +123,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
               <Input
                 id={`${path}-message`}
                 value={constraint.message || ""}
-                onChange={(e) => handleMessageChange(e.target.value)}
+                onChange={(e) => handleTextChange("message", e.target.value)}
                 placeholder="Custom error message"
                 disabled={readOnly}
               />

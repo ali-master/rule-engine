@@ -133,6 +133,7 @@ export type OperatorsType =
   | Operators.NotTruthy;
 
 export interface Constraint {
+  note?: string;
   /**
    * The field to evaluate.
    * @example "name"

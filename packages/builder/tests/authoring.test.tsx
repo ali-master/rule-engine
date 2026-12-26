@@ -7,6 +7,9 @@ import {
   editChecks,
   autocomplete,
 } from "../src/utils/authoring";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ConstraintEditor } from "../src/components/ConstraintEditor";
 
 const fields = schemaFields({
   properties: {
@@ -79,4 +82,23 @@ it("applies nested bulk edits as one validated draft", async () => {
       throw new Error("stop");
     }),
   ).toThrow("stop");
+});
+it("shows an author note without exposing it in a failure message", async () => {
+  const check = {
+    field: "role",
+    operator: Operators.Equals,
+    value: "admin",
+    note: "Review quarterly",
+  };
+  expect(
+    renderToStaticMarkup(
+      <ConstraintEditor path="test" constraint={check} readOnly />,
+    ),
+  ).toContain("Review quarterly");
+  expect(
+    await RuleEngine.getInstance().evaluate(
+      { conditions: { and: [check] } },
+      { role: "user" },
+    ),
+  ).not.toHaveProperty("message", "Review quarterly");
 });

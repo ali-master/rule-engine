@@ -115,10 +115,10 @@ export const TreeConstraintEditor: React.FC<TreeConstraintEditorProps> = ({
     setIsValueValid(value !== undefined && value !== "");
   };
 
-  const handleMessageChange = (message: string) => {
+  const handleTextChange = (key: "message" | "note", text: string) => {
     const updated = {
       ...localConstraint,
-      message: message || undefined,
+      [key]: text || undefined,
     };
     setLocalConstraint(updated);
     onUpdate(updated);
@@ -390,6 +390,14 @@ export const TreeConstraintEditor: React.FC<TreeConstraintEditorProps> = ({
           </div>
         )}
 
+        <label>
+          Author note
+          <Input
+            value={localConstraint.note ?? ""}
+            disabled={readOnly}
+            onChange={(event) => handleTextChange("note", event.target.value)}
+          />
+        </label>
         {/* Error Message */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -402,7 +410,7 @@ export const TreeConstraintEditor: React.FC<TreeConstraintEditorProps> = ({
             <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               value={localConstraint.message || ""}
-              onChange={(e) => handleMessageChange(e.target.value)}
+              onChange={(e) => handleTextChange("message", e.target.value)}
               placeholder="Custom error message when this rule fails"
               disabled={readOnly}
               className="pl-10"
