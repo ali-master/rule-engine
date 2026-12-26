@@ -265,3 +265,9 @@ Verify with `bun run test:unit test/plan43.test.tsx`.
 Assistant → **AI performance advisor**. Review aggregated timings and a masked rule. Ask for an optimization draft. Load its validated response, inspect it and explicitly benchmark current and proposed rules on one local input. Measurements and validation do not prove equivalence.
 
 Verify with `bun run test:unit test/plan44.test.tsx`.
+
+### 45. AI rule review
+
+Assistant → **AI rule review**. Paste a valid candidate and review the outbound diff and both definitions. Submit for a review of priority, boundaries, fallback behavior, regressions and missing tests. No input history is sent and no edits are applied.
+
+Verify with `bun run test:unit test/plan45.test.tsx`.
