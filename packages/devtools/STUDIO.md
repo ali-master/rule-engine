@@ -199,3 +199,9 @@ Verify with `bun run test:unit test/plan32.test.tsx`.
 Sessions → **Mutation testing**. Choose a rule and save passing fixtures for its selected revision. Test comparator inversions and numeric boundary shifts one at a time. Survived means all assertions still pass. Baseline failures stop the test. Invalid or failing evaluations are listed separately.
 
 Verify with `bun run test:unit test/plan33.test.tsx`.
+
+### 34. Property testing
+
+Playground → **Property testing**. Use fast-check to generate 100 repeatable inputs from flat string, boolean or integer fields with optional min/max bounds. Set expectedPass to a boolean for an invariant, or omit it to check repeatability. Seed 42 and a shrunk counterexample are returned on failure.
+
+Verify with `bun run test:unit test/plan34.test.tsx`.
