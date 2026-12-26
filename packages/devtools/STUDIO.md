@@ -289,3 +289,9 @@ Verify with `bun run test:unit test/plan47.test.tsx`.
 Overview → **Split workspace**. Open this view or start here with workspace.splitView true. Toggle pane buttons, drag titles to exchange positions or click a title to move it to the front. Adjust the divider with the slider. Narrow panes stack automatically. All panes share the selected execution.
 
 Verify with `bun run test:unit test/plan48.test.tsx`.
+
+### 49. Workspace presets
+
+In Overview → Split workspace, select debugging, performance, testing, authoring, monitoring or minimal. Set workspace.preset and workspace.splitView for startup. With workspace.rememberLayout enabled, custom pane order and divider size persist separately for each preset in localStorage. Restore resets the active preset.
+
+Verify with `bun run test:unit test/plan49.test.tsx`.

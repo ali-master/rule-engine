@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { restore, presets } from "../workspace";
+import type { Preset } from "../workspace";
+import { useState, useEffect } from "react";
 import { Monitor } from "../Monitor";
 import { Profiler } from "../Profiler";
 import { Replay } from "../Replay";
@@ -29,8 +31,30 @@ export default function Desk({
   options,
   inspect,
 }: StudioProps) {
-  const [list, setList] = useState<Pane[]>(["Checks", "Replay", "Timeline"]);
-  const [split, setSplit] = useState(50);
+  const remember = options.workspace?.rememberLayout;
+  const [preset, setPreset] = useState<Preset>(
+    options.workspace?.preset ?? "debugging",
+  );
+  const [initial] = useState(() => restore(preset, remember));
+  const [list, setList] = useState(initial.list);
+  const [split, setSplit] = useState(initial.split);
+  useEffect(() => {
+    if (remember)
+      try {
+        localStorage.setItem(
+          `usex.desk.${preset}`,
+          JSON.stringify({ list, split }),
+        );
+      } catch {
+        /* optional */
+      }
+  }, [remember, preset, list, split]);
+  function choose(name: Preset, reset = false) {
+    const layout = restore(name, remember && !reset);
+    setPreset(name);
+    setList(layout.list);
+    setSplit(layout.split);
+  }
   const threshold = options.performance?.slowThreshold ?? 10;
   function panel(name: Pane) {
     if (!policy) return <p>Select a policy</p>;
@@ -58,6 +82,18 @@ export default function Desk({
   }
   return (
     <>
+      <div className="tools">
+        {(Object.keys(presets) as Preset[]).map((name) => (
+          <button
+            key={name}
+            aria-pressed={preset === name}
+            onClick={() => choose(name)}
+          >
+            {name}
+          </button>
+        ))}
+        <button onClick={() => choose(preset, true)}>Restore</button>
+      </div>
       <div className="tools">
         {panes.map((k) => (
           <button
