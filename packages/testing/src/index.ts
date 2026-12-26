@@ -109,3 +109,29 @@ export async function generateCases(
   }
   return scenarios;
 }
+
+export function boundaryInputs(
+  rule: RuleType,
+  seed: CriteriaObject = {},
+  step = 1,
+) {
+  if (!Number.isFinite(step) || step <= 0)
+    throw new RangeError("Invalid boundary step");
+  return checks(rule).leaves.flatMap(({ check, path }) => {
+    const bounds = Array.isArray(check.value) ? check.value : [check.value];
+    return bounds.flatMap((bound) => {
+      if (typeof bound !== "number") return [];
+      const values = [bound - step, bound, bound + step];
+      if (
+        values.some((value) => !Number.isFinite(value)) ||
+        new Set(values).size < 3
+      )
+        throw new RangeError("Choose a representable step");
+      return values.map((value) => ({
+        path,
+        value,
+        input: sample(seed, check.field, value),
+      }));
+    });
+  });
+}

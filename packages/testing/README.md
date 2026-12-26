@@ -36,3 +36,7 @@ Supply one or more named cases with structured-cloneable inputs. Runs are sequen
 ## Phase 19A — Automatic scenarios
 
 Use `await generateCases(rule, seed)` to vary one literal numeric, string or boolean check at a time against the seed. It records current results for regression review. Review expectations independently before accepting them. Dynamic references, object and absent values are skipped. Use simple field names or dotted JSON paths without arrays. Unsafe or incompatible paths throw. The generator executes the policy, so supply safe providers. Run `bun run test:unit` for all phase 19 examples.
+
+## Phase 19B — Boundaries
+
+Use `boundaryInputs(rule, seed, 0.01)` for the values below, at and above each numeric literal or array member. Each record includes path, value and input. Default step is 1. Choose a positive, representable increment for the domain. This helper generates inputs only. Assert outcomes independently.

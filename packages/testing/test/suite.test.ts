@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
-import { runSuite, generateCases } from "../src";
+import { runSuite, generateCases, boundaryInputs } from "../src";
 
 const rule = {
   conditions: {
@@ -57,4 +57,10 @@ it("generates reproducible literal samples and rejects unsafe keys", async () =>
       },
     }),
   ).rejects.toThrow();
+});
+it("samples both sides of numeric thresholds", () => {
+  expect(boundaryInputs(rule, {}, 0.5).map((x) => x.input.x)).toEqual([
+    0.5, 1, 1.5,
+  ]);
+  expect(() => boundaryInputs(rule, {}, 0)).toThrow();
 });
