@@ -1,3 +1,4 @@
+import { shouldPause } from "./reports";
 import { useState, useRef, useEffect } from "react";
 import { RuleEngine } from "@usex/rule-engine";
 import type { TraceStep, RuleType, CriteriaObject } from "@usex/rule-engine";
@@ -9,6 +10,7 @@ export function RuleDebugger({
   rule: RuleType;
   input: CriteriaObject;
 }) {
+  const [paths, setPaths] = useState("");
   const [steps, setSteps] = useState<Readonly<TraceStep>[]>([]);
   const [cursor, setCursor] = useState(-1);
   const [pending, setPending] = useState(false);
@@ -29,6 +31,7 @@ export function RuleDebugger({
     setPending(true);
     setCursor(-1);
     setMessage("Running");
+    const breakpoints = new Set(paths.split(",").map((text) => text.trim()));
     let continuing = false;
     const history: Readonly<TraceStep>[] = [];
     try {
@@ -36,7 +39,7 @@ export function RuleDebugger({
         onStep: async (step) => {
           controller.signal.throwIfAborted();
           history.push(step);
-          if (continuing) return;
+          if (!shouldPause(step.path, continuing, breakpoints)) return;
           setSteps([...history]);
           setCursor(history.length - 1);
           setMessage("Paused");
@@ -78,6 +81,14 @@ export function RuleDebugger({
   }
   return (
     <section aria-label="Rule debugger">
+      <label>
+        Breakpoints
+        <input
+          disabled={pending}
+          value={paths}
+          onChange={(event) => setPaths(event.target.value)}
+        />
+      </label>
       <button type="button" disabled={pending} onClick={start}>
         Start
       </button>

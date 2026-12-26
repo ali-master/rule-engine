@@ -145,3 +145,7 @@ The controlled editor emits a new validated rule. It has no persistence. Use `ed
 ## Phase 17A — Step debugger
 
 Render `<RuleDebugger rule={rule} input={input} />` with a stable JSON snapshot. Start runs one input. Each completed check, group and fallback pauses execution. Next advances, Back inspects history without undoing effects, Continue skips remaining pauses and Stop requests cancellation at the next step. In-flight external work cannot be undone. Unmounting releases a paused run. Output is visible to the viewer. Use uninterrupted traces for timing measurements. The pause, resume and rejection tests are in core/test/trace.spec.ts.
+
+## Phase 17B — Breakpoints
+
+In RuleDebugger enter comma-separated step paths such as `$.conditions.and[1], $.default` before Start. Continue runs until the next listed step completes. Next always pauses. A skipped branch cannot trigger a breakpoint. Use exact paths from the current revision. Run `bun run test:unit tests/reports.test.ts` for the debugging and report helpers.
