@@ -5,6 +5,7 @@ import {
   Operators,
   expandRules,
   evaluateWindow,
+  evaluateComputed,
   decide,
   chainRules,
 } from "@root";
@@ -105,4 +106,18 @@ it("excludes the lower bound and future events and filters before counting", asy
   await expect(
     evaluateWindow(count, {}, [], { now: 10, duration: 0 }),
   ).rejects.toThrow();
+});
+it("derives ordered fields without changing the source", async () => {
+  const input = { price: 20, count: 3 };
+  const total = {
+    conditions: {
+      and: [{ field: "$.computed.net", operator: Operators.Equals, value: 55 }],
+    },
+  };
+  const result = await evaluateComputed(total, input, {
+    gross: (data) => data.price * data.count,
+    net: async (data) => data.computed.gross - 5,
+  });
+  expect(result.result.isPassed).toBe(true);
+  expect(input).not.toHaveProperty("computed");
 });

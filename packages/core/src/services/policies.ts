@@ -148,3 +148,15 @@ export async function evaluateWindow(
     window: { events: selected, count: selected.length },
   });
 }
+
+export async function evaluateComputed(
+  rule: RuleType,
+  input: CriteriaObject,
+  fields: Readonly<Record<string, (data: Readonly<CriteriaObject>) => unknown>>,
+) {
+  const computed = Object.create(null) as CriteriaObject;
+  for (const [name, calculate] of Object.entries(fields)) {
+    computed[name] = await calculate({ ...input, computed: { ...computed } });
+  }
+  return RuleEngine.getInstance().trace(rule, { ...input, computed });
+}

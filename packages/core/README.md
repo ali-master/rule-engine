@@ -971,3 +971,7 @@ Call `await scoreRules([{ rule: frequent, weight: 5 }, { rule: late, weight: -2 
 ## Phase 16F — Event windows
 
 Call `await evaluateWindow(rule, input, events, { now, duration: 60000, where: eligible })` with epoch milliseconds and events shaped as `{ at, data }`. It retains events in (now − duration, now] in supplied order. Optional where evaluates each event's data for a route match. Use `$.window.count` and `$.window.events` in the final rule. The window key is reserved. The return is an execution trace. Supply complete histories and deduplicate upstream. No events persist between calls.
+
+## Phase 16G — Computed fields
+
+Call `await evaluateComputed(rule, input, { gross: x => x.price * x.qty, net: x => x.computed.gross - x.discount })`. Reference `$.computed.net` inside the rule. Trusted application callbacks run in Object.entries order before engine mutations. Each receives prior fields in the reserved computed object. Callbacks can return promises and should treat nested inputs as read-only. Failures reject. The return is an execution trace. No expression strings execute.
