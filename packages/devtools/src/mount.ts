@@ -20,6 +20,7 @@ export interface DevtoolsConfig extends RecordingOptions {
     executionFlash?: boolean;
   };
   history?: import("./history").HistoryOptions;
+  workspace?: { splitView?: boolean };
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];

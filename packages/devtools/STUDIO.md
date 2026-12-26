@@ -283,3 +283,9 @@ Verify with `bun run test:unit test/plan46.test.tsx`.
 Set dock.widgets to an array of 'runs', 'errors', 'latency', 'cache' and 'watched'. Add dock.watchedIds for rule-level counters. The collapsible widget tray stays visible while the main panel is closed. Latency uses the last 16 calls.
 
 Verify with `bun run test:unit test/plan47.test.tsx`.
+
+### 48. Split workspace
+
+Overview → **Split workspace**. Open this view or start here with workspace.splitView true. Toggle pane buttons, drag titles to exchange positions or click a title to move it to the front. Adjust the divider with the slider. Narrow panes stack automatically. All panes share the selected execution.
+
+Verify with `bun run test:unit test/plan48.test.tsx`.

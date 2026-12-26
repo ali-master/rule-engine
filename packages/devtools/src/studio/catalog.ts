@@ -44,6 +44,7 @@ import Draft from "./Draft";
 import Causes from "./Causes";
 import Advisor from "./Advisor";
 import Review from "./Review";
+import Desk from "./Desk";
 export const catalog: {
   tab: string;
   title: string;
@@ -185,3 +186,4 @@ catalog.push({
   component: Advisor,
 });
 catalog.push({ title: "AI rule review", tab: "Assistant", component: Review });
+catalog.push({ title: "Split workspace", tab: "Overview", component: Desk });

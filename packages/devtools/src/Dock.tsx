@@ -124,7 +124,9 @@ function Dock({ recorder, options, sdk }: DockProps) {
   );
 
   const [marks, setMarks] = useState<string[]>([]);
-  const [tool, setTool] = useState("");
+  const [tool, setTool] = useState(
+    options.workspace?.splitView ? "Split workspace" : "",
+  );
   const tools = catalog.filter((t) => t.tab === tab);
   const activeTool = tools.find((t) => t.title === tool);
   const [offset, setOffset] = useState({ x: 0, y: 0 });

@@ -1384,3 +1384,37 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
   background: var(--mint);
   border-radius: 2px;
 }
+.desk {
+  display: grid;
+  gap: 12px;
+}
+.desk > section {
+  min-width: 0;
+  padding: 12px;
+  max-height: 58vh;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  container: workspace/inline-size;
+}
+.desk > section:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.desk .handle {
+  position: sticky;
+  top: 0;
+  cursor: grab;
+  color: var(--accent);
+  background: var(--soft);
+  margin-bottom: 10px;
+  z-index: 2;
+}
+@container workspace (max-width:680px) {
+  .desk {
+    display: block;
+  }
+  .desk > section {
+    margin-bottom: 12px;
+  }
+}
