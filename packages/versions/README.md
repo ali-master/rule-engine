@@ -65,3 +65,13 @@ policies/access/v2.rule.json and opens a draft GitHub PR. Returns its URL.
 Use a trusted repository configuration, an authenticated Octokit client and
 explicit write authorization. It never merges. Existing paths conflict.
 API failures propagate and may leave a branch to inspect before retrying.
+
+## Remote distribution
+
+Publish JSON `{version,envelope:signRule(rule,JSON.stringify([context,version]),privateKey)}`
+using immutable positive revisions. Create remotePolicy({endpoint,context,key})
+with a trusted HTTPS endpoint, tenant-specific context and pinned public key.
+Call refresh() on startup and on updates. Concurrent calls share a request.
+evaluate(input) requires a verified active rule. Download, signature or rollback
+errors leave the old rule running. An equal revision is a no-op. Use send to
+inject authenticated fetch. Bound response size upstream and monitor version().

@@ -9,7 +9,11 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { RuleEngine } from "@usex/rule-engine";
-import type { RuleType, ExecutionTrace } from "@usex/rule-engine";
+import type {
+  RuleType,
+  ExecutionTrace,
+  CriteriaObject,
+} from "@usex/rule-engine";
 
 import type { KeyObject } from "node:crypto";
 
@@ -371,4 +375,66 @@ export async function proposePolicy(
     draft: true,
   });
   return pr.data.html_url;
+}
+export interface Release {
+  version: number;
+  envelope: ReturnType<typeof signRule>;
+}
+export interface Distribution {
+  endpoint: string;
+  context: string;
+  key: KeyObject;
+  send?: typeof fetch;
+}
+function runtime(
+  { endpoint, context, key, send = fetch }: Distribution,
+  initial?: Release,
+  persist?: (release: Release) => Promise<void>,
+) {
+  const url = new URL(endpoint);
+  if (!context || url.protocol !== "https:" || url.username || url.password)
+    throw new Error("Invalid distribution configuration");
+  function prepare(release: Release) {
+    const version = revision(release.version);
+    const rule = verifyRule(
+      release.envelope,
+      JSON.stringify([context, version]),
+      key,
+    );
+    return { version, run: RuleEngine.getInstance().compile(rule) };
+  }
+  let active = initial ? prepare(initial) : undefined;
+  let pending: Promise<number> | undefined;
+  async function refresh() {
+    const response = await send(url, {
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error(`Distribution HTTP ${response.status}`);
+    const release: Release = await response.json();
+    const next = prepare(release);
+    if (active && next.version < active.version)
+      throw new Error("Stale revision");
+    if (next.version === active?.version) return active.version;
+    await persist?.(release);
+    active = next;
+    return next.version;
+  }
+  return {
+    version: () => active?.version,
+    refresh() {
+      pending ??= refresh().finally(() => {
+        pending = undefined;
+      });
+      return pending;
+    },
+    async evaluate(input: CriteriaObject) {
+      if (!active) throw new Error("No verified policy");
+      return active.run(input);
+    },
+  };
+}
+export function remotePolicy(config: Distribution) {
+  return runtime(config);
 }

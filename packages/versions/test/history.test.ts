@@ -11,6 +11,7 @@ import {
   signRule,
   RuleVersions,
   rollout,
+  remotePolicy,
   redactTrace,
   proposePolicy,
   observeDecision,
@@ -214,4 +215,36 @@ it("proposes validated immutable revisions via a draft pull request", async () =
   expect(pulls.create).toHaveBeenCalledWith(
     expect.objectContaining({ draft: true, base: "main" }),
   );
+});
+const keys = generateKeyPairSync("ed25519");
+const release = (version: number) => ({
+  version,
+  envelope: signRule(
+    {
+      conditions: {
+        and: [{ field: "x", operator: Operators.Equals, value: 1 }],
+      },
+    },
+    JSON.stringify(["scope", version]),
+    keys.privateKey,
+  ),
+});
+const config = {
+  endpoint: "https://example.test/active",
+  context: "scope",
+  key: keys.publicKey,
+};
+it("activates only verified newer remote policies", async () => {
+  let body = release(2);
+  const remote = remotePolicy({
+    ...config,
+    send: async () => Response.json(body),
+  });
+  await expect(remote.evaluate({})).rejects.toThrow("No verified");
+  expect(await remote.refresh()).toBe(2);
+  body = release(1);
+  await expect(remote.refresh()).rejects.toThrow("Stale");
+  body.version = 3;
+  await expect(remote.refresh()).rejects.toThrow("context");
+  expect((await remote.evaluate({ x: 1 })).isPassed).toBe(true);
 });
