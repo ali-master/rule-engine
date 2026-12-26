@@ -1014,3 +1014,5 @@ latest eligible operand pair per visited path. Discard it to release data or cha
 ### Evaluation diagnostics
 
 Use `const stop = observeEvaluations(event => { /* handle synchronously */ })` during development and call `stop()` on teardown. Start, complete and error events share an ID. The callback has trusted access to the original objects, including inputs, rules and outputs. Treat them as read-only, sanitize before retaining, and avoid reentering the engine. A cache hit has no steps. A batch has one steps array per evaluated input. Compiled plans, trace, capture, incremental, truth and matches are observed without rerunning operators. Truth uses three-valued logic and reports the result without a condition trace. No UI dependency is required. Run `bun run test:unit test/diagnostics.spec.ts`.
+
+When a batch rejects during evaluation, the diagnostic error event includes the completed prefix in `result`. The final attempted row may have partial steps. The application promise still rejects with the original error.

@@ -234,7 +234,8 @@ export class Evaluator<T = any> {
         observation,
       );
     if (!Array.isArray(criteria)) return run(criteria);
-    const results = [];
+    const results: EvaluationResult<T>[] = [];
+    if (observation) observation.event.result = results;
     for (const input of criteria) results.push(await run(input));
     return results;
   }

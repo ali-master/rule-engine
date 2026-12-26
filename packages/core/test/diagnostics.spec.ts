@@ -66,3 +66,34 @@ it("captures real fact timing and preserves explicit traces without replay", asy
     engine.configure({});
   }
 });
+it("retains completed rows if a later provider fails", async () => {
+  const engine = RuleEngine.getInstance();
+  const fact = vi
+    .fn()
+    .mockResolvedValueOnce(1)
+    .mockRejectedValueOnce(new Error("offline"));
+  engine.configure({ facts: { value: fact } });
+  const errors: EvaluationEvent[] = [];
+  const stop = observeEvaluations((e) => {
+    if (e.phase === "error") errors.push(e);
+  });
+  try {
+    await expect(
+      engine.evaluate(
+        {
+          conditions: {
+            and: [
+              { field: "@fact:value", operator: Operators.Equals, value: 1 },
+            ],
+          },
+        },
+        [{}, {}, {}],
+      ),
+    ).rejects.toThrow("offline");
+    expect(errors[0]?.result).toMatchObject([{ isPassed: true }]);
+    expect(errors[0]?.steps).toHaveLength(2);
+  } finally {
+    stop();
+    engine.configure({});
+  }
+});
