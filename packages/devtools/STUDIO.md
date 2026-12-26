@@ -337,3 +337,9 @@ Verify with `bun run test:unit test/plan55.test.tsx`.
 Sessions → **Share session**. Select the current run or the entire buffer, then prepare a frozen preview. The default read-only summary uses anonymous run numbers, timings, outcomes and step kinds. Turn on Rule definitions to create a version 1 file for Sessions → Import. This exposes identifiers, names, field paths and literals. Inputs and outputs are separate opt-ins. Source, stacks, annotations and application metadata are excluded. Review the exact JSON before downloading it locally. Nothing uploads automatically.
 
 Verify with `bun run test:unit test/plan56.test.tsx`.
+
+### 57. Offline report
+
+Sessions → **Offline report**. Save a single HTML document. Open it offline, filter by name, environment or status, then expand a row to inspect step timings. Includes names, field paths and timings. Excludes values, rule JSON, note text and error bodies. No external resources are required. If scripts are blocked, all expandable rows remain readable.
+
+Verify with `bun run test:unit test/plan57.test.tsx`.

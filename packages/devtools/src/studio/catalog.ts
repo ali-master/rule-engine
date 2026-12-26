@@ -52,6 +52,7 @@ import Facts from "./Facts";
 import Mocks from "./Mocks";
 import Environments from "./Environments";
 import Share from "./Share";
+import Report from "./Report";
 export const catalog: {
   tab: string;
   title: string;
@@ -213,3 +214,4 @@ catalog.push({
   component: Environments,
 });
 catalog.push({ title: "Share session", tab: "Sessions", component: Share });
+catalog.push({ title: "Offline report", tab: "Sessions", component: Report });
