@@ -10,3 +10,7 @@ const draft = await draftRule(model, "Return true if age is greater than 17");
 ```
 
 The request can use any language supported by the model. The provider must support JSON output. Empty requests, invalid JSON, validation failures and provider errors reject. Input is sent to your configured provider. Remove sensitive data first. Treat responses as untrusted drafts. Validate allowed fields, operators, complexity and business intent with human review before testing or publishing. Engine validation checks structure and does not guarantee semantic accuracy. No generated rule runs automatically.
+
+## B. Explain a policy
+
+Call `await describeRule(model, rule, "Persian")` for a prose description of the entire policy. English is the default. The model receives the validated rule including literal values. Compare its statements about ordering and thresholds to the source before sharing. Use core explain for a deterministic report about one execution.
