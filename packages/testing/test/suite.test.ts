@@ -4,6 +4,7 @@ import {
   shadow,
   runSuite,
   regression,
+  lintRule,
   impact,
   generateCases,
   coverage,
@@ -102,4 +103,11 @@ it("isolates candidate failure from the live response", async () => {
   expect(await (await shadow(rule, rule, { x: 1 })).comparison).toMatchObject({
     changed: false,
   });
+});
+it("reports duplicate siblings without mutating the policy", () => {
+  const check = rule.conditions.and[0];
+  expect(lintRule({ conditions: { and: [check, check] } }).duplicates).toEqual([
+    "$.conditions.and[1]",
+  ]);
+  expect(lintRule({ conditions: {} }).validation.isValid).toBe(false);
 });

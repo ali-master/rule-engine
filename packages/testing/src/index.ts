@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { RuleEngine } from "@usex/rule-engine";
+import { RuleEngine, detectConflicts } from "@usex/rule-engine";
 import type {
   RuleType,
   EvaluationResult,
@@ -215,4 +215,21 @@ export async function shadow(
     })
     .catch((error: unknown) => ({ error }));
   return { live, comparison };
+}
+export function lintRule(rule: RuleType) {
+  const validation = RuleEngine.validate(rule);
+  if (!validation.isValid) return { validation, duplicates: [], conflicts: [] };
+  const duplicates: string[] = [];
+  const seen = new Set<string>();
+  for (const { check, path } of checks(rule).leaves) {
+    const key = JSON.stringify([
+      path.slice(0, path.lastIndexOf("[")),
+      check.field,
+      check.operator,
+      check.value,
+    ]);
+    if (seen.has(key)) duplicates.push(path);
+    else seen.add(key);
+  }
+  return { validation, duplicates, conflicts: detectConflicts(rule) };
 }

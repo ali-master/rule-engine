@@ -56,3 +56,7 @@ Use `await impact(before, after, inputs)` for total sample size, previousMatches
 ## Phase 19F — Shadow evaluation
 
 Use `const { live, comparison } = await shadow(primary, candidate, input)`. Return live to the caller. Observe comparison separately for changed and result, or error. Candidate exceptions never replace a primary result. This runs in the same process, with no CPU or external-effect isolation. Use read-only operators and independent resources for shadow traffic.
+
+## Phase 19G — Policy lint
+
+Use `lintRule(rule)` before running cases. Check validation.isValid first. Duplicate sibling comparisons are identified by their JSON paths. Conflict findings use the core pairwise analyzer. Values are compared by serialized form and messages are ignored. Warnings require review, especially for custom operators.
