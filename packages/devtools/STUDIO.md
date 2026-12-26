@@ -175,3 +175,9 @@ Verify with `bun run test:unit test/plan28.test.tsx`.
 Insights → **Contradictions**. Combine structural conflict reports with a pairwise scan of selected domains. Reports mutually exclusive policies and the first input where co-matching policies produce different outputs. Review intent since disjoint policies can be deliberate.
 
 Verify with `bun run test:unit test/plan29.test.tsx`.
+
+### 30. Complexity score
+
+Insights → **Complexity score**. Each comparison adds one point, each gate adds two, and nesting adds one per additional gate level per check. Maintainability is 100 minus twice the cost, floored at zero. Coverage counts visited checks of this revision. Timing counts completed calls inside the slow threshold. Unobserved measures display as unknown.
+
+Verify with `bun run test:unit test/plan30.test.tsx`.

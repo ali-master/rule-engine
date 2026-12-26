@@ -28,6 +28,7 @@ import Dead from "./Dead";
 import Unreachable from "./Unreachable";
 import Duplicates from "./Duplicates";
 import Conflicts from "./Conflicts";
+import Complexity from "./Complexity";
 export const catalog: {
   tab: string;
   title: string;
@@ -116,4 +117,9 @@ catalog.push({
   title: "Contradictions",
   tab: "Insights",
   component: Conflicts,
+});
+catalog.push({
+  title: "Complexity score",
+  tab: "Insights",
+  component: Complexity,
 });
