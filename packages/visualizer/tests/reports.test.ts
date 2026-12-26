@@ -1,5 +1,11 @@
 import { it, expect } from "vitest";
-import { shouldPause, replayFrame, heatmap, coverageMap } from "../src/reports";
+import {
+  shouldPause,
+  replayFrame,
+  heatmap,
+  coverageMap,
+  compareGraphs,
+} from "../src/reports";
 import type { ExecutionTrace } from "@usex/rule-engine";
 import { Operators } from "@usex/rule-engine";
 it("pauses on exact paths while continuing", () => {
@@ -51,4 +57,12 @@ it("distinguishes unvisited, partial and full outcome coverage", () => {
     "Both outcomes",
     "Unvisited",
   ]);
+});
+it("marks changes and removals in the appropriate revision", () => {
+  const marks = compareGraphs(policy, {
+    conditions: { and: [policy.conditions.and[1]] },
+  });
+  expect(marks.left.get("$.conditions.and[1]")?.label).toBe("Removed");
+  expect(marks.right.get("$.conditions.and[0]")?.label).toBe("Changed");
+  expect(compareGraphs(policy, policy).right.size).toBe(0);
 });

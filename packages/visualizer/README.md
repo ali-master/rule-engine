@@ -161,3 +161,7 @@ Pass `highlights={heatmap(trace)}` to RuleVisualizer. Open groups in decision vi
 ## Phase 17E — Coverage map
 
 Pass `highlights={coverageMap(rule, traces)}` to RuleVisualizer for a single rule revision. Each decision and leaf is marked Unvisited, True only, False only or Both outcomes. This measures observations, not the feasibility of a missing branch. Empty traces mark every check unvisited.
+
+## Phase 17F — Compare revisions
+
+Render `<VisualDiff before={original} after={edited} />` to navigate both revisions independently. Open groups to see added, removed and changed checks. The change list includes defaults and result payloads. compareGraphs compares serialized JSON by position, including object key order. Moving a row may change several paths. A changed parent includes child edits. This view does not prove a change of decision.

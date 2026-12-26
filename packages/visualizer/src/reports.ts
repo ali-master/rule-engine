@@ -62,3 +62,26 @@ export function coverageMap(
   }
   return map;
 }
+export function compareGraphs(before: RuleType, after: RuleType) {
+  const index = (rule: RuleType) =>
+    new Map(
+      createRuleGraph(rule).nodes.map((node) => [
+        node.id,
+        JSON.stringify(node.data.source),
+      ]),
+    );
+  const old = index(before);
+  const next = index(after);
+  const left: Highlights = new Map();
+  const right: Highlights = new Map();
+  for (const [path, value] of old) {
+    if (!next.has(path)) left.set(path, { tone: "hot", label: "Removed" });
+    else if (next.get(path) !== value) {
+      left.set(path, { tone: "warm", label: "Changed" });
+      right.set(path, { tone: "warm", label: "Changed" });
+    }
+  }
+  for (const path of next.keys())
+    if (!old.has(path)) right.set(path, { tone: "cool", label: "Added" });
+  return { left, right };
+}
