@@ -49,3 +49,9 @@ Verify with `bun run test:unit test/plan07.test.tsx`.
 Insights → **Dependency matrix**. Rows represent rule IDs. Columns include both compared fields and right-hand references. Select a row to open its rule. The grid scrolls horizontally for large models.
 
 Verify with `bun run test:unit test/plan08.test.tsx`.
+
+### 9. Blast radius
+
+Insights → **Blast radius**. Enter a field or rule ID to find direct field consumers and rules sharing fields with a selected rule. Counts include retained runs, policy groups and marked elements currently in the document. Supply test names per rule in linkedTests. Results describe potential impact, not a guarantee of change.
+
+Verify with `bun run test:unit test/plan09.test.tsx`.

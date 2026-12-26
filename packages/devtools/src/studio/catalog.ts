@@ -8,6 +8,7 @@ import Snapshots from "./Snapshots";
 import Galaxy from "./Galaxy";
 import Flow from "./Flow";
 import Matrix from "./Matrix";
+import Radius from "./Radius";
 export const catalog: {
   tab: string;
   title: string;
@@ -37,3 +38,4 @@ catalog.push({
   tab: "Insights",
   component: Matrix,
 });
+catalog.push({ title: "Blast radius", tab: "Insights", component: Radius });
