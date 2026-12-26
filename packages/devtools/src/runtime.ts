@@ -76,6 +76,11 @@ const defaults = [
   "access_token",
   "set-cookie",
   "api_key",
+  "accesstoken",
+  "refreshtoken",
+  "refresh_token",
+  "credit_card",
+  "privatekey",
 ];
 export function sanitize<T>(value: T, redact: readonly string[] = []): T {
   const keys = new Set(
@@ -89,10 +94,17 @@ export function sanitize<T>(value: T, redact: readonly string[] = []): T {
         : typeof item === "function" || typeof item === "symbol"
           ? undefined
           : item;
+    if (item instanceof Date) return Date.prototype.toJSON.call(item);
     if (depth > 64 || seen.has(item)) return "[Circular]";
     seen.add(item);
     const out = Array.isArray(item)
-      ? item.map((v) => copy(v, path, depth + 1))
+      ? Array.from({ length: item.length }, (_, i) =>
+          copy(
+            Object.getOwnPropertyDescriptor(item, i)?.value,
+            path,
+            depth + 1,
+          ),
+        )
       : Object.fromEntries(
           Object.keys(item).map((k) => {
             const key = k.toLowerCase();
@@ -196,6 +208,7 @@ export function createRecorder(config: RecordingOptions = {}) {
   const listeners = new Set<() => void>();
   const registrations = new Map<string, Policy>();
   const names = new WeakMap<object, Registration>();
+  const owners = new Map<string, Registration>();
   const engines = new WeakMap<object, number>();
   let instances = 0;
   let serial = 0;
@@ -222,23 +235,55 @@ export function createRecorder(config: RecordingOptions = {}) {
       active: pending.size,
       policies: [...registrations.values()],
     };
-    for (const fn of listeners) fn();
+    for (const fn of listeners)
+      try {
+        fn();
+      } catch {
+        /* A broken view must not block other subscribers. */
+      }
   }
   function remember(policy: Policy) {
     registrations.set(policy.id, policy);
-    if (registrations.size > Math.max(100, limit))
-      registrations.delete(registrations.keys().next().value!);
+    if (registrations.size > Math.max(100, limit)) {
+      const id = registrations.keys().next().value!;
+      registrations.delete(id);
+      owners.delete(id);
+    }
   }
-  function register(rule: RuleType, meta: Registration) {
+  function register(rule: RuleType, registration: Registration) {
+    if (disposed || config.enabled === false) return () => {};
+    if (!registration.id) throw new Error("Registration requires a stable ID");
+    const meta = { ...registration };
+    const previous = names.get(rule);
+    if (previous && owners.get(previous.id) === previous) {
+      owners.delete(previous.id);
+      registrations.delete(previous.id);
+    }
     names.set(rule, meta);
-    const policy = describe(clean(rule), meta, fingerprint(rule));
-    remember(policy);
+    owners.set(meta.id, meta);
+    const masked = clean(rule);
+    remember(describe(masked, meta, fingerprint(masked)));
     publish({});
     return () => {
       if (names.get(rule) === meta) names.delete(rule);
-      if (names.get(rule) === undefined) registrations.delete(meta.id);
+      if (owners.get(meta.id) !== meta) return;
+      owners.delete(meta.id);
+      registrations.delete(meta.id);
       publish({});
     };
+  }
+  function registration(event: EvaluationEvent, revision: string) {
+    const named = names.get(event.rule);
+    if (named && owners.get(named.id) === named) return named;
+    if (event.mode !== "compiled" && event.mode !== "incremental") return;
+    // Compiled plans operate on snapshots, so only infer an unambiguous registration.
+    let match: Registration | undefined;
+    for (const [id, owner] of owners) {
+      if (registrations.get(id)?.revision !== revision) continue;
+      if (match) return;
+      match = owner;
+    }
+    return match;
   }
   function commit(runs: Run[]) {
     if (!snapshot.paused && !disposed)
@@ -248,11 +293,13 @@ export function createRecorder(config: RecordingOptions = {}) {
     if (snapshot.paused || disposed) return;
     if (e.phase === "start") {
       if (e.mode === "compiled" && d.includeCompiled === false) return;
-      const meta = names.get(e.rule);
+      const masked = clean(e.rule);
+      const revision = fingerprint(masked);
+      const meta = registration(e, revision);
       if (!meta && d.automatic === false) return;
       if (Math.random() >= (r.sampleRate ?? 1)) return;
       if (!engines.has(e.engine)) engines.set(e.engine, ++instances);
-      const policy = describe(clean(e.rule), meta, fingerprint(e.rule));
+      const policy = describe(masked, meta, revision);
       const stack = d.captureSource
         ? new Error("Evaluation source").stack
             ?.split("\n")
@@ -306,7 +353,9 @@ export function createRecorder(config: RecordingOptions = {}) {
         instance: engines.get(e.engine)!,
         source: start.source,
         stack: start.stack,
-        batch: batch ? { id: e.id, index: i, size: count } : undefined,
+        batch: Array.isArray(e.input)
+          ? { id: e.id, index: i, size: e.input.length }
+          : undefined,
         duration: e.durationMs,
         cache: e.cache,
         mutationMs: d.includeMutations === false ? 0 : e.mutationMs,
@@ -387,6 +436,7 @@ export function createRecorder(config: RecordingOptions = {}) {
       listeners.clear();
       pending.clear();
       registrations.clear();
+      owners.clear();
       publish({ runs: [], paused: true });
     },
   };

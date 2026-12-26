@@ -140,3 +140,44 @@ it("profiles leaf costs separately from parent group spans", async () => {
     r.destroy();
   }
 });
+it("links compiled snapshots and ignores stale unregister callbacks", async () => {
+  const recorder = createRecorder({ discovery: { automatic: false } });
+  try {
+    const off = recorder.register(rule, { id: "cart", name: "Original" });
+    const replacement = structuredClone(rule);
+    recorder.register(replacement, { id: "cart", name: "Replacement" });
+    off();
+    await RuleEngine.getInstance().compile(replacement)({ x: 1 });
+    expect(recorder.getSnapshot().runs[0]).toMatchObject({
+      name: "Replacement",
+      mode: "compiled",
+    });
+    expect(recorder.getSnapshot().policies).toHaveLength(1);
+  } finally {
+    recorder.destroy();
+  }
+});
+it("does not execute getters to compute revisions or capture array values", async () => {
+  const { sanitize } = await import("../src/runtime");
+  const input = [1];
+  let reads = 0;
+  const get = () => {
+    reads++;
+    return "secret";
+  };
+  Object.defineProperty(input, 0, { get });
+  const recorder = createRecorder();
+  try {
+    expect(sanitize(input)).toEqual([undefined]);
+    recorder.register(
+      Object.defineProperty(structuredClone(rule), "metadata", {
+        enumerable: true,
+        get,
+      }),
+      { id: "cart" },
+    );
+    expect(reads).toBe(0);
+  } finally {
+    recorder.destroy();
+  }
+});

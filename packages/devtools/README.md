@@ -214,3 +214,7 @@ Register a stable ID such as `tools.register(rule, { id: "shipping" })` and use 
 ### Optional assistant
 
 Install `@usex/rule-engine-ai` on your server. Import `createAssistant` from `@usex/rule-engine-devtools/ai` there and call `const ask = createAssistant(model, "English")` with an AI SDK LanguageModel. Expose ask through your own authenticated, rate-limited endpoint. Validate the request and restrict allowed rules on your server. Configure the browser with `assistant: request => myClient.ask(request)` to show the Assistant tab. No request runs until you click an action. Explain, Suggest tests, Simplify and Find conflicts send the masked rule. Ask includes a question. Raw executions are excluded. Review provider permissions and rule literals before sending. Results are inert text, never applied or executed.
+
+### Identity and retention
+
+Automatic IDs use the sanitized rule content. Masked-only changes can share a revision. Register stable IDs before the first evaluation to associate revisions. Compiled and incremental evaluators clone their rules, so a snapshot inherits metadata only when one registration has that revision. Replacing a registration is safe across hot reloads. History is capped at 1,000 runs by default (maximum 50,000). The policy catalog retains at most the greater of 100 or the configured history limit. A failed batch lists attempted rows and retains the original batch size.
