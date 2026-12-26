@@ -139,3 +139,9 @@ Verify with `bun run test:unit test/plan22.test.tsx`.
 Performance → **Memory profiler**. Take repeated samples to compare UTF-8 bytes of the retained history, policies and cache-hit rows, plus page heap if exposed by your browser. Measurements are serialized sizes, not engine heap allocations. Retains 32 samples while open.
 
 Verify with `bun run test:unit test/plan23.test.tsx`.
+
+### 24. Optimization suggestions
+
+Performance → **Optimization suggestions**. Review measured failure rates and cost per comparison. For flat AND gates the highest failure-per-millisecond check is a candidate to move earlier. Suggestions also flag expensive providers and repeated captured inputs. Only reorder independent, pure checks. Benchmark before deploying.
+
+Verify with `bun run test:unit test/plan24.test.tsx`.
