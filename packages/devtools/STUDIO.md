@@ -31,3 +31,9 @@ Verify with `bun run test:unit test/plan04.test.tsx`.
 Debugger → **Debug snapshots**. Press Save snapshot on the debugger toolbar. Select a saved row here to restore its frame, speed, graph, condition and breakpoint against a copy of the captured data. Retains the latest 20 snapshots per recorder in memory. Delete copies explicitly or destroy the recorder.
 
 Verify with `bun run test:unit test/plan05.test.tsx`.
+
+### 6. Rule galaxy
+
+Overview → **Rule galaxy**. Drag to pan and use − or + to zoom. Filter by group. Select a star to inspect its rule. Size follows retained calls, color follows the latest result, and thicker edges indicate more shared fields. The newest run pulses. Up to 80 rules per group view.
+
+Verify with `bun run test:unit test/plan06.test.tsx`.

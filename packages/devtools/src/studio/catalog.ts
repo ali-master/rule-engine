@@ -5,6 +5,7 @@ import Fix from "./Fix";
 import Reverse from "./Reverse";
 import Watches from "./Watches";
 import Snapshots from "./Snapshots";
+import Galaxy from "./Galaxy";
 export const catalog: {
   tab: string;
   title: string;
@@ -27,3 +28,4 @@ catalog.push({
   tab: "Debugger",
   component: Snapshots,
 });
+catalog.push({ title: "Rule galaxy", tab: "Overview", component: Galaxy });

@@ -1260,3 +1260,28 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
 .studio .heat {
   background: var(--bg);
 }
+.studio svg.space {
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  touch-action: none;
+  border-radius: 12px;
+  cursor: grab;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0/19px 19px,
+    var(--bg);
+}
+.space circle,
+.space text {
+  fill: currentColor;
+  cursor: pointer;
+}
+.beacon {
+  animation: glowStar 1.6s ease infinite;
+}
+@keyframes glowStar {
+  50% {
+    scale: 1.35;
+    opacity: 0.38;
+  }
+}
