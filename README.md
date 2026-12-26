@@ -804,6 +804,8 @@ See our [Contributing Guide](./CONTRIBUTING.md) for details.
 
 ## 🗺️ Roadmap
 
+See the [implementation phases and verification guide](docs/implementation.md).
+
 ### Version 1.0 (Current)
 
 - ✅ Core rule engine with 121+ operators
