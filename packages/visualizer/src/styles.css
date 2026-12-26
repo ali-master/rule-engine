@@ -888,3 +888,25 @@
 .rv-shell .rv-unused {
   opacity: 0.32;
 }
+
+.rv-editor > fieldset {
+  margin: 12px 0;
+  border: 1px solid #90a4ae;
+  border-radius: 10px;
+}
+.rv-editor > fieldset textarea {
+  display: block;
+  width: 100%;
+  font: 14px/1.5 monospace;
+}
+.rv-editor > button,
+.rv-editor > fieldset button {
+  font: inherit;
+  border: 1px solid #90a4ae;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  margin: 6px 6px 6px 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+}

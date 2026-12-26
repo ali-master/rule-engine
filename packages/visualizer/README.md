@@ -130,3 +130,14 @@ import { WhatIf } from "@usex/rule-engine-visualizer";
 Supply a stable rule and JSON-compatible starting object. The editable input is local. Reset restores the supplied object. After 200 ms without edits, the component runs the configured singleton engine, displays the result and overlays the decision path. Pending or invalid inputs show the static graph. Only the current response can update the view. In-flight operators are not cancelled, so use side-effect-free rules. No input is stored by this component. Remount to start a new draft. Run `bun run test:unit tests/what-if.test.ts` in this package.
 
 The library leaves @usex/rule-engine external so the host and WhatIf share the same configured engine and operator registry.
+
+## Phase 15 — Visual flow editor
+
+```tsx
+import { FlowEditor } from "@usex/rule-engine-visualizer";
+<FlowEditor rule={rule} onChange={setRule} />;
+```
+
+Start with a valid JSON policy. Select a check to edit its JSON, replace the node or move a list item earlier or later. To append, choose Edit routes or select a group array in JSON structure. Replace the text with one child object and click Append JSON as child. Remove deletes one selected list element. Cancel leaves the policy alone. Changes reset the graph view. Removing a check or reordering routes can change outcomes. Retest before saving.
+
+The controlled editor emits a new validated rule. It has no persistence. Use `editNode(rule, "$.conditions.and[0]", "replace", comparison)` for the same operation outside React. Valid actions are replace, append, remove, earlier and later. Invalid paths or structures throw. Use the read-only RuleVisualizer for viewing only. Run `bun run test:unit tests/editor.test.ts`.
