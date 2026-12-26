@@ -73,3 +73,9 @@ Verify with `bun run test:unit test/plan11.test.tsx`.
 Playground → **Alternative timelines**. Start from the selected input. Edit the array to try up to 100 possible futures. Compare each decision, its value, path and changed input fields against the selected baseline. Invalid scenarios are reported separately.
 
 Verify with `bun run test:unit test/plan12.test.tsx`.
+
+### 13. Scenario branches
+
+Playground → **Scenario branches**. Select a parent, edit a copy and fork. Each branch stores its own immutable input and rule version in this view. Select any node to revisit it or execute the active draft. Switching views discards the tree.
+
+Verify with `bun run test:unit test/plan13.test.tsx`.

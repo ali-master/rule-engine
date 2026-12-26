@@ -12,6 +12,7 @@ import Radius from "./Radius";
 import Heat from "./Heat";
 import Machine from "./Machine";
 import Alternatives from "./Alternatives";
+import Branches from "./Branches";
 export const catalog: {
   tab: string;
   title: string;
@@ -48,4 +49,9 @@ catalog.push({
   title: "Alternative timelines",
   tab: "Playground",
   component: Alternatives,
+});
+catalog.push({
+  title: "Scenario branches",
+  tab: "Playground",
+  component: Branches,
 });
