@@ -17,6 +17,7 @@ import Batch from "./Batch";
 import Clock from "./Clock";
 import Xray from "./Xray";
 import Overrides from "./Overrides";
+import Components from "./Components";
 export const catalog: {
   tab: string;
   title: string;
@@ -67,3 +68,4 @@ catalog.push({
 catalog.push({ title: "Virtual clock", tab: "Playground", component: Clock });
 catalog.push({ title: "Rule X-ray", tab: "Rules", component: Xray });
 catalog.push({ title: "Live overrides", tab: "Rules", component: Overrides });
+catalog.push({ title: "Component map", tab: "Rules", component: Components });

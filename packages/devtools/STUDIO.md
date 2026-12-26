@@ -103,3 +103,9 @@ Verify with `bun run test:unit test/plan16.test.tsx`.
 Rules → **Live overrides**. Development clients only. Set allowOverrides to true behind your build-time development flag. Force a boolean match or fallback on a named policy with tools.override(id, true) or use the controls here. Pass undefined to restore. Applies after successful evaluate and compiled calls, including cached and batch results. Values become booleans. Original checks still run, caches stay intact, and overridden rows are labelled. Never enable on authorization or production paths.
 
 Verify with `bun run test:unit test/plan17.test.tsx`.
+
+### 18. Component map
+
+Rules → **Component map**. Spread bindComponent('Checkout','shipping','react') on a JSX element or use v-bind in Vue. Angular and Svelte can call markComponent(element, name, id, framework) from /adapters and run its returned cleanup on teardown. The view tracks marked nodes and opens their registered rule. Disable with inspector.componentMapping set to false.
+
+Verify with `bun run test:unit test/plan18.test.tsx`.

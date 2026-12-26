@@ -6,11 +6,11 @@ import type { Appearance } from "./settings";
 import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
 export type { AssistantRequest } from "./Assistant";
-export { bindRule } from "./picker";
+export { bindComponent, bindRule } from "./picker";
 export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
-  inspector?: { xray?: boolean };
+  inspector?: { xray?: boolean; componentMapping?: boolean };
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];

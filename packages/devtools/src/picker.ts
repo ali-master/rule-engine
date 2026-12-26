@@ -73,3 +73,8 @@ export function pickRule(
     doc.removeEventListener("keydown", escape, true);
   };
 }
+export const bindComponent = (name: string, id: string, framework = "DOM") => ({
+  ...bindRule(id),
+  "data-rule-component": name,
+  "data-rule-framework": framework,
+});
