@@ -4,6 +4,7 @@ import {
   schemaFields,
   ruleTemplate,
   ruleBlocks,
+  editChecks,
   autocomplete,
 } from "../src/utils/authoring";
 
@@ -63,4 +64,19 @@ it("validates saved blocks and isolates inserted copies", () => {
   expect(() => blocks.save("invalid", {})).toThrow();
   blocks.remove("admins");
   expect(blocks.load("admins")).toBeNull();
+});
+it("applies nested bulk edits as one validated draft", async () => {
+  const check = { field: "role", operator: Operators.Equals, value: "admin" };
+  const source = { conditions: { and: [check, { or: [check] }] } };
+  const changed = editChecks(source, (item) => ({ ...item, field: "tier" }));
+  expect(
+    (await RuleEngine.getInstance().evaluate(changed, { tier: "admin" }))
+      .isPassed,
+  ).toBe(true);
+  expect(check.field).toBe("role");
+  expect(() =>
+    editChecks(source, () => {
+      throw new Error("stop");
+    }),
+  ).toThrow("stop");
 });

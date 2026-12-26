@@ -728,3 +728,7 @@ Use `useUnifiedRuleStore.getState().resetRule(ruleTemplate("discount"))` to repl
 ## Phase 18D — Reusable blocks
 
 Create `const blocks = ruleBlocks(localStorage)`. Use `blocks.save("eligible", group)` for a named condition, `blocks.load("eligible")` for an independent copy to insert into another group and `blocks.remove("eligible")` to delete it. Saving the same name replaces the prior copy. Missing blocks return null. Invalid JSON, validation failures and storage errors throw. Use only non-sensitive blocks in browser storage.
+
+## Phase 18E — Bulk editing
+
+Call `editChecks(rule, (check, path) => selected.has(path) ? { ...check, field: "tier" } : check)` and pass the result to the store's setRule once. Each leaf in AND, OR or NONE receives its JSON path. Return a replacement or the original check. The helper clones the input and validates the whole draft. Errors abort the edit before it reaches the store.

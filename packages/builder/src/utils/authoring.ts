@@ -3,7 +3,7 @@ import type { FieldConfig } from "../types";
 import { getOperatorsForFieldType } from "./operators";
 
 import { RuleEngine, Operators } from "@usex/rule-engine";
-import type { RuleType, Condition } from "@usex/rule-engine";
+import type { RuleType, Constraint, Condition } from "@usex/rule-engine";
 
 interface FieldSchema {
   type?: string;
@@ -151,4 +151,26 @@ export function ruleBlocks(
       storage.removeItem(key(name));
     },
   };
+}
+export function editChecks(
+  rule: RuleType,
+  edit: (check: Constraint, path: string) => Constraint,
+): RuleType {
+  const draft = structuredClone(rule);
+  function visit(group: Condition, path: string) {
+    for (const gate of ["and", "or", "none"] as const) {
+      const children = group[gate];
+      if (!children) continue;
+      children.forEach((child, index) => {
+        const key = `${path}.${gate}[${index}]`;
+        if ("field" in child) children[index] = edit(child, key);
+        else visit(child, key);
+      });
+    }
+  }
+  if (Array.isArray(draft.conditions))
+    draft.conditions.forEach((group, i) => visit(group, `$.conditions[${i}]`));
+  else visit(draft.conditions, "$.conditions");
+  if (!RuleEngine.validate(draft).isValid) throw new Error("Invalid bulk edit");
+  return draft;
 }
