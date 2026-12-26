@@ -35,3 +35,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **within-last** — Check a timestamp in epoch milliseconds within (now − duration, now].
 
 - **age-between** — Compare completed calendar years to inclusive min and max on an ISO asOf date. February 29 birthdays advance March 1 in non-leap years.
+
+- **ip-in-cidr** — Check whether an IPv4 or IPv6 address belongs to the supplied same-family CIDR.

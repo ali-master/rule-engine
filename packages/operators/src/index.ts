@@ -12,6 +12,8 @@ import { distance } from "@turf/distance";
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 
 import { Decimal } from "decimal.js";
+
+import ipaddr from "ipaddr.js";
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -154,5 +156,18 @@ export const ageBetween = define(
       Number(birth.slice(0, 4)) -
       Number(v.asOf.slice(5) < birth.slice(5));
     return age >= v.min && age <= v.max;
+  },
+);
+const address = z.union([z.ipv4(), z.ipv6()]);
+export const ipInCidr = define(
+  "ip-in-cidr",
+  "Check whether an IPv4 or IPv6 address belongs to the supplied same-family CIDR.",
+  address,
+  z.string(),
+  (a, range) => {
+    if (!ipaddr.isValidCIDR(range)) return false;
+    const [network, bits] = ipaddr.parseCIDR(range);
+    const parsed = ipaddr.parse(a);
+    return parsed.kind() === network.kind() && parsed.match(network, bits);
   },
 );

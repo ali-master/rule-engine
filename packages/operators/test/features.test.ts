@@ -8,6 +8,7 @@ import {
   percentageOf,
   isWeekend,
   isHoliday,
+  ipInCidr,
   insidePolygon,
   distanceBetween,
   decimalBetween,
@@ -62,3 +63,4 @@ cases(ageBetween, "2008-05-01", "2008-05-02", {
   min: 18,
   max: 20,
 });
+cases(ipInCidr, "10.0.0.1", "10.0.1.1", "10.0.0.0/24");
