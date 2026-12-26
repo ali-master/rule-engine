@@ -64,6 +64,7 @@ import Shortcuts from "./Shortcuts";
 import Drift from "./Drift";
 import Privacy from "./Privacy";
 import Audit from "./Audit";
+import Gates from "./Gates";
 export const catalog: {
   tab: string;
   title: string;
@@ -249,3 +250,4 @@ catalog.push({
   component: Privacy,
 });
 catalog.push({ title: "Audit timeline", tab: "Timeline", component: Audit });
+catalog.push({ title: "CI quality gates", tab: "Insights", component: Gates });

@@ -415,3 +415,27 @@ Verify with `bun run test:unit test/plan68.test.tsx`.
 Timeline → **Audit timeline**. Review the latest 300 recorder actions in reverse order. Pause, resume, clear, appended recordings, overrides, preferences, sandbox starts, notes and local version writes are represented by time and action type only. Automatic history saves report after IndexedDB commits. Clearing decisions retains this log. Destroying the recorder removes it. Audit data is local, ephemeral and excluded from session export. It is not a tamper-proof compliance record.
 
 Verify with `bun run test:unit test/plan69.test.tsx`.
+
+### 70. CI quality gates
+
+Insights → **CI quality gates**. Edit the thresholds and run against a snapshot of the buffer, grouped by rule ID and revision. Coverage is the percentage of visited leaf paths. Reachability requires a passing observation per group and leaf in this sample. Contradictions come from detectConflicts. Duration is the slowest buffered call. Mutation uses captured input and fact stubs, excludes invalid mutants and fails closed if no valid mutation exists. Omit minimumMutationScore if inputs are unavailable. Invalid thresholds, errored calls, overrides and empty recordings cannot silently pass. Use trusted recordings and review version compatibility.
+
+Save this as quality.mjs and run `node quality.mjs` after the test job generates a version 1 session file. An uncaught assertion exits nonzero. Use evaluateQuality instead of assertQuality to inspect failures without throwing.
+
+```js
+import { readFileSync } from "node:fs";
+import { assertQuality, readSession } from "@usex/rule-engine-devtools/quality";
+const runs = readSession(readFileSync("session.json", "utf8"));
+console.table(
+  await assertQuality(runs, {
+    minimumCoverage: 90,
+    maximumComplexity: 15,
+    maximumExecutionTime: "5ms",
+    allowUnreachableBranches: false,
+    allowContradictions: false,
+    minimumMutationScore: 80,
+  }),
+);
+```
+
+Verify with `bun run test:unit test/plan70.test.tsx`.
