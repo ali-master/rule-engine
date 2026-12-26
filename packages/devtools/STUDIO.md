@@ -7,3 +7,9 @@ Open the floating dock with Alt R. Select a rule and use the secondary navigatio
 Rules → **Why not?**. Review failed comparisons with captured actual and expected values. Find a verified alternative tests up to 128 single-field edits at literal, numeric ±1 and boolean boundaries, preferring the smallest numeric change. This is a bounded search, not proof of global minimality. Replace redacted inputs first.
 
 Verify with `bun run test:unit test/plan01.test.tsx`.
+
+### 2. Fix input
+
+Playground → **Fix input**. Choose a fallback, then press Fix draft to replace the draft input with a verified candidate. The original captured row is unchanged. Review the diff, edit the draft and run again, or reset to the original.
+
+Verify with `bun run test:unit test/plan02.test.tsx`.
