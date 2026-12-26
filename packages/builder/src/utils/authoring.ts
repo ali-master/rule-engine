@@ -1,6 +1,9 @@
 import type { FieldConfig } from "../types";
 
 import { getOperatorsForFieldType } from "./operators";
+
+import { Operators } from "@usex/rule-engine";
+import type { RuleType } from "@usex/rule-engine";
 interface FieldSchema {
   type?: string;
   title?: string;
@@ -76,4 +79,43 @@ export function autocomplete(fields: readonly FieldConfig[], query: string) {
       (item) => item.matches || item.operators.length || item.values.length,
     )
     .sort((a, b) => Number(b.matches) - Number(a.matches));
+}
+export function ruleTemplate(
+  name: "discount" | "validation" | "access" | "pricing",
+): RuleType {
+  const templates = {
+    discount: {
+      field: "total",
+      operator: Operators.GreaterThanOrEquals,
+      value: 100,
+      match: 10,
+      fallback: 0,
+    },
+    validation: {
+      field: "email",
+      operator: Operators.Email,
+      value: undefined,
+      match: true,
+      fallback: false,
+    },
+    access: {
+      field: "role",
+      operator: Operators.Equals,
+      value: "admin",
+      match: true,
+      fallback: false,
+    },
+    pricing: {
+      field: "quantity",
+      operator: Operators.GreaterThanOrEquals,
+      value: 10,
+      match: 8,
+      fallback: 12,
+    },
+  };
+  const { match, fallback, ...check } = templates[name];
+  return {
+    conditions: { and: [check], result: { value: match } },
+    default: { value: fallback },
+  };
 }

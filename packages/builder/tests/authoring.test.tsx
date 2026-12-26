@@ -1,5 +1,11 @@
 import { it, expect } from "vitest";
-import { schemaFields, autocomplete } from "../src/utils/authoring";
+import {
+  schemaFields,
+  ruleTemplate,
+  autocomplete,
+} from "../src/utils/authoring";
+
+import { RuleEngine } from "@usex/rule-engine";
 
 const fields = schemaFields({
   properties: {
@@ -26,4 +32,18 @@ it("suggests matching enum values and compatible operators", () => {
     autocomplete(fields, "greater-than").map((row) => row.field.type),
   ).toContain("number");
   expect(autocomplete(fields, "account.age")[0].field.label).toBe("Age");
+});
+it("creates independently editable templates", async () => {
+  for (const key of ["discount", "access", "validation", "pricing"] as const) {
+    const template = ruleTemplate(key);
+    expect(RuleEngine.validate(template).isValid).toBe(true);
+    expect(ruleTemplate(key).conditions).not.toBe(template.conditions);
+  }
+  expect(
+    (
+      await RuleEngine.getInstance().evaluate(ruleTemplate("pricing"), {
+        quantity: 10,
+      })
+    ).value,
+  ).toBe(8);
 });
