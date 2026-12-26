@@ -1,4 +1,4 @@
-import { pipeline, Actions } from "../src";
+import { retry, pipeline, Actions } from "../src";
 import { it, expect } from "vitest";
 
 it("dispatches only registered passing decisions", async () => {
@@ -35,4 +35,33 @@ it("runs parallel groups between serial barriers and stops on failure", async ()
     ]),
   ).rejects.toThrow();
   expect(log).toEqual([1, 2, 3, 4]);
+});
+it("backs off exponentially and stops on permanent failure", async () => {
+  const pauses: number[] = [];
+  let n = 0;
+  expect(
+    await retry(
+      async () => {
+        if (++n < 3) throw new Error("busy");
+        return n;
+      },
+      3,
+      10,
+      () => true,
+      async (ms) => {
+        pauses.push(ms);
+      },
+    ),
+  ).toBe(3);
+  expect(pauses).toEqual([10, 20]);
+  await expect(
+    retry(
+      async () => {
+        throw new Error("fatal");
+      },
+      3,
+      10,
+      () => false,
+    ),
+  ).rejects.toThrow("fatal");
 });

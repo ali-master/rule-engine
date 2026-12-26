@@ -28,3 +28,30 @@ export async function pipeline<T>(
     );
   return results;
 }
+
+function delay(ms: number) {
+  if (!Number.isSafeInteger(ms) || ms < 0 || ms > 2147483647)
+    throw new RangeError("Invalid delay");
+  return ms;
+}
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+export async function retry<T>(
+  task: Task<T>,
+  attempts: number,
+  baseMs: number,
+  retryable: (error: unknown) => boolean,
+  wait = sleep,
+) {
+  delay(baseMs);
+  if (!Number.isSafeInteger(attempts) || attempts < 1)
+    throw new RangeError("Invalid attempts");
+  for (let i = 1; ; i++) {
+    try {
+      return await task();
+    } catch (error) {
+      if (i >= attempts || !retryable(error)) throw error;
+      await wait(Math.min(2147483647, baseMs * 2 ** Math.min(32, i - 1)));
+    }
+  }
+}
