@@ -113,3 +113,12 @@ export const decimalBetween = define(
   z.tuple([decimal, decimal]),
   (a, [min, max]) => new Decimal(a).gte(min) && new Decimal(a).lte(max),
 );
+
+const day = z.iso.date();
+export const isWeekend = define(
+  "is-weekend",
+  "Check an ISO calendar date against UTC weekdays. Sunday is 0. Defaults to Saturday and Sunday. Supply [5] for Friday.",
+  day,
+  z.array(z.number().int().min(0).max(6)).optional(),
+  (date, days) => (days ?? [0, 6]).includes(new Date(date).getUTCDay()),
+);

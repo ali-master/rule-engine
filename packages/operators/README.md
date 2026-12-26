@@ -27,3 +27,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **percentage-of** — Require the field to equal base times percent divided by 100. Uses decimal.js arithmetic with its default precision.
 
 - **decimal-between** — Compare a signed decimal number or string with an inclusive [min, max] pair.
+
+- **is-weekend** — Check an ISO calendar date against UTC weekdays. Sunday is 0. Defaults to Saturday and Sunday. Supply [5] for Friday.
