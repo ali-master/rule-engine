@@ -17,6 +17,7 @@ import {
   Maximize2,
   Layers,
   GripVertical,
+  Gauge,
   ExternalLink,
   Clock3,
   Bug,
@@ -26,7 +27,14 @@ import type { DockProps, DevtoolsConfig } from "./mount";
 import type { Run, Recorder } from "./runtime";
 import { milliseconds } from "./model";
 import sheet from "./dock.css?inline";
-const pages = ["Overview", "Rules", "Timeline", "Debugger", "Settings"];
+const pages = [
+  "Overview",
+  "Rules",
+  "Timeline",
+  "Debugger",
+  "Performance",
+  "Settings",
+];
 function Spark({ runs }: { runs: readonly Run[] }) {
   const data = runs.slice(-22);
   const max = Math.max(0.01, ...data.map((r) => r.duration));
@@ -278,7 +286,7 @@ function Dock({ recorder, options }: DockProps) {
             <nav>
               {tabs.map((name) => {
                 const Icon =
-                  [Activity, Workflow, Clock3, Bug, Settings2][
+                  [Activity, Workflow, Clock3, Bug, Gauge, Settings2][
                     pages.indexOf(name)
                   ] ?? Activity;
                 return (

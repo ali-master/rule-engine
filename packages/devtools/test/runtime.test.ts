@@ -126,3 +126,17 @@ it("breaks on the selected path and outcome only", async () => {
   expect(stopAt(step, step.path, "match")).toBe(false);
   expect(stopAt(step, "elsewhere", "always")).toBe(false);
 });
+
+it("profiles leaf costs separately from parent group spans", async () => {
+  const { hotspots } = await import("../src/Profiler");
+  const r = createRecorder();
+  try {
+    await RuleEngine.evaluate(rule, { x: 1 });
+    const [run] = r.getSnapshot().runs;
+    expect(
+      hotspots([run]).filter((h) => h.key.startsWith("Operator")),
+    ).toMatchObject([{ ms: run.trace.steps[0].durationMs, count: 1 }]);
+  } finally {
+    r.destroy();
+  }
+});

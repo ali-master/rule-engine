@@ -114,3 +114,7 @@ Overview counts individual outcomes, measures call duration once per batch and c
 ### Debugger
 
 Select a run in Timeline, open Debugger, then use step buttons, scrub or play at 0.5× through 4×. Set a breakpoint at the selected step and cycle through always, match or fail. Breakpoints pause replay only. Visualizer shows skipped and pending nodes separately and jumps to an executed node on click. The debugger follows new runs until you select a historical row. A new execution resets replay.
+
+### Profiler
+
+Performance reports nearest-rank P50/P95/P99, cache hits, ordered flame spans, aggregate provider, mutation, policy and leaf operator wall times. Group durations already include child work. Categories overlap and should never be summed. The regression label flags a last call above the slow threshold and over 1.5× its previous nonzero cost. Treat it as a lead to investigate.

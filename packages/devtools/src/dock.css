@@ -724,3 +724,41 @@ input[type="range"] {
   accent-color: var(--accent);
   cursor: pointer;
 }
+.heat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.heat span {
+  flex-basis: 33%;
+  overflow-wrap: anywhere;
+}
+.flame {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 3px;
+  overflow: hidden;
+}
+.flame div {
+  grid-column: 1;
+  min-width: 3px;
+  background: #5444c5;
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 24px;
+  text-indent: 6px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--bg);
+  font-size: 11px;
+}
+.flame .hot {
+  background: #a84433;
+}
+.flame .constraint {
+  background: #167e70;
+}
