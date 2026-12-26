@@ -9,6 +9,7 @@ import type {
 } from "@usex/rule-engine";
 
 export interface RecordingOptions {
+  captureState?: () => unknown;
   enabled?: boolean;
   environment?: string;
   discovery?: {
@@ -35,6 +36,7 @@ export interface Policy {
   rule: RuleType;
 }
 export interface Run extends Policy {
+  application?: unknown;
   key: string;
   at: number;
   mode: EvaluationEvent["mode"];
@@ -216,6 +218,7 @@ export function createRecorder(config: RecordingOptions = {}) {
     number,
     {
       policy: Policy;
+      application?: unknown;
       inputs?: EvaluationEvent["input"];
       source?: string;
       stack?: string;
@@ -313,7 +316,15 @@ export function createRecorder(config: RecordingOptions = {}) {
             .join("\n")
         : undefined;
       remember(policy);
+      let application: unknown;
+      if (r.captureInputs && config.captureState)
+        try {
+          application = clean(config.captureState());
+        } catch {
+          application = undefined;
+        }
       pending.set(e.id, {
+        application,
         policy,
         source: meta?.source ?? stack?.split("\n")[0]?.trim(),
         stack,
@@ -346,6 +357,7 @@ export function createRecorder(config: RecordingOptions = {}) {
       const result = resultFor(e, i);
       runs.push({
         ...start.policy,
+        application: start.application,
         key: String(++serial),
         at: e.startedAt,
         mode: e.mode,
@@ -393,6 +405,7 @@ export function createRecorder(config: RecordingOptions = {}) {
         remember(policy);
         return {
           ...meta,
+          application: r.captureInputs ? clean(meta.application) : undefined,
           ...policy,
           key: String(++serial),
           input: r.captureInputs ? clean(input) : undefined,

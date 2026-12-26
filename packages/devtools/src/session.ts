@@ -13,6 +13,7 @@ const schema = z.object({
       z
         .object({
           key: str,
+          application: z.unknown().optional(),
           id: str.min(1),
           revision: str,
           name: str,

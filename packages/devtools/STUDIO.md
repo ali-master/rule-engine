@@ -61,3 +61,9 @@ Verify with `bun run test:unit test/plan09.test.tsx`.
 Insights → **Decision heatmap**. Open the selected revision as a graph. Node badges show visits, accumulated time and outcome coverage. Red means never visited or over budget, amber means one outcome, and mint means both. Nested timings overlap.
 
 Verify with `bun run test:unit test/plan10.test.tsx`.
+
+### 11. Time machine
+
+Timeline → **Time machine**. Scrub retained calls in completion order or play them at half-second intervals. Inspect opens the exact event. Provide a synchronous captureState callback with captureInputs enabled to include a masked application snapshot at evaluation start. Scrubbing never writes back into the app.
+
+Verify with `bun run test:unit test/plan11.test.tsx`.
