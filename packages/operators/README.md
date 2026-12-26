@@ -45,3 +45,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **some** — Match when at least one object contains every supplied scalar property with strict equality.
 
 - **every** — Require every object to match all supplied scalar properties. An empty array passes.
+
+- **filter** — Filter objects by where and compare the selected array to expected using ordered deep equality.

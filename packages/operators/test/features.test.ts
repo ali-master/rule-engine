@@ -13,6 +13,7 @@ import {
   isHoliday,
   ipInCidr,
   insidePolygon,
+  filter,
   every,
   distanceBetween,
   decimalBetween,
@@ -72,3 +73,7 @@ cases(isIpv6, "2001:db8::1", "10.0.0.1");
 cases(isPrivateIp, "192.168.1.1", "8.8.8.8");
 cases(some, [{ ok: false }, { ok: true }], [{ ok: false }], { ok: true });
 cases(every, [{ ok: true }], [{ ok: false }], { ok: true });
+cases(filter, [{ ok: false }, { ok: true }], [{ ok: false }], {
+  where: { ok: true },
+  expected: [{ ok: true }],
+});

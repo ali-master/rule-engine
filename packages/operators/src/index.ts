@@ -14,6 +14,8 @@ import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 import { Decimal } from "decimal.js";
 
 import ipaddr from "ipaddr.js";
+
+import equal from "fast-deep-equal";
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -215,4 +217,15 @@ export const every = define(
   rows,
   where,
   (items, query) => items.every((row) => matches(row, query)),
+);
+export const filter = define(
+  "filter",
+  "Filter objects by where and compare the selected array to expected using ordered deep equality.",
+  rows,
+  z.object({ where, expected: rows }),
+  (items, v) =>
+    equal(
+      items.filter((row) => matches(row, v.where)),
+      v.expected,
+    ),
 );
