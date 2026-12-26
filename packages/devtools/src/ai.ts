@@ -1,6 +1,7 @@
 import {
   suggestSimplification,
   explainConflicts,
+  draftRule,
   draftCases,
   describeRule,
   assistRule,
@@ -12,6 +13,8 @@ export function createAssistant(
 ) {
   return async ({ action, rule, question }: AssistantRequest) => {
     switch (action) {
+      case "Draft":
+        return draftRule(model, question ?? "");
       case "Explain":
         return describeRule(model, rule, language);
       case "Simplify":

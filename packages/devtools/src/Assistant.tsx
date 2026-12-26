@@ -11,7 +11,7 @@ const actions = [
   "Ask",
 ] as const;
 export interface AssistantRequest {
-  action: (typeof actions)[number];
+  action: (typeof actions)[number] | "Draft";
   rule: RuleType;
   question?: string;
 }

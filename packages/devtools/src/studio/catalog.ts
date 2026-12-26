@@ -40,6 +40,7 @@ import Semantic from "./Semantic";
 import Shadow from "./Shadow";
 import Impact from "./Impact";
 import Chat from "./Chat";
+import Draft from "./Draft";
 export const catalog: {
   tab: string;
   title: string;
@@ -165,3 +166,8 @@ catalog.push({
 });
 catalog.push({ title: "Version impact", tab: "Insights", component: Impact });
 catalog.push({ title: "Context chat", tab: "Assistant", component: Chat });
+catalog.push({
+  title: "Natural language drafts",
+  tab: "Assistant",
+  component: Draft,
+});

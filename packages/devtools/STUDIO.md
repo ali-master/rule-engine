@@ -247,3 +247,9 @@ Verify with `bun run test:unit test/plan40.test.tsx`.
 Assistant → **Context chat**. Configure assistant on the client and a trusted server provider. Select trace, recent decisions or errors explicitly. Review the payload including the current rule, question and up to four previous exchanges, then send. Context excludes raw input, stack and source paths. Clear removes the in-view transcript.
 
 Verify with `bun run test:unit test/plan41.test.tsx`.
+
+### 42. Natural language drafts
+
+Assistant → **Natural language drafts**. Describe a rule in Persian, English or another model-supported language. Send only the description. The server action Draft uses draftRule and the client validates the response. Review and copy the candidate before testing. No generated rule runs automatically.
+
+Verify with `bun run test:unit test/plan42.test.tsx`.
