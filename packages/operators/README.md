@@ -79,3 +79,5 @@ Async schemas are rejected before evaluation. Per-check compiled schema entries 
 - **has-keys** — Check for every supplied own property, including properties with zero or false values.
 
 - **iran-national-code** — Check ten ASCII digits using Persian Tools national ID validation. No identity lookup.
+
+- **iran-iban** — Validate an uppercase IR prefix and 24 digits using Persian Tools. No bank lookup.

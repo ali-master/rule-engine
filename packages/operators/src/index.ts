@@ -30,7 +30,10 @@ import semver from "semver";
 
 import Ajv from "ajv";
 
-import { verifyIranianNationalId } from "@persian-tools/persian-tools";
+import {
+  verifyIranianNationalId,
+  isShebaValid,
+} from "@persian-tools/persian-tools";
 
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
@@ -385,4 +388,11 @@ export const iranNationalCode = define(
   z.string().regex(/^\d{10}$/),
   z.undefined(),
   (a) => verifyIranianNationalId(a),
+);
+export const iranIban = define(
+  "iran-iban",
+  "Validate an uppercase IR prefix and 24 digits using Persian Tools. No bank lookup.",
+  z.string().regex(/^IR\d{24}$/),
+  z.undefined(),
+  (a) => isShebaValid(a),
 );
