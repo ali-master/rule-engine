@@ -13,6 +13,10 @@ Comprehensive reference for all components in @usex/rule-engine-builder.
 
 ## Primary Components
 
+### RuleBuilder
+
+The default editor connects the field library, visual conditions, JSON draft and test bench to `useUnifiedRuleStore`. Read the [integration example and props](../README.md#quick-start) for setup, history, responsive panels and test inputs. See [the interaction tests](../tests/studio.test.tsx) for runnable examples.
+
 ### TreeRuleBuilder
 
 Main rule builder component with tree-based interface.

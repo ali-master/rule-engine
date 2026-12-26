@@ -43,6 +43,10 @@ export interface RuleBuilderProviderProps {
 }
 
 export interface RuleBuilderProps {
+  title?: string;
+  defaultTheme?: "light" | "dark";
+  testCases?: readonly { name: string; input: Record<string, unknown> }[];
+  initialTrace?: import("@usex/rule-engine").ExecutionTrace;
   className?: string;
   showImportExport?: boolean;
   showViewer?: boolean;

@@ -47,7 +47,12 @@ export { useRuleStore } from "./stores/rule-store";
 export { useUnifiedRuleStore } from "./stores/unified-rule-store";
 
 // Types
-export type { FieldConfig, OperatorConfig, ThemeConfig } from "./types";
+export type {
+  FieldConfig,
+  OperatorConfig,
+  RuleBuilderProps,
+  ThemeConfig,
+} from "./types";
 export * from "./utils/authoring";
 export {
   buildJsonPath,

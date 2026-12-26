@@ -16,7 +16,7 @@ export default defineConfig({
       dts({
         tsconfigPath: "./tsconfig.app.json",
         include: ["src/**/*.ts", "src/**/*.tsx"],
-        exclude: ["src/demo.tsx", "src/main.tsx"],
+        exclude: ["src/demo.tsx", "src/studio-demo.tsx", "src/main.tsx"],
         entryRoot: "src",
         outDirs: ["dist"],
         insertTypesEntry: true,

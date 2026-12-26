@@ -126,6 +126,9 @@
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.5",
     "vite-plugin-dts": "^5.1.2",
-    "vite-plugin-node-polyfills": "^0.28.0"
+    "vite-plugin-node-polyfills": "^0.28.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@testing-library/react": "^16.3.3",
+    "happy-dom": "^21.0.4"
   }
 }

@@ -105,8 +105,11 @@ export const HistoryViewer: React.FC<HistoryViewerProps> = ({ className }) => {
   return (
     <>
       <Button
+        type="button"
         variant="ghost"
         size="sm"
+        title="History"
+        aria-label="History"
         onClick={() => setOpen(true)}
         className={cn("gap-2 rounded-md", className)}
       >
