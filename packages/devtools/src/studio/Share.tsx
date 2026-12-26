@@ -1,3 +1,4 @@
+import { Warning } from "./Privacy";
 import { useState } from "react";
 import type { Run } from "../runtime";
 import { readSession, exportSession } from "../session";
@@ -146,6 +147,7 @@ export default function Share({ state, run, notify }: StudioProps) {
       </button>
       {data && (
         <>
+          <Warning value={JSON.parse(data)} />
           <pre>{data}</pre>
           <button
             onClick={() =>

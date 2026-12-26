@@ -1,3 +1,4 @@
+import { Warning } from "./studio/Privacy";
 import { useState } from "react";
 import type { RuleType } from "@usex/rule-engine";
 import type { Policy } from "./runtime";
@@ -49,6 +50,7 @@ export function Assistant({
         configured provider. Ask also sends your question. Review suggestions
         before use.
       </p>
+      <Warning value={{ rule: policy.rule, question }} />
       <Code title="Review rule before sending" value={policy.rule} />
       <textarea
         aria-label="Question"

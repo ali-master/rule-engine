@@ -403,3 +403,9 @@ Verify with `bun run test:unit test/plan66.test.tsx`.
 Insights → **Anomaly detection**. Select a rule with at least ten calls in the same revision and environment. Compare the latest two equally sized windows (5–50 calls each). Alerts mark pass or error rate movement of 20 percentage points, doubled median latency, and numeric top-level input medians moving by at least 50% of the baseline magnitude (floor 1). Missing values are excluded. This heuristic signals investigation, not statistical significance.
 
 Verify with `bun run test:unit test/plan67.test.tsx`.
+
+### 68. Privacy inspector
+
+Sessions → **Privacy inspector**. Review the selected run before sharing. Capture status differentiates disabled data from absent values. The scanner shows paths for existing redaction markers and potentially exposed sensitive keys, email addresses, bearer tokens and long digit sequences. It never echoes detected values. Warnings also appear in Share session and Assistant. Set privacy.redact before capture for additional keys or paths. The scanner is advisory and cannot guarantee anonymization.
+
+Verify with `bun run test:unit test/plan68.test.tsx`.

@@ -1,11 +1,13 @@
 import type { Run } from "../runtime";
 import type { StudioProps } from "./ui";
+
 function median(xs: number[]) {
   xs.sort((a, b) => a - b);
   return (
     (xs[Math.floor(xs.length / 2)] + xs[Math.floor((xs.length - 1) / 2)]) / 2
   );
 }
+
 export function drift(rows: readonly Run[], r: Run) {
   const series = rows.filter(
     (x) =>
@@ -56,6 +58,7 @@ export function drift(rows: readonly Run[], r: Run) {
   }
   return { n, measures };
 }
+
 export default function Drift({ state, run }: StudioProps) {
   const result = run && drift(state.runs, run);
   return result ? (

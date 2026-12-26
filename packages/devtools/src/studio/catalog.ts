@@ -62,6 +62,7 @@ import Console from "./Console";
 import Query from "./Query";
 import Shortcuts from "./Shortcuts";
 import Drift from "./Drift";
+import Privacy from "./Privacy";
 export const catalog: {
   tab: string;
   title: string;
@@ -241,3 +242,8 @@ catalog.push({
   component: Shortcuts,
 });
 catalog.push({ title: "Anomaly detection", tab: "Insights", component: Drift });
+catalog.push({
+  title: "Privacy inspector",
+  tab: "Sessions",
+  component: Privacy,
+});
