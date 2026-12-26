@@ -49,6 +49,7 @@ import Theme from "./Theme";
 import Distributed from "./Distributed";
 import Network from "./Network";
 import Facts from "./Facts";
+import Mocks from "./Mocks";
 export const catalog: {
   tab: string;
   title: string;
@@ -203,3 +204,4 @@ catalog.push({
   component: Network,
 });
 catalog.push({ title: "Fact providers", tab: "Performance", component: Facts });
+catalog.push({ title: "Fact mocking", tab: "Playground", component: Mocks });

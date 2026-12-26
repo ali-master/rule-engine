@@ -319,3 +319,9 @@ Verify with `bun run test:unit test/plan52.test.tsx`.
 Performance → **Fact providers**. Review provider duration, consuming constraint paths, observed per-call reuse and error location. Configure factDependencies as a map from provider name to upstream names. Reuse is inferred from repeated reads versus provider invocations. Cached decisions may have no provider events.
 
 Verify with `bun run test:unit test/plan53.test.tsx`.
+
+### 54. Fact mocking
+
+Playground → **Fact mocking**. Enter a JSON map of provider names without the @fact prefix. For example { "credit": 850 }. The isolated trace uses these fixed responses and the editable input. Missing providers produce an error instead of contacting application services.
+
+Verify with `bun run test:unit test/plan54.test.tsx`.
