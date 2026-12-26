@@ -97,3 +97,32 @@ export async function specialize(rule: RuleType, bindings: CriteriaObject) {
     };
   };
 }
+
+export type Domains = Record<string, readonly unknown[]>;
+function* candidates(domains: Domains, limit: number) {
+  const entries = Object.entries(domains);
+  const count = entries.reduce((n, [, values]) => n * values.length, 1);
+  if (
+    !Number.isSafeInteger(limit) ||
+    limit < 1 ||
+    entries.some(([, v]) => !v.length) ||
+    count > limit
+  )
+    throw new RangeError("Invalid or oversized domain");
+  for (let i = 0; i < count; i++) {
+    let offset = i;
+    yield Object.fromEntries(
+      entries.map(([k, v]) => {
+        const value = v[offset % v.length];
+        offset = Math.floor(offset / v.length);
+        return [k, value];
+      }),
+    );
+  }
+}
+export async function solve(rule: RuleType, domains: Domains, limit = 10000) {
+  const run = engine.compile(rule);
+  for (const input of candidates(domains, limit))
+    if ((await run(input)).isPassed) return input;
+  return null;
+}
