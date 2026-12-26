@@ -36,6 +36,7 @@ import Properties from "./Properties";
 import Guided from "./Guided";
 import History from "./History";
 import VisualDiff from "./VisualDiff";
+import Semantic from "./Semantic";
 export const catalog: {
   tab: string;
   title: string;
@@ -153,3 +154,4 @@ catalog.push({
   tab: "Rules",
   component: VisualDiff,
 });
+catalog.push({ title: "Semantic diff", tab: "Rules", component: Semantic });

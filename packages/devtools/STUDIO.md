@@ -223,3 +223,9 @@ Verify with `bun run test:unit test/plan36.test.tsx`.
 Rules → **Visual rule diff**. Edit the candidate or load a saved revision. Two graphs show removed, added and changed nodes. Matching leaf signatures at different paths are marked Moved. Repeated identical leaves can have ambiguous origins. Invalid candidates stay in the editor.
 
 Verify with `bun run test:unit test/plan37.test.tsx`.
+
+### 38. Semantic diff
+
+Rules → **Semantic diff**. Edit the candidate, then enumerate the desired finite domains. Compare decision flags, returned values and messages. The report lists concrete counterexamples, capped at 25, and counts all differences. No differences only applies to this domain.
+
+Verify with `bun run test:unit test/plan38.test.tsx`.
