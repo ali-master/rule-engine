@@ -1,0 +1,9 @@
+# Rule DevTools studio
+
+Open the floating dock with Alt R. Select a rule and use the secondary navigation below the tab bar. Ctrl or Command K also finds tools by name. Return to the tab's main view using its first button. Work only with trusted development rules and synthetic data. Input-dependent tools need recording.captureInputs or an explicit draft. A masked value is not a replayable secret. Simulations use an isolated evaluator with no application providers or mutations.
+
+### 1. Why not?
+
+Rules → **Why not?**. Review failed comparisons with captured actual and expected values. Find a verified alternative tests up to 128 single-field edits at literal, numeric ±1 and boolean boundaries, preferring the smallest numeric change. This is a bounded search, not proof of global minimality. Replace redacted inputs first.
+
+Verify with `bun run test:unit test/plan01.test.tsx`.

@@ -1196,3 +1196,67 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
     animation: none;
   }
 }
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+.subnav button {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.subnav button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.studio {
+  padding: 16px;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--accent) 6%, var(--card)),
+    var(--card) 50%
+  );
+}
+.studio h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio p {
+  margin-block: 9px;
+  color: var(--muted);
+}
+.studio button {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  white-space: normal;
+}
+.studio input:not([type="range"]) {
+  padding: 8px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.studio pre {
+  max-height: 380px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--bg);
+}
+.studio textarea {
+  min-height: 84px;
+  margin: 6px 0 12px;
+}
+.studio .heat {
+  background: var(--bg);
+}

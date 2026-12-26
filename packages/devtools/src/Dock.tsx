@@ -1,3 +1,4 @@
+import { catalog } from "./studio/catalog";
 import { Assistant } from "./Assistant";
 import { pickRule } from "./picker";
 import {
@@ -120,6 +121,9 @@ function Dock({ recorder, options, sdk }: DockProps) {
   );
 
   const [marks, setMarks] = useState<string[]>([]);
+  const [tool, setTool] = useState("");
+  const tools = catalog.filter((t) => t.tab === tab);
+  const activeTool = tools.find((t) => t.title === tool);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [policyId, setPolicyId] = useState("");
   const [selected, setSelected] = useState("");
@@ -135,6 +139,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
         if (id && recorder.getSnapshot().policies.some((p) => p.id === id)) {
           setPolicyId(id);
           setSelected("");
+          setTool("");
           setTab("Rules");
         } else if (id) sdk.notify(`Unknown rule · ${id}`);
       },
@@ -147,6 +152,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
       if (type === "notify") setToast(value);
       else {
         setOpen(true);
+        setTool("");
         setTab(value);
       }
     };
@@ -172,6 +178,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
   function choose(id: string) {
     setSelected("");
     setPolicyId(id);
+    setTool("");
     setTab("Rules");
   }
   const View = sdk.views.get(tab);
@@ -192,6 +199,16 @@ function Dock({ recorder, options, sdk }: DockProps) {
   const commands: Command[] = palette
     ? [
         ...sdk.commands,
+        ...catalog
+          .filter((t) => tabs.includes(t.tab))
+          .map((t) => ({
+            title: `${t.title} · ${t.tab}`,
+            execute: () => {
+              setOpen(true);
+              setTab(t.tab);
+              setTool(t.title);
+            },
+          })),
         {
           title: paused ? "Resume recording" : "Pause recording",
           execute: () => recorder.pause(!paused),
@@ -430,6 +447,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                     onClick={() => {
                       if (policy && ["Playground", "Assistant"].includes(name))
                         setPolicyId(policy.id);
+                      setTool("");
                       setTab(name);
                     }}
                   >
@@ -480,7 +498,26 @@ function Dock({ recorder, options, sdk }: DockProps) {
               choose={choose}
             />
             <article key={tab} data-view={tab}>
-              <Boundary key={tab + policy?.revision}>
+              {tools.length > 0 && (
+                <div className="subnav">
+                  <button
+                    aria-pressed={!activeTool}
+                    onClick={() => setTool("")}
+                  >
+                    {t(tab)}
+                  </button>
+                  {tools.map((t) => (
+                    <button
+                      key={t.title}
+                      aria-pressed={t === activeTool}
+                      onClick={() => setTool(t.title)}
+                    >
+                      {t.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <Boundary key={tab + tool + policy?.revision}>
                 {tab === "Overview" && slot("widget")}
                 {tab === "Settings" && slot("settings")}
                 {tab === "Rules" && (
@@ -495,7 +532,23 @@ function Dock({ recorder, options, sdk }: DockProps) {
                   </>
                 )}
                 {tab === "Debugger" && slot("visualization")}
-                {View ? (
+                {activeTool ? (
+                  <section className="studio">
+                    <h2>
+                      {activeTool.title} <small>{policy?.name}</small>
+                    </h2>
+                    {createElement(activeTool.component, {
+                      ...context,
+                      options,
+                      inspect: (key: string) => {
+                        setSelected(key);
+                        setTab("Rules");
+                        setTool("");
+                      },
+                      select: choose,
+                    })}
+                  </section>
+                ) : View ? (
                   createElement(View, context)
                 ) : tab === "Performance" && runs.length ? (
                   <Profiler
@@ -538,6 +591,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                     runs={runs}
                     inspect={(key) => {
                       setSelected(key);
+                      setTool("");
                       setTab("Rules");
                     }}
                   />
@@ -577,6 +631,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                     }
                     inspect={(key) => {
                       setSelected(key);
+                      setTool("");
                       setTab("Rules");
                     }}
                   />

@@ -237,3 +237,5 @@ The recorder observes work in the current engine module instance. It cannot infe
 ## Reading the redesigned workspace
 
 Overview plots up to 64 actual calls in recording order. Select a dot to inspect that execution. The ring summarizes the whole retained history, including fallbacks and errors. The adjacent latency and cache figures count each batch once. Rules shows the ordered decision path, while Debugger lets you jump to a numbered step. Timeline uses a waterfall, Performance uses separate percentile tiles, and Playground keeps the two JSON editors side by side when space allows. Insights, Sessions and Settings use coverage rows, selectable recordings and theme swatches. The views adapt to panel width and respect reduced motion.
+
+See the [studio guide](./STUDIO.md) for tab tools, examples, limits and focused verification commands.
