@@ -7,6 +7,7 @@ import {
   exportPng,
   exportPdf,
   exportMermaid,
+  dependencies,
   coverageMap,
   compareGraphs,
 } from "../src/reports";
@@ -94,4 +95,16 @@ it("preserves structural edges and escapes Mermaid controls", () => {
   });
   expect(text).toContain("n0 --> n1");
   expect(text).not.toContain('a"]-->b');
+});
+it("indexes distinct consumers of shared fields and comparison references", () => {
+  const index = dependencies({
+    one: policy,
+    two: {
+      conditions: {
+        and: [{ field: "n", operator: Operators.Equals, value: "$.limit" }],
+      },
+    },
+  });
+  expect([...index.get("n")!]).toEqual(["one", "two"]);
+  expect([...index.get("$.limit")!]).toEqual(["two"]);
 });

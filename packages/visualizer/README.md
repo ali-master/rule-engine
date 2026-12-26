@@ -175,3 +175,7 @@ In a browser use `const blob = await exportPng(rule)` for a PNG of the same tree
 For a browser PDF use `await exportPdf(rule)`. It returns PDF bytes as Uint8Array. The PNG is scaled to A4 width and tiled vertically over multiple pages. Page breaks can cross a node. Use SVG for selectable text.
 
 Use `exportMermaid(rule)` to return a Mermaid flowchart string. Place it in a mermaid code block. Arrows represent structural ownership, not evaluated decisions. Render only with a trusted Mermaid configuration.
+
+## Phase 17H — Field dependency graph
+
+Render `<DependencyGraph rules={{ shipping, discount }} />` for a directed adjacency list from each field or dynamic fact to all policies consuming it. The dependencies helper returns a Map of names to sets. Literal comparison references beginning with $. are included. Expand local references first. The graph cannot infer hidden reads inside user callbacks or relationships between differently spelled paths.

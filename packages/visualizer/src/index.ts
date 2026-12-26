@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/style.css";
 import "./styles.css";
 export { RuleDebugger } from "./Debugger";
+export { DependencyGraph } from "./DependencyGraph";
 export { editNode, FlowEditor } from "./FlowEditor";
 export { createRuleGraph, layoutRuleGraph } from "./graph";
 export type { RuleGraph, RuleNode, RuleNodeData } from "./graph";
@@ -12,6 +13,7 @@ export { exportSvg } from "./reports";
 export { exportPng } from "./reports";
 export { exportPdf } from "./reports";
 export { exportMermaid } from "./reports";
+export { dependencies } from "./reports";
 export { RuleVisualizer } from "./RuleVisualizer";
 export type { RuleVisualizerProps } from "./RuleVisualizer";
 export { VisualDiff } from "./VisualDiff";

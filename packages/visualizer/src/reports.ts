@@ -177,3 +177,21 @@ export function exportMermaid(rule: RuleType) {
     ),
   ].join("\n");
 }
+export function dependencies(rules: Readonly<Record<string, RuleType>>) {
+  const graph = new Map<string, Set<string>>();
+  for (const [name, rule] of Object.entries(rules)) {
+    for (const { data } of createRuleGraph(rule).nodes) {
+      if (data.kind !== "constraint") continue;
+      const { field, value } = data.source as { field: string; value: unknown };
+      const references = (Array.isArray(value) ? value : [value]).filter(
+        (v): v is string => typeof v === "string" && v.startsWith("$."),
+      );
+      for (const path of [field, ...references]) {
+        const consumers = graph.get(path) ?? new Set();
+        consumers.add(name);
+        graph.set(path, consumers);
+      }
+    }
+  }
+  return graph;
+}
