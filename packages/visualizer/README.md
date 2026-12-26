@@ -157,3 +157,7 @@ Render `<TraceReplay trace={saved} />` with a trusted saved execution trace. Pla
 ## Phase 17D — Timing heatmap
 
 Pass `highlights={heatmap(trace)}` to RuleVisualizer. Open groups in decision view to see leaf timings. Orange marks at least 75% of the maximum leaf duration, amber at least 35%, teal the rest. No mark means no recorded cost. Labels show milliseconds. Compare uninterrupted executions of the same revision. Relative colors do not indicate absolute latency thresholds.
+
+## Phase 17E — Coverage map
+
+Pass `highlights={coverageMap(rule, traces)}` to RuleVisualizer for a single rule revision. Each decision and leaf is marked Unvisited, True only, False only or Both outcomes. This measures observations, not the feasibility of a missing branch. Empty traces mark every check unvisited.

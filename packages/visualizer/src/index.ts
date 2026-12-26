@@ -6,6 +6,7 @@ export { createRuleGraph, layoutRuleGraph } from "./graph";
 export type { RuleGraph, RuleNode, RuleNodeData } from "./graph";
 export { TraceReplay } from "./Replay";
 export { heatmap, type Highlights } from "./reports";
+export { coverageMap } from "./reports";
 export { RuleVisualizer } from "./RuleVisualizer";
 export type { RuleVisualizerProps } from "./RuleVisualizer";
 export { WhatIf } from "./WhatIf";

@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
-import { shouldPause, replayFrame, heatmap } from "../src/reports";
+import { shouldPause, replayFrame, heatmap, coverageMap } from "../src/reports";
 import type { ExecutionTrace } from "@usex/rule-engine";
+import { Operators } from "@usex/rule-engine";
 it("pauses on exact paths while continuing", () => {
   const stops = new Set(["$.conditions.and[1]"]);
   expect(shouldPause("$.conditions.and[1]", true, stops)).toBe(true);
@@ -30,4 +31,24 @@ it("colors only leaf costs relative to the slowest leaf", () => {
     label: "2.00 ms",
     tone: "hot",
   });
+});
+const policy = {
+  conditions: {
+    and: [1, 2].map((value) => ({
+      field: "n",
+      operator: Operators.GreaterThan,
+      value,
+    })),
+  },
+};
+it("distinguishes unvisited, partial and full outcome coverage", () => {
+  const marks = coverageMap(policy, [
+    trace,
+    { ...trace, steps: [{ ...trace.steps[0], isPassed: false }] },
+  ]);
+  expect([...marks.values()].map((item) => item.label)).toEqual([
+    "True only",
+    "Both outcomes",
+    "Unvisited",
+  ]);
 });
