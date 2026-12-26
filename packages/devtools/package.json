@@ -9,7 +9,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm",
+    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts src/devframe.ts src/frame.ts src/bridge.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm && vite build frame --base ./ --outDir ../dist/frame-ui",
     "test:types": "bun check",
     "test:unit": "vitest run --environment happy-dom",
     "lint": "eslint src test demo.tsx vite.config.ts",
@@ -27,7 +27,9 @@
   },
   "peerDependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "devframe": "^1.4.0",
+    "@vitejs/devtools-kit": "^0.9.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
@@ -37,7 +39,9 @@
     "@testing-library/react": "^16.3.3",
     "happy-dom": "^21.0.4",
     "vite": "^8.3.5",
-    "@fontsource-variable/inter": "^5.2.5"
+    "@fontsource-variable/inter": "^5.2.5",
+    "devframe": "^1.4.0",
+    "@vitejs/devtools-kit": "^0.9.0"
   },
   "exports": {
     ".": {
@@ -68,6 +72,26 @@
     "./adapters": {
       "types": "./dist/adapters.d.ts",
       "import": "./dist/adapters.js"
+    },
+    "./devframe": {
+      "types": "./dist/devframe.d.ts",
+      "import": "./dist/devframe.js"
+    },
+    "./frame": {
+      "types": "./dist/frame.d.ts",
+      "import": "./dist/frame.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge.d.ts",
+      "import": "./dist/bridge.js"
+    }
+  },
+  "peerDependenciesMeta": {
+    "devframe": {
+      "optional": true
+    },
+    "@vitejs/devtools-kit": {
+      "optional": true
     }
   }
 }

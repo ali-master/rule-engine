@@ -4,11 +4,13 @@ import type { Plugin } from "vite";
 
 export interface ViteOptions {
   configFile?: string | false;
+  frame?: boolean;
   rules?: string[];
 }
 export function ruleDevtools({
   configFile = "rule-engine.config.ts",
   rules = [],
+  frame = false,
 }: ViteOptions = {}): Plugin {
   const entry = "/@usex-rule-devtools.js";
   let config = "";
@@ -45,7 +47,9 @@ export function ruleDevtools({
         config
           ? `import config from ${JSON.stringify(config)};`
           : "const config={};",
-        "const tools=createDevtools(config);",
+        frame
+          ? 'import {publishRuns,frameChannel} from "@usex/rule-engine-devtools/bridge"; const tools=createDevtools({...config,panel:{mode:"headless"}});const channel=new BroadcastChannel(frameChannel);const off=publishRuns(tools,channel);if(import.meta.hot)import.meta.hot.dispose(()=>{off();channel.close()});'
+          : "const tools=createDevtools(config);",
         rules.length
           ? `const rules=import.meta.glob(${JSON.stringify(
               rules,

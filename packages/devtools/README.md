@@ -177,3 +177,9 @@ For manual mounts guard the import with the framework's development flag so prod
 | Browser                  | `const dispose = installDevtools(config)` and call dispose when leaving the app. |
 
 All helpers except the React component and Vite plugin are from `@usex/rule-engine-devtools/adapters`. They skip server rendering. Framework adapters use the same React-based dock, so install its React peers even for other host frameworks.
+
+### Devframe and Vite DevTools
+
+Install the optional peers `devframe` and `@vitejs/devtools-kit` alongside your Vite DevTools host. Add `ruleFrame()` from `@usex/rule-engine-devtools/frame` to Vite plugins in place of ruleDevtools. It pairs a headless client with the official Devframe adapter and mounts a self-contained inspector. A Devframe hub can also mount the default export of `/devframe`. Build the package first to produce the bundled relative-path SPA in dist/frame-ui. Different-origin or offline windows can use Sessions to import files manually.
+
+The live bridge uses a same-origin BroadcastChannel, replaying up to 100 recent rows on connection. Enable it only on a trusted isolated development origin. Other pages on that origin can read published masked recordings. The normal floating dock does not publish to this channel. For a dedicated worker use `publishRuns(recorder, port1)` and `receiveRuns(tools, port2, onError)` from `/bridge` with a transferred MessageChannel. Start both ports, call both returned cleanup functions and close the ports on disposal. Connect publishers to consumers in one direction.
