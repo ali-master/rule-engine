@@ -41,3 +41,10 @@ in the global window. The selector must be pure and time ordered across keys.
 or replaces a deadline, d.observe(id, at) cancels it through the deadline.
 Drive d.tick(now) from your clock to receive overdue keys exactly once.
 Tick before reusing a timed-out key.
+
+## Streaming
+
+Use `for await (const row of stream(source, rule, signal))` to consume
+event and decision pairs in order. The event is the rule input. The consumer
+controls demand. Errors propagate and abort is checked between events.
+Pass the same signal to the producer to interrupt blocked reads.

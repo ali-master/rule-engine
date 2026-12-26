@@ -1,4 +1,5 @@
 import {
+  stream,
   stateful,
   slidingWindow,
   sequence,
@@ -72,4 +73,22 @@ it("alerts once for overdue keys and accepts on-time replies", () => {
   expect(d.observe("b", 6)).toBe(false);
   expect(d.tick(6)).toEqual(["b"]);
   expect(d.tick(7)).toEqual([]);
+});
+it("evaluates in order and propagates abort", async () => {
+  async function* source() {
+    yield a;
+    yield b;
+  }
+  const controller = new AbortController();
+  const out = stream(
+    source(),
+    { conditions: { and: [{ ...check, field: "type", value: "open" }] } },
+    controller.signal,
+  );
+  expect((await out.next()).value).toMatchObject({
+    event: a,
+    decision: { isPassed: true },
+  });
+  controller.abort();
+  await expect(out.next()).rejects.toThrow();
 });

@@ -119,3 +119,16 @@ export function absence(ms: number) {
     },
   };
 }
+
+export async function* stream(
+  source: AsyncIterable<EventData>,
+  rule: RuleType,
+  signal?: AbortSignal,
+) {
+  const run = engine.compile(rule);
+  signal?.throwIfAborted();
+  for await (const event of source) {
+    signal?.throwIfAborted();
+    yield { event, decision: await run(event) };
+  }
+}
