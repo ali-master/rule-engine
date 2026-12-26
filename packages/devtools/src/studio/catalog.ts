@@ -37,6 +37,7 @@ import Guided from "./Guided";
 import History from "./History";
 import VisualDiff from "./VisualDiff";
 import Semantic from "./Semantic";
+import Shadow from "./Shadow";
 export const catalog: {
   tab: string;
   title: string;
@@ -155,3 +156,8 @@ catalog.push({
   component: VisualDiff,
 });
 catalog.push({ title: "Semantic diff", tab: "Rules", component: Semantic });
+catalog.push({
+  title: "Shadow evaluation",
+  tab: "Playground",
+  component: Shadow,
+});

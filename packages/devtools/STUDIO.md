@@ -229,3 +229,9 @@ Verify with `bun run test:unit test/plan37.test.tsx`.
 Rules → **Semantic diff**. Edit the candidate, then enumerate the desired finite domains. Compare decision flags, returned values and messages. The report lists concrete counterexamples, capped at 25, and counts all differences. No differences only applies to this domain.
 
 Verify with `bun run test:unit test/plan38.test.tsx`.
+
+### 39. Shadow evaluation
+
+Playground → **Shadow evaluation**. Enable captureInputs. Edit a candidate and start watching the selected rule. The current and candidate definitions run independently on each newly recorded resolved input for this revision. The application result is unaffected. Stop or leave the view to detach. Up to 50 reports are shown.
+
+Verify with `bun run test:unit test/plan39.test.tsx`.
