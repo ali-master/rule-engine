@@ -44,3 +44,7 @@ Use `boundaryInputs(rule, seed, 0.01)` for the values below, at and above each n
 ## Phase 19C — Coverage report
 
 Call `coverage(rule, suite.results)` for rows of pass and fail counts. Divide observed by possible for the fraction of true and false outcomes seen across groups and leaves. The denominator includes unreachable outcomes. Errored cases without steps contribute nothing. Never mix revisions.
+
+## Phase 19D — Regression comparison
+
+Call `await regression(before, after, inputs)` with a nonempty array. It records baseline output, pass status and message, then checks the candidate. A failing baseline rejects. Candidate errors appear as failed cases. Names are zero-based input indices. Freeze external state for reliable comparisons.

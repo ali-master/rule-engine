@@ -1,6 +1,12 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
-import { runSuite, generateCases, coverage, boundaryInputs } from "../src";
+import {
+  runSuite,
+  regression,
+  generateCases,
+  coverage,
+  boundaryInputs,
+} from "../src";
 
 const rule = {
   conditions: {
@@ -71,4 +77,9 @@ it("reports covered truth branches for each group and check", async () => {
     possible: 4,
   });
   expect(coverage(rule, []).observed).toBe(0);
+});
+it("catches newly introduced messages as well as payload changes", async () => {
+  const newer = { ...rule, default: { value: false, message: "denied" } };
+  expect((await regression(rule, newer, [{ x: 0 }])).passed).toBe(false);
+  expect((await regression(rule, rule, [{ x: 1 }])).passed).toBe(true);
 });

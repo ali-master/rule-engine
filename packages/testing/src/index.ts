@@ -161,3 +161,23 @@ export function coverage(
     possible: rows.length * 2,
   };
 }
+
+export async function regression(
+  before: RuleType,
+  after: RuleType,
+  inputs: readonly CriteriaObject[],
+) {
+  const cases: RuleCase[] = [];
+  for (const [index, input] of inputs.entries()) {
+    const { result } = await RuleEngine.getInstance().trace(
+      before,
+      structuredClone(input),
+    );
+    cases.push({
+      name: String(index),
+      input,
+      expected: { ...result, message: result.message },
+    });
+  }
+  return runSuite(after, cases);
+}
