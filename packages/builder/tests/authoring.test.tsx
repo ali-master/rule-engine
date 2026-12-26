@@ -1,11 +1,11 @@
+import { RuleEngine, Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
 import {
   schemaFields,
   ruleTemplate,
+  ruleBlocks,
   autocomplete,
 } from "../src/utils/authoring";
-
-import { RuleEngine } from "@usex/rule-engine";
 
 const fields = schemaFields({
   properties: {
@@ -46,4 +46,21 @@ it("creates independently editable templates", async () => {
       })
     ).value,
   ).toBe(8);
+});
+it("validates saved blocks and isolates inserted copies", () => {
+  const data = new Map<string, string>();
+  const blocks = ruleBlocks({
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: (key) => data.delete(key),
+  });
+  const block = {
+    and: [{ field: "role", operator: Operators.Equals, value: "admin" }],
+  };
+  blocks.save("admins", block);
+  blocks.load("admins")!.and!.pop();
+  expect(blocks.load("admins")).toEqual(block);
+  expect(() => blocks.save("invalid", {})).toThrow();
+  blocks.remove("admins");
+  expect(blocks.load("admins")).toBeNull();
 });

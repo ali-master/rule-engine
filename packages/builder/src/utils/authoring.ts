@@ -2,8 +2,9 @@ import type { FieldConfig } from "../types";
 
 import { getOperatorsForFieldType } from "./operators";
 
-import { Operators } from "@usex/rule-engine";
-import type { RuleType } from "@usex/rule-engine";
+import { RuleEngine, Operators } from "@usex/rule-engine";
+import type { RuleType, Condition } from "@usex/rule-engine";
+
 interface FieldSchema {
   type?: string;
   title?: string;
@@ -117,5 +118,37 @@ export function ruleTemplate(
   return {
     conditions: { and: [check], result: { value: match } },
     default: { value: fallback },
+  };
+}
+export function ruleBlocks(
+  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+) {
+  function key(name: string) {
+    if (!name.trim()) throw new Error("Provide a block name");
+    return `rule-engine:block:${name}`;
+  }
+  function parse(json: string): Condition {
+    const group = JSON.parse(json);
+    if (
+      !group ||
+      Array.isArray(group) ||
+      !RuleEngine.validate({ conditions: group }).isValid
+    )
+      throw new Error("Invalid block");
+    return group;
+  }
+  return {
+    save(name: string, group: Condition) {
+      const json = JSON.stringify(group);
+      parse(json);
+      storage.setItem(key(name), json);
+    },
+    load(name: string) {
+      const json = storage.getItem(key(name));
+      return json === null ? null : parse(json);
+    },
+    remove(name: string) {
+      storage.removeItem(key(name));
+    },
   };
 }

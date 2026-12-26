@@ -724,3 +724,7 @@ Use `autocomplete(schemaFields(schema), searchText)` on input change. It returns
 ## Phase 18C — Starter templates
 
 Use `useUnifiedRuleStore.getState().resetRule(ruleTemplate("discount"))` to replace the editor draft. Save current work first. Each call creates a fresh JSON policy. Discount returns 10 for total ≥ 100, otherwise 0. Pricing returns 8 for quantity ≥ 10, otherwise 12. Validation checks email. Access compares role to admin. These are sample policies. Adapt thresholds and map identity fields from trusted application data.
+
+## Phase 18D — Reusable blocks
+
+Create `const blocks = ruleBlocks(localStorage)`. Use `blocks.save("eligible", group)` for a named condition, `blocks.load("eligible")` for an independent copy to insert into another group and `blocks.remove("eligible")` to delete it. Saving the same name replaces the prior copy. Missing blocks return null. Invalid JSON, validation failures and storage errors throw. Use only non-sensitive blocks in browser storage.
