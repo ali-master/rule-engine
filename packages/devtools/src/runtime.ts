@@ -12,6 +12,7 @@ import type {
 } from "@usex/rule-engine";
 
 export interface RecordingOptions {
+  correlationId?: (input: EvaluationEvent["input"]) => string | undefined;
   allowOverrides?: boolean;
   captureState?: () => unknown;
   enabled?: boolean;
@@ -42,6 +43,7 @@ export interface Policy {
 export interface Run extends Policy {
   overridden?: boolean;
   application?: unknown;
+  correlationId?: string;
   key: string;
   at: number;
   mode: EvaluationEvent["mode"];
@@ -224,6 +226,7 @@ export function createRecorder(config: RecordingOptions = {}) {
     {
       policy: Policy;
       application?: unknown;
+      correlationId?: string;
       inputs?: EvaluationEvent["input"];
       source?: string;
       stack?: string;
@@ -328,7 +331,15 @@ export function createRecorder(config: RecordingOptions = {}) {
         } catch {
           application = undefined;
         }
+      let correlationId: string | undefined;
+      try {
+        const id = config.correlationId?.(e.input);
+        if (id && /^[\w.:-]{1,128}$/.test(id)) correlationId = id;
+      } catch {
+        /* optional context */
+      }
       pending.set(e.id, {
+        correlationId,
         application,
         policy,
         source: meta?.source ?? stack?.split("\n")[0]?.trim(),
@@ -364,6 +375,7 @@ export function createRecorder(config: RecordingOptions = {}) {
         ...start.policy,
         overridden: e.overridden,
         application: start.application,
+        correlationId: start.correlationId,
         key: String(++serial),
         at: e.startedAt,
         mode: e.mode,

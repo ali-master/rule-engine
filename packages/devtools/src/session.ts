@@ -15,6 +15,10 @@ const schema = z.object({
           key: str,
           overridden: z.boolean().optional(),
           application: z.unknown().optional(),
+          correlationId: z
+            .string()
+            .regex(/^[\w.:-]{1,128}$/)
+            .optional(),
           id: str.min(1),
           revision: str,
           name: str,

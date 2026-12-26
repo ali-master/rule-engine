@@ -301,3 +301,9 @@ Verify with `bun run test:unit test/plan49.test.tsx`.
 Settings → **Theme studio**. Choose an accent color, typeface, glass treatment and motion with immediate dock preview. Open Export appearance to copy the config. Reset clears the preview. System reduced motion still wins. Font options use system families and require no network requests.
 
 Verify with `bun run test:unit test/plan50.test.tsx`.
+
+### 51. Distributed traces
+
+Timeline → **Distributed traces**. Provide correlationId(input) on each recorder to return the same opaque request ID at evaluation start. Forward that ID to participating services using your application context. Server and worker session transfers preserve it. Select a group to inspect calls in timestamp order. Cross-device ordering depends on synchronized clocks. Never use credentials as IDs.
+
+Verify with `bun run test:unit test/plan51.test.tsx`.
