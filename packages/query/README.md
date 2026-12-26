@@ -26,3 +26,9 @@ comparison semantics. Explicit $eq keeps user strings literal.
 model.findMany({where}). NOR uses Prisma's NOT array. Validate field names
 and types against the generated model before use. Relations and nullable
 columns are outside the scalar contract.
+
+## Drizzle ORM
+
+`db.select().from(users).where(drizzle(rule, {age: users.age, name: users.name}))`
+builds native expressions with bound parameters. Pass only allowed columns.
+Unknown fields reject. The configured dialect controls quoting and encoding.

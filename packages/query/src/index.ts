@@ -1,5 +1,8 @@
 import { RuleEngine, Operators } from "@usex/rule-engine";
 import type { RuleType, Constraint, Condition } from "@usex/rule-engine";
+
+import { or, not, ne, lte, lt, gte, gt, eq, and } from "drizzle-orm";
+import type { SQL, Column } from "drizzle-orm";
 const ops = [
   Operators.Equals,
   Operators.NotEquals,
@@ -91,5 +94,20 @@ export function prisma(rule: RuleType) {
       [k]: { [["equals", "not", "gt", "gte", "lt", "lte"][i]]: v },
     }),
     (g, parts) => ({ [g === "none" ? "NOT" : g.toUpperCase()]: parts }),
+  );
+}
+export function drizzle(rule: RuleType, columns: Record<string, Column>) {
+  return convert<SQL>(
+    rule,
+    (k, i, v) => {
+      if (!Object.hasOwn(columns, k)) throw new Error("Unknown column");
+      return [eq, ne, gt, gte, lt, lte][i](columns[k], v);
+    },
+    (g, parts) =>
+      g === "and"
+        ? and(...parts)!
+        : g === "none"
+          ? not(or(...parts)!)
+          : or(...parts)!,
   );
 }
