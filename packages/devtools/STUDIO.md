@@ -295,3 +295,9 @@ Verify with `bun run test:unit test/plan48.test.tsx`.
 In Overview → Split workspace, select debugging, performance, testing, authoring, monitoring or minimal. Set workspace.preset and workspace.splitView for startup. With workspace.rememberLayout enabled, custom pane order and divider size persist separately for each preset in localStorage. Restore resets the active preset.
 
 Verify with `bun run test:unit test/plan49.test.tsx`.
+
+### 50. Theme studio
+
+Settings → **Theme studio**. Choose an accent color, typeface, glass treatment and motion with immediate dock preview. Open Export appearance to copy the config. Reset clears the preview. System reduced motion still wins. Font options use system families and require no network requests.
+
+Verify with `bun run test:unit test/plan50.test.tsx`.

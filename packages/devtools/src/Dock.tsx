@@ -88,6 +88,8 @@ function Spark({ runs }: { runs: readonly Run[] }) {
 }
 function Dock({ recorder, options, sdk }: DockProps) {
   const { dock = {}, panel = {} } = options;
+  const [style, setStyle] = useState<DevtoolsConfig["appearance"]>();
+  const appearance = style ?? options.appearance;
   const preferences = useLayout(options);
   const { layout, change } = preferences;
   const { height, theme } = layout;
@@ -341,16 +343,17 @@ function Dock({ recorder, options, sdk }: DockProps) {
     <div
       className="tool"
       data-theme={theme}
-      data-motion={layout.motion}
+      data-motion={style?.animations ?? layout.motion}
       data-density={layout.compact ? "compact" : "comfortable"}
-      data-radius={options.appearance?.radius}
-      data-glass={options.appearance?.glass}
+      data-radius={appearance?.radius}
+      data-glass={appearance?.glass}
       dir={options.locale?.dir ?? "ltr"}
       style={
         {
-          "--accent": options.appearance?.accentColor,
+          fontFamily: appearance?.font,
+          "--accent": appearance?.accentColor,
           ...Object.fromEntries(
-            Object.entries(options.appearance?.tokens ?? {}).map(([key, v]) => [
+            Object.entries(appearance?.tokens ?? {}).map(([key, v]) => [
               `--${key}`,
               v,
             ]),
@@ -586,7 +589,8 @@ function Dock({ recorder, options, sdk }: DockProps) {
                     </h2>
                     {createElement(activeTool.component, {
                       ...context,
-                      options,
+                      preview: setStyle,
+                      options: { ...options, appearance },
                       inspect: (key: string) => {
                         setSelected(key);
                         setTab("Rules");

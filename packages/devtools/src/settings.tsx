@@ -13,6 +13,7 @@ export const themes = [
   "custom",
 ] as const;
 export interface Appearance {
+  font?: string;
   theme?: (typeof themes)[number];
   accentColor?: string;
   animations?: boolean;

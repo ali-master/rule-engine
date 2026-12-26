@@ -1418,3 +1418,11 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
     margin-bottom: 12px;
   }
 }
+.studio input[type="color"] {
+  appearance: auto;
+  width: 54px;
+  height: 34px;
+  padding: 2px;
+  vertical-align: middle;
+  cursor: pointer;
+}

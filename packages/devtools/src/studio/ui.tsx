@@ -3,6 +3,7 @@ import type { ViewProps } from "../plugins";
 import type { DevtoolsConfig } from "../mount";
 import { json } from "../model";
 export interface StudioProps extends ViewProps {
+  preview: (style?: DevtoolsConfig["appearance"]) => void;
   options: DevtoolsConfig;
   inspect: (key: string) => void;
   select: (id: string) => void;
