@@ -126,3 +126,7 @@ Select a run, then open Playground. The editable JSON starts with the resolved i
 ### Insights
 
 Coverage uses completed retained traces for the selected ID and revision. Bar length indicates visits, while color distinguishes unseen, single-outcome and both-outcome paths. Field dependencies include references to other fields. Duplicate revisions, conflicts, unused rules and repeated masked inputs are review hints. Numeric and boolean samples are hypothetical. Copy Vitest or Jest regression tests from a captured input and restore masked values and any required providers before running them. Generated assertions check the decision even when output recording is off.
+
+### Sessions
+
+Filter the current buffer by rule, execution key or environment. Star rows to export a subset, or export the whole filter. The list shows the latest 200 matches. Import appends version 1 JSON with fresh keys, validates the complete recording, strips source paths and applies local capture limits and masks. Resume recording before import. Compare runs in Playground. The `/session` entry exposes `exportSession(runs)`, `readSession(text)` and `importSession(recorder, text)`. Only import trusted development recordings with valid rules, at most 8 MiB and 50,000 rows. Exported JSON can contain business logic, literal values and captured data.

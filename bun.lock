@@ -209,6 +209,7 @@
         "@usex/rule-engine-testing": "workspace:*",
         "@usex/rule-engine-visualizer": "workspace:*",
         "lucide-react": "^1.66.0",
+        "zod": "^4.1.8",
       },
       "devDependencies": {
         "@fontsource-variable/inter": "^5.2.5",

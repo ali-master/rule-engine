@@ -240,7 +240,7 @@ export function createRecorder(config: RecordingOptions = {}) {
       publish({});
     };
   }
-  function append(runs: Run[]) {
+  function commit(runs: Run[]) {
     if (!snapshot.paused && !disposed)
       publish({ runs: [...snapshot.runs, ...runs].slice(-limit) });
   }
@@ -331,12 +331,40 @@ export function createRecorder(config: RecordingOptions = {}) {
             : undefined,
       });
     }
-    append(runs);
+    commit(runs);
   }
   const off = config.enabled === false ? () => {} : observeEvaluations(observe);
   return {
     register,
-    append,
+    append(incoming: readonly Run[]) {
+      if (disposed || snapshot.paused || config.enabled === false) return;
+      const imported = incoming.slice(-limit).map((run) => {
+        const { rule, input, resolved, trace, stack, source, ...meta } = run;
+        const policy = describe(clean(rule), meta, meta.revision);
+        remember(policy);
+        return {
+          ...meta,
+          ...policy,
+          key: String(++serial),
+          input: r.captureInputs ? clean(input) : undefined,
+          resolved:
+            r.captureInputs && d.includeMutations !== false
+              ? clean(resolved)
+              : undefined,
+          trace: {
+            steps: trace.steps.map(({ actual, expected, ...step }) =>
+              r.captureInputs ? clean({ ...step, actual, expected }) : step,
+            ),
+            result: r.captureOutputs
+              ? clean(trace.result)
+              : { isPassed: trace.result.isPassed, value: undefined },
+          },
+          facts: d.includeFacts === false ? [] : meta.facts,
+          mutationMs: d.includeMutations === false ? 0 : meta.mutationMs,
+        };
+      });
+      if (imported.length) commit(imported);
+    },
     limit,
     getSnapshot: () => snapshot,
     subscribe(fn: () => void) {

@@ -1,3 +1,4 @@
+import { Sessions } from "./Sessions";
 import { Insights } from "./Insights";
 import { Profiler } from "./Profiler";
 import { Playground } from "./Playground";
@@ -26,6 +27,7 @@ import {
   ExternalLink,
   Clock3,
   Bug,
+  Archive,
   Activity,
 } from "lucide-react";
 import type { DockProps, DevtoolsConfig } from "./mount";
@@ -40,6 +42,7 @@ const pages = [
   "Performance",
   "Playground",
   "Insights",
+  "Sessions",
   "Settings",
 ];
 function Spark({ runs }: { runs: readonly Run[] }) {
@@ -301,6 +304,7 @@ function Dock({ recorder, options }: DockProps) {
                     Gauge,
                     FlaskConical,
                     Lightbulb,
+                    Archive,
                     Settings2,
                   ][pages.indexOf(name)] ?? Activity;
                 return (
@@ -374,6 +378,15 @@ function Dock({ recorder, options }: DockProps) {
                 ) : (
                   <p>Select a rule</p>
                 )
+              ) : tab === "Sessions" ? (
+                <Sessions
+                  recorder={recorder}
+                  runs={runs}
+                  inspect={(key) => {
+                    setSelected(key);
+                    setTab("Rules");
+                  }}
+                />
               ) : tab === "Settings" ? (
                 <Settings {...preferences} />
               ) : tab === "Rules" && policy ? (
