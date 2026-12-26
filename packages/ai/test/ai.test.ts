@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { draftRule, describeRule } from "../src";
+import { draftRule, describeRule, assistRule } from "../src";
 import { rule, modelReturning } from "./model";
 
 it("validates bilingual drafts and refuses unknown operators", async () => {
@@ -18,4 +18,16 @@ it("renders a human description in the requested language", async () => {
   const model = modelReturning("بیشتر از ۱۷");
   expect(await describeRule(model, rule, "Persian")).toContain("۱۷");
   expect(JSON.stringify(model.doGenerateCalls)).toContain("Persian");
+});
+it("validates optional editor proposals", async () => {
+  expect(
+    await assistRule(
+      modelReturning(JSON.stringify({ answer: "Try this", draft: rule })),
+      rule,
+      "edit",
+    ),
+  ).toEqual({ answer: "Try this", draft: rule });
+  await expect(
+    assistRule(modelReturning('{"answer":"ok","draft":{}}'), rule, "edit"),
+  ).rejects.toThrow();
 });

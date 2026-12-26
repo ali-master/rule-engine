@@ -28,20 +28,22 @@ export { OperatorSelector } from "./components/OperatorSelector";
 export { RuleBuilder } from "./components/rule-builder";
 
 export { RuleEvaluator } from "./components/rule-evaluator";
+export { RuleAssistant } from "./components/RuleAssistant";
 export { ThemeToggle } from "./components/ThemeToggle";
 export { TreeConditionGroup } from "./components/TreeConditionGroup";
 export { TreeConstraintEditor } from "./components/TreeConstraintEditor";
-export { TreeRuleBuilder } from "./components/TreeRuleBuilder";
 
+export { TreeRuleBuilder } from "./components/TreeRuleBuilder";
 export { VisualFieldSelector } from "./components/VisualFieldSelector";
 export { useFieldDiscovery } from "./hooks/use-field-discovery";
 export { useTheme } from "./hooks/use-theme";
+
 // Stores and hooks
 export { useEnhancedRuleStore } from "./stores/enhanced-rule-store";
 
 export { useRuleStore } from "./stores/rule-store";
-
 export { useUnifiedRuleStore } from "./stores/unified-rule-store";
+
 // Types
 export type { FieldConfig, OperatorConfig, ThemeConfig } from "./types";
 
@@ -55,7 +57,6 @@ export {
   parseJsonPath,
   validateJsonPath,
 } from "./utils/json-path";
-
 // Utils
 export {
   getOperatorConfig,

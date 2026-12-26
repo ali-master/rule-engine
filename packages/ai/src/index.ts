@@ -41,3 +41,28 @@ export async function describeRule(
   });
   return text;
 }
+
+export async function assistRule(
+  model: LanguageModel,
+  rule: RuleType,
+  question: string,
+) {
+  if (!question.trim()) throw new Error("Provide a question");
+  const { output } = await generateText({
+    model,
+    system: `Answer the editor's question in their language. Respond as JSON {answer:string, draft?:rule}. Include a draft only for requested edits. For the draft follow this rule format: ${format}`,
+    prompt: JSON.stringify({ question, policy: validateDraft(rule) }),
+    output: Output.json(),
+  });
+  if (
+    !output ||
+    typeof output !== "object" ||
+    !("answer" in output) ||
+    typeof output.answer !== "string"
+  )
+    throw new Error("Invalid assistant answer");
+  return {
+    answer: output.answer,
+    draft: output.draft == null ? undefined : validateDraft(output.draft),
+  };
+}

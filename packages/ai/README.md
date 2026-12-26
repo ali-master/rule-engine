@@ -14,3 +14,7 @@ The request can use any language supported by the model. The provider must suppo
 ## B. Explain a policy
 
 Call `await describeRule(model, rule, "Persian")` for a prose description of the entire policy. English is the default. The model receives the validated rule including literal values. Compare its statements about ordering and thresholds to the source before sharing. Use core explain for a deterministic report about one execution.
+
+## C. Builder assistant
+
+On your authenticated server, call `await assistRule(model, rule, question)`. Return its answer and optional validated draft to the RuleAssistant component. Each request includes the current policy and question. Supply access controls, request limits and provider credentials on the server. No conversation or policy is persisted.

@@ -708,3 +708,7 @@ import { Operators } from "@usex/rule-engine";
 Provide stable columns for value-taking operators. Remount with a new key when changing the schema. Enter JSON in each cell, including double quotes for strings. Add rows in priority order. Each nonblank comparison in a row must pass. Blank cells skip comparisons. Every row requires a comparison and a result. The optional default applies after all rows fail. Apply validates the structure and sends the rule to your callback. Invalid JSON leaves the draft editable.
 
 For a headless conversion use `tableToRule(columns, [["100", "20"], ["50", "10"]], "0")`. The final cell is the result. A total of 100 earns 10. Run `bun run test:unit tests/table.test.tsx` here after building core.
+
+## Phase 13C — Rule assistant
+
+Render `<RuleAssistant rule={rule} ask={ask} onApply={setRule} />` next to the editor. Supply an immutable rule and an async ask(rule, question) callback to your authorized backend returning an answer string and optional draft in one object. Keep model credentials on the server. Each question uses the current rule. Read the proposed JSON before selecting Apply draft. New rule references invalidate old proposals. Test with `bun run test:unit tests/assistant.test.tsx`.
