@@ -53,6 +53,7 @@ function download(rule: RuleType) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function RuleBuilder({
+  store: useStore = useUnifiedRuleStore,
   className = "",
   title,
   showViewer = true,
@@ -69,8 +70,7 @@ export function RuleBuilder({
   readOnly = false,
 }: RuleBuilderProps) {
   const t = useLabels();
-  const { rule, setRule, undo, redo, history, historyIndex } =
-    useUnifiedRuleStore();
+  const { rule, setRule, undo, redo, history, historyIndex } = useStore();
   const [dark, setDark] = useState(defaultTheme === "dark");
   const [json, setJson] = useState(false);
   const [zoom, setZoom] = useState(100);
@@ -235,7 +235,7 @@ export function RuleBuilder({
               >
                 <Redo2 />
               </button>
-              <HistoryViewer className="rb-history rb-tool" />
+              <HistoryViewer store={useStore} className="rb-history rb-tool" />
             </>
           )}
           <button

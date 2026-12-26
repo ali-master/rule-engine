@@ -44,7 +44,10 @@ export { useTheme } from "./hooks/use-theme";
 export { useEnhancedRuleStore } from "./stores/enhanced-rule-store";
 export { useRuleStore } from "./stores/rule-store";
 
-export { useUnifiedRuleStore } from "./stores/unified-rule-store";
+export {
+  createRuleStore,
+  useUnifiedRuleStore,
+} from "./stores/unified-rule-store";
 
 // Types
 export type {

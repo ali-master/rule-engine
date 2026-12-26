@@ -40,17 +40,21 @@ import {
 } from "./ui/zoom-dialog";
 
 interface HistoryViewerProps {
+  store?: typeof useUnifiedRuleStore;
   className?: string;
 }
 
-export const HistoryViewer: React.FC<HistoryViewerProps> = ({ className }) => {
+export const HistoryViewer: React.FC<HistoryViewerProps> = ({
+  className,
+  store: useStore = useUnifiedRuleStore,
+}) => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterAction, setFilterAction] = useState<string>("all");
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null);
   const [compareEntry, setCompareEntry] = useState<HistoryEntry | null>(null);
 
-  const store = useUnifiedRuleStore();
+  const store = useStore();
   const historyInfo = store.getHistoryInfo();
   const { entries: history, current: historyIndex } = historyInfo;
   const { setRule, canUndo, canRedo, undo, redo } = store;

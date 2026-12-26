@@ -5,7 +5,10 @@ import { vi, it, expect, beforeEach, afterEach } from "vitest";
 import { Operators } from "@usex/rule-engine";
 import type { RuleType } from "@usex/rule-engine";
 import { RuleBuilder } from "../src/components/rule-builder";
-import { useUnifiedRuleStore } from "../src/stores/unified-rule-store";
+import {
+  useUnifiedRuleStore,
+  createRuleStore,
+} from "../src/stores/unified-rule-store";
 import type { RuleBuilderProps } from "../src/types";
 
 const rule: RuleType = {
@@ -278,4 +281,13 @@ it("isolates nested radio groups and preserves checks when changing the outer lo
   expect(current().conditions).toMatchObject({
     and: [{ field: "age" }, { none: [{ field: "age" }] }],
   });
+});
+it("keeps embedded drafts and history local", () => {
+  const store = createRuleStore();
+  const before = useUnifiedRuleStore.getState();
+  store.getState().resetRule(rule);
+  const change = vi.fn();
+  mount({ store, onRuleChange: change });
+  expect(change).toHaveBeenCalledWith(rule);
+  expect(useUnifiedRuleStore.getState()).toBe(before);
 });

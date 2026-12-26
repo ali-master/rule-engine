@@ -43,6 +43,7 @@ export interface RuleBuilderProviderProps {
 }
 
 export interface RuleBuilderProps {
+  store?: typeof import("../stores/unified-rule-store").useUnifiedRuleStore;
   title?: string;
   defaultTheme?: "light" | "dark";
   testCases?: readonly { name: string; input: Record<string, unknown> }[];

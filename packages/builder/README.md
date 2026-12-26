@@ -230,3 +230,7 @@ Use `<pre>{previewPolicy(rule)}</pre>` for a deterministic English outline of co
 ## Phase 18J — Complexity advice
 
 Call `advisePolicy(rule)` to read maxDepth and English suggestions for repeated comparisons, more than three nested groups, unreachable routes and contradictions. Depth counts groups above visited leaves. Route indices start at zero. The static analyzer has the same scope as core detectConflicts. Repeated comparisons can be intentional. The helper does not change policy behavior.
+
+### Isolated editors
+
+For an embedded draft, create one store per editor with `const [store] = useState(createRuleStore)`. Call `store.getState().resetRule(structuredClone(rule))` when loading a new draft and pass `store={store}` to RuleBuilder. The canvas and history use the same local store. Omitting it keeps the shared store.

@@ -189,418 +189,425 @@ updateItemsAtPath = (
   return items;
 };
 
-export const useUnifiedRuleStore = create<UnifiedRuleStore>()(
-  devtools(
-    (set, get) => ({
-      // Initial State
-      rule: initialRule,
-      isDirty: false,
-      validationErrors: [],
-      history: [
-        {
-          rule: initialRule,
-          timestamp: Date.now(),
-          action: "Initialize",
-          description: "Initial empty rule",
+export const createRuleStore = () =>
+  create<UnifiedRuleStore>()(
+    devtools(
+      (set, get) => ({
+        // Initial State
+        rule: initialRule,
+        isDirty: false,
+        validationErrors: [],
+        history: [
+          {
+            rule: initialRule,
+            timestamp: Date.now(),
+            action: "Initialize",
+            description: "Initial empty rule",
+          },
+        ],
+        historyIndex: 0,
+        expandedGroups: new Set<string>(),
+
+        // Core Actions
+        setRule: (rule, action = "Set Rule", description = "Rule updated") => {
+          const state = get();
+          state.addToHistory(rule, action, description, {
+            before: state.rule,
+            after: rule,
+          });
+          set({ rule, isDirty: true });
         },
-      ],
-      historyIndex: 0,
-      expandedGroups: new Set<string>(),
 
-      // Core Actions
-      setRule: (rule, action = "Set Rule", description = "Rule updated") => {
-        const state = get();
-        state.addToHistory(rule, action, description, {
-          before: state.rule,
-          after: rule,
-        });
-        set({ rule, isDirty: true });
-      },
+        updateConditions: (
+          conditions,
+          action = "Update Conditions",
+          description = "Conditions updated",
+        ) => {
+          const state = get();
+          const newRule = { ...state.rule, conditions };
 
-      updateConditions: (
-        conditions,
-        action = "Update Conditions",
-        description = "Conditions updated",
-      ) => {
-        const state = get();
-        const newRule = { ...state.rule, conditions };
+          const changeDescription = Array.isArray(conditions)
+            ? `Updated ${conditions.length} condition group(s)`
+            : "Updated condition";
 
-        const changeDescription = Array.isArray(conditions)
-          ? `Updated ${conditions.length} condition group(s)`
-          : "Updated condition";
-
-        state.addToHistory(newRule, action, description || changeDescription, {
-          before: state.rule.conditions,
-          after: conditions,
-        });
-
-        set({ rule: newRule, isDirty: true });
-      },
-
-      updateDefaultResult: (result) => {
-        const state = get();
-        const newRule = { ...state.rule, default: result };
-        state.addToHistory(
-          newRule,
-          "Update Default Result",
-          result ? "Set default result" : "Removed default result",
-          { before: state.rule.default, after: result },
-        );
-        set({ rule: newRule, isDirty: true });
-      },
-
-      resetRule: (initialRuleData = initialRule) => {
-        set({
-          rule: initialRuleData,
-          isDirty: false,
-          validationErrors: [],
-          history: [
+          state.addToHistory(
+            newRule,
+            action,
+            description || changeDescription,
             {
-              rule: initialRuleData,
-              timestamp: Date.now(),
-              action: "Reset",
-              description: "Rule reset to initial state",
+              before: state.rule.conditions,
+              after: conditions,
             },
-          ],
-          historyIndex: 0,
-        });
-      },
-
-      // Condition/Constraint Management
-      addCondition: (parentPath: string, conditionType: ConditionType) => {
-        const state = get();
-        const newCondition: Condition = { [conditionType]: [] };
-
-        if (!parentPath) {
-          // Add to root level - replace the entire conditions object
-          state.updateConditions(
-            newCondition,
-            "Add Root Condition",
-            `Set root ${conditionType} condition group`,
           );
-          return;
-        }
 
-        const pathParts = parentPath.split(".");
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          pathParts,
-          (items) => [...items, newCondition],
-        );
+          set({ rule: newRule, isDirty: true });
+        },
 
-        state.updateConditions(
-          updatedConditions,
-          "Add Nested Condition",
-          `Added ${conditionType} condition to ${parentPath}`,
-        );
-      },
-
-      removeCondition: (path: string) => {
-        const state = get();
-        const pathParts = path.split(".");
-
-        // For the new structure, we need to handle removal within the single conditions object
-        const conditionIndex = Number.parseInt(pathParts.pop() || "0", 10);
-        const parentPathParts = pathParts;
-
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          parentPathParts,
-          (items) => items.filter((_, index) => index !== conditionIndex),
-        );
-
-        state.updateConditions(
-          updatedConditions,
-          "Remove Condition",
-          `Removed condition at ${path}`,
-        );
-      },
-
-      updateCondition: (path: string, newCondition: Condition) => {
-        const state = get();
-        const pathParts = path.split(".");
-
-        if (pathParts.length === 0) {
-          // Update the root condition
-          state.updateConditions(
-            newCondition,
-            "Update Root Condition",
-            "Updated root condition",
+        updateDefaultResult: (result) => {
+          const state = get();
+          const newRule = { ...state.rule, default: result };
+          state.addToHistory(
+            newRule,
+            "Update Default Result",
+            result ? "Set default result" : "Removed default result",
+            { before: state.rule.default, after: result },
           );
-          return;
-        }
+          set({ rule: newRule, isDirty: true });
+        },
 
-        // Update nested condition
-        const conditionIndex = Number.parseInt(pathParts.pop() || "0", 10);
-        const parentPathParts = pathParts;
-
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          parentPathParts,
-          (items) => {
-            const newItems = [...items];
-            if (conditionIndex >= 0 && conditionIndex < items.length) {
-              newItems[conditionIndex] = newCondition;
-            }
-            return newItems;
-          },
-        );
-
-        state.updateConditions(
-          updatedConditions,
-          "Update Condition",
-          `Updated condition at ${path}`,
-        );
-      },
-
-      addConstraint: (conditionPath: string, constraint: Constraint) => {
-        const state = get();
-        const pathParts = conditionPath.split(".");
-
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          pathParts,
-          (items) => [...items, constraint],
-        );
-
-        state.updateConditions(
-          updatedConditions,
-          "Add Constraint",
-          `Added constraint to ${conditionPath}`,
-        );
-      },
-
-      updateConstraint: (path: string, constraint: Constraint) => {
-        const state = get();
-        const pathParts = path.split(".");
-        const constraintIndex = Number.parseInt(pathParts.pop() || "0", 10);
-
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          pathParts,
-          (items) => {
-            const newItems = [...items];
-            if (constraintIndex >= 0 && constraintIndex < items.length) {
-              newItems[constraintIndex] = constraint;
-            }
-            return newItems;
-          },
-        );
-
-        state.updateConditions(
-          updatedConditions,
-          "Update Constraint",
-          `Updated constraint at ${path}`,
-        );
-      },
-
-      removeConstraint: (path: string) => {
-        const state = get();
-        const pathParts = path.split(".");
-        const constraintIndex = Number.parseInt(pathParts.pop() || "0", 10);
-
-        const updatedConditions = updateConditionAtPath(
-          state.rule.conditions as Condition,
-          pathParts,
-          (items) => items.filter((_, index) => index !== constraintIndex),
-        );
-
-        state.updateConditions(
-          updatedConditions,
-          "Remove Constraint",
-          `Removed constraint at ${path}`,
-        );
-      },
-
-      // History Management
-      undo: () => {
-        const { history, historyIndex } = get();
-        if (historyIndex > 0) {
-          const newIndex = historyIndex - 1;
+        resetRule: (initialRuleData = initialRule) => {
           set({
-            historyIndex: newIndex,
-            rule: history[newIndex].rule,
-            isDirty: true,
+            rule: initialRuleData,
+            isDirty: false,
+            validationErrors: [],
+            history: [
+              {
+                rule: initialRuleData,
+                timestamp: Date.now(),
+                action: "Reset",
+                description: "Rule reset to initial state",
+              },
+            ],
+            historyIndex: 0,
           });
-        }
-      },
+        },
 
-      redo: () => {
-        const { history, historyIndex } = get();
-        if (historyIndex < history.length - 1) {
-          const newIndex = historyIndex + 1;
-          set({
-            historyIndex: newIndex,
-            rule: history[newIndex].rule,
-            isDirty: true,
-          });
-        }
-      },
+        // Condition/Constraint Management
+        addCondition: (parentPath: string, conditionType: ConditionType) => {
+          const state = get();
+          const newCondition: Condition = { [conditionType]: [] };
 
-      canUndo: () => get().historyIndex > 0,
-      canRedo: () => get().historyIndex < get().history.length - 1,
-
-      getUndoInfo: () => {
-        const { history, historyIndex } = get();
-        return historyIndex > 0 ? history[historyIndex - 1] : null;
-      },
-
-      getRedoInfo: () => {
-        const { history, historyIndex } = get();
-        return historyIndex < history.length - 1
-          ? history[historyIndex + 1]
-          : null;
-      },
-
-      getHistoryInfo: () => {
-        const { history, historyIndex } = get();
-        return {
-          current: historyIndex,
-          total: history.length,
-          entries: history,
-        };
-      },
-
-      // UI State Management
-      toggleGroupExpanded: (path: string) => {
-        set((state) => {
-          const newExpanded = new Set(state.expandedGroups);
-          if (newExpanded.has(path)) {
-            newExpanded.delete(path);
-          } else {
-            newExpanded.add(path);
+          if (!parentPath) {
+            // Add to root level - replace the entire conditions object
+            state.updateConditions(
+              newCondition,
+              "Add Root Condition",
+              `Set root ${conditionType} condition group`,
+            );
+            return;
           }
-          return { expandedGroups: newExpanded };
-        });
-      },
 
-      isGroupExpanded: (path: string) => {
-        return get().expandedGroups.has(path);
-      },
+          const pathParts = parentPath.split(".");
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            pathParts,
+            (items) => [...items, newCondition],
+          );
 
-      expandAll: () => {
-        const allPaths = new Set<string>();
-        for (let i = 0; i < 10; i++) {
-          for (let j = 0; j < 10; j++) {
-            allPaths.add(`${i}`);
-            allPaths.add(`${i}.and`);
-            allPaths.add(`${i}.or`);
-            allPaths.add(`${i}.none`);
-            for (let k = 0; k < 10; k++) {
-              allPaths.add(`${i}.and.${j}`);
-              allPaths.add(`${i}.or.${j}`);
-              allPaths.add(`${i}.none.${j}`);
+          state.updateConditions(
+            updatedConditions,
+            "Add Nested Condition",
+            `Added ${conditionType} condition to ${parentPath}`,
+          );
+        },
+
+        removeCondition: (path: string) => {
+          const state = get();
+          const pathParts = path.split(".");
+
+          // For the new structure, we need to handle removal within the single conditions object
+          const conditionIndex = Number.parseInt(pathParts.pop() || "0", 10);
+          const parentPathParts = pathParts;
+
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            parentPathParts,
+            (items) => items.filter((_, index) => index !== conditionIndex),
+          );
+
+          state.updateConditions(
+            updatedConditions,
+            "Remove Condition",
+            `Removed condition at ${path}`,
+          );
+        },
+
+        updateCondition: (path: string, newCondition: Condition) => {
+          const state = get();
+          const pathParts = path.split(".");
+
+          if (pathParts.length === 0) {
+            // Update the root condition
+            state.updateConditions(
+              newCondition,
+              "Update Root Condition",
+              "Updated root condition",
+            );
+            return;
+          }
+
+          // Update nested condition
+          const conditionIndex = Number.parseInt(pathParts.pop() || "0", 10);
+          const parentPathParts = pathParts;
+
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            parentPathParts,
+            (items) => {
+              const newItems = [...items];
+              if (conditionIndex >= 0 && conditionIndex < items.length) {
+                newItems[conditionIndex] = newCondition;
+              }
+              return newItems;
+            },
+          );
+
+          state.updateConditions(
+            updatedConditions,
+            "Update Condition",
+            `Updated condition at ${path}`,
+          );
+        },
+
+        addConstraint: (conditionPath: string, constraint: Constraint) => {
+          const state = get();
+          const pathParts = conditionPath.split(".");
+
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            pathParts,
+            (items) => [...items, constraint],
+          );
+
+          state.updateConditions(
+            updatedConditions,
+            "Add Constraint",
+            `Added constraint to ${conditionPath}`,
+          );
+        },
+
+        updateConstraint: (path: string, constraint: Constraint) => {
+          const state = get();
+          const pathParts = path.split(".");
+          const constraintIndex = Number.parseInt(pathParts.pop() || "0", 10);
+
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            pathParts,
+            (items) => {
+              const newItems = [...items];
+              if (constraintIndex >= 0 && constraintIndex < items.length) {
+                newItems[constraintIndex] = constraint;
+              }
+              return newItems;
+            },
+          );
+
+          state.updateConditions(
+            updatedConditions,
+            "Update Constraint",
+            `Updated constraint at ${path}`,
+          );
+        },
+
+        removeConstraint: (path: string) => {
+          const state = get();
+          const pathParts = path.split(".");
+          const constraintIndex = Number.parseInt(pathParts.pop() || "0", 10);
+
+          const updatedConditions = updateConditionAtPath(
+            state.rule.conditions as Condition,
+            pathParts,
+            (items) => items.filter((_, index) => index !== constraintIndex),
+          );
+
+          state.updateConditions(
+            updatedConditions,
+            "Remove Constraint",
+            `Removed constraint at ${path}`,
+          );
+        },
+
+        // History Management
+        undo: () => {
+          const { history, historyIndex } = get();
+          if (historyIndex > 0) {
+            const newIndex = historyIndex - 1;
+            set({
+              historyIndex: newIndex,
+              rule: history[newIndex].rule,
+              isDirty: true,
+            });
+          }
+        },
+
+        redo: () => {
+          const { history, historyIndex } = get();
+          if (historyIndex < history.length - 1) {
+            const newIndex = historyIndex + 1;
+            set({
+              historyIndex: newIndex,
+              rule: history[newIndex].rule,
+              isDirty: true,
+            });
+          }
+        },
+
+        canUndo: () => get().historyIndex > 0,
+        canRedo: () => get().historyIndex < get().history.length - 1,
+
+        getUndoInfo: () => {
+          const { history, historyIndex } = get();
+          return historyIndex > 0 ? history[historyIndex - 1] : null;
+        },
+
+        getRedoInfo: () => {
+          const { history, historyIndex } = get();
+          return historyIndex < history.length - 1
+            ? history[historyIndex + 1]
+            : null;
+        },
+
+        getHistoryInfo: () => {
+          const { history, historyIndex } = get();
+          return {
+            current: historyIndex,
+            total: history.length,
+            entries: history,
+          };
+        },
+
+        // UI State Management
+        toggleGroupExpanded: (path: string) => {
+          set((state) => {
+            const newExpanded = new Set(state.expandedGroups);
+            if (newExpanded.has(path)) {
+              newExpanded.delete(path);
+            } else {
+              newExpanded.add(path);
+            }
+            return { expandedGroups: newExpanded };
+          });
+        },
+
+        isGroupExpanded: (path: string) => {
+          return get().expandedGroups.has(path);
+        },
+
+        expandAll: () => {
+          const allPaths = new Set<string>();
+          for (let i = 0; i < 10; i++) {
+            for (let j = 0; j < 10; j++) {
+              allPaths.add(`${i}`);
+              allPaths.add(`${i}.and`);
+              allPaths.add(`${i}.or`);
+              allPaths.add(`${i}.none`);
+              for (let k = 0; k < 10; k++) {
+                allPaths.add(`${i}.and.${j}`);
+                allPaths.add(`${i}.or.${j}`);
+                allPaths.add(`${i}.none.${j}`);
+              }
             }
           }
-        }
-        set({ expandedGroups: allPaths });
-      },
+          set({ expandedGroups: allPaths });
+        },
 
-      collapseAll: () => {
-        set({ expandedGroups: new Set<string>() });
-      },
+        collapseAll: () => {
+          set({ expandedGroups: new Set<string>() });
+        },
 
-      // Validation
-      validate: () => {
-        const state = get();
-        const errors: ValidationError[] = [];
+        // Validation
+        validate: () => {
+          const state = get();
+          const errors: ValidationError[] = [];
 
-        if (!state.rule.conditions) {
-          errors.push({
-            path: "conditions",
-            message: "Conditions are required",
-          });
-        } else {
-          const condition = state.rule.conditions as Condition;
-
-          // Check if conditions object is empty
-          if (Object.keys(condition).length === 0) {
+          if (!state.rule.conditions) {
             errors.push({
               path: "conditions",
-              message: "At least one constraint or condition is required",
+              message: "Conditions are required",
             });
           } else {
-            const hasContent =
-              (condition.and && condition.and.length > 0) ||
-              (condition.or && condition.or.length > 0) ||
-              (condition.none && condition.none.length > 0);
+            const condition = state.rule.conditions as Condition;
 
-            if (!hasContent) {
+            // Check if conditions object is empty
+            if (Object.keys(condition).length === 0) {
               errors.push({
                 path: "conditions",
                 message: "At least one constraint or condition is required",
               });
+            } else {
+              const hasContent =
+                (condition.and && condition.and.length > 0) ||
+                (condition.or && condition.or.length > 0) ||
+                (condition.none && condition.none.length > 0);
+
+              if (!hasContent) {
+                errors.push({
+                  path: "conditions",
+                  message: "At least one constraint or condition is required",
+                });
+              }
             }
           }
-        }
 
-        set({ validationErrors: errors });
-        return errors.length === 0;
-      },
+          set({ validationErrors: errors });
+          return errors.length === 0;
+        },
 
-      clearErrors: () => {
-        set({ validationErrors: [] });
-      },
+        clearErrors: () => {
+          set({ validationErrors: [] });
+        },
 
-      // Import/Export
-      importRule: (rule: RuleType) => {
-        const state = get();
-        state.setRule(
-          rule,
-          "Import Rule",
-          "Imported rule from external source",
-        );
-      },
+        // Import/Export
+        importRule: (rule: RuleType) => {
+          const state = get();
+          state.setRule(
+            rule,
+            "Import Rule",
+            "Imported rule from external source",
+          );
+        },
 
-      exportRule: () => {
-        return get().rule;
-      },
+        exportRule: () => {
+          return get().rule;
+        },
 
-      // Internal Helpers
-      addToHistory: (rule, action, description, changes) => {
-        set((state) => {
-          const newHistory = state.history.slice(0, state.historyIndex + 1);
-          newHistory.push({
-            rule: JSON.parse(JSON.stringify(rule)), // Deep clone
-            timestamp: Date.now(),
-            action,
-            description,
-            changes,
-          });
-
-          // Limit history size
-          if (newHistory.length > MAX_HISTORY) {
-            newHistory.shift();
-          }
-
-          return {
-            history: newHistory,
-            historyIndex: newHistory.length - 1,
-          };
-        });
-      },
-
-      clearHistory: () => {
-        const currentRule = get().rule;
-        set({
-          history: [
-            {
-              rule: currentRule,
+        // Internal Helpers
+        addToHistory: (rule, action, description, changes) => {
+          set((state) => {
+            const newHistory = state.history.slice(0, state.historyIndex + 1);
+            newHistory.push({
+              rule: JSON.parse(JSON.stringify(rule)), // Deep clone
               timestamp: Date.now(),
-              action: "Clear History",
-              description: "History cleared",
-            },
-          ],
-          historyIndex: 0,
-        });
-      },
-    }),
-    {
-      name: "unified-rule-builder-store",
-    },
-  ),
-);
+              action,
+              description,
+              changes,
+            });
 
+            // Limit history size
+            if (newHistory.length > MAX_HISTORY) {
+              newHistory.shift();
+            }
+
+            return {
+              history: newHistory,
+              historyIndex: newHistory.length - 1,
+            };
+          });
+        },
+
+        clearHistory: () => {
+          const currentRule = get().rule;
+          set({
+            history: [
+              {
+                rule: currentRule,
+                timestamp: Date.now(),
+                action: "Clear History",
+                description: "History cleared",
+              },
+            ],
+            historyIndex: 0,
+          });
+        },
+      }),
+      {
+        name: "unified-rule-builder-store",
+      },
+    ),
+  );
+
+export const useUnifiedRuleStore = createRuleStore();
 // Export a simple hook that matches the old context API with proper reactivity
 export const useRuleBuilder = () => {
   // Get the entire store state directly to ensure reactivity
