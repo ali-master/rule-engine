@@ -7,6 +7,7 @@ import {
   registerExtras,
   percentageOf,
   isWeekend,
+  isPrivateIp,
   isIpv6,
   isHoliday,
   ipInCidr,
@@ -66,3 +67,4 @@ cases(ageBetween, "2008-05-01", "2008-05-02", {
 });
 cases(ipInCidr, "10.0.0.1", "10.0.1.1", "10.0.0.0/24");
 cases(isIpv6, "2001:db8::1", "10.0.0.1");
+cases(isPrivateIp, "192.168.1.1", "8.8.8.8");

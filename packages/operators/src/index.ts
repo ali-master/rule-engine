@@ -179,3 +179,11 @@ export const isIpv6 = define(
   z.undefined(),
   () => true,
 );
+
+export const isPrivateIp = define(
+  "is-private-ip",
+  "Check private IPv4 or unique-local IPv6 ranges. Loopback and link-local are separate categories.",
+  address,
+  z.undefined(),
+  (a) => ["private", "uniqueLocal"].includes(ipaddr.parse(a).range()),
+);

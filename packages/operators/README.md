@@ -39,3 +39,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **ip-in-cidr** — Check whether an IPv4 or IPv6 address belongs to the supplied same-family CIDR.
 
 - **is-ipv6** — Accept IPv6 address strings. Omit the comparison value.
+
+- **is-private-ip** — Check private IPv4 or unique-local IPv6 ranges. Loopback and link-local are separate categories.
