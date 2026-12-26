@@ -1,3 +1,4 @@
+import { Replay } from "./Replay";
 import { Monitor } from "./Monitor";
 import { Explorer, Details } from "./Explorer";
 import { useLayout, Settings, matchesKey } from "./settings";
@@ -18,13 +19,14 @@ import {
   GripVertical,
   ExternalLink,
   Clock3,
+  Bug,
   Activity,
 } from "lucide-react";
 import type { DockProps, DevtoolsConfig } from "./mount";
 import type { Run, Recorder } from "./runtime";
 import { milliseconds } from "./model";
 import sheet from "./dock.css?inline";
-const pages = ["Overview", "Rules", "Timeline", "Settings"];
+const pages = ["Overview", "Rules", "Timeline", "Debugger", "Settings"];
 function Spark({ runs }: { runs: readonly Run[] }) {
   const data = runs.slice(-22);
   const max = Math.max(0.01, ...data.map((r) => r.duration));
@@ -276,7 +278,7 @@ function Dock({ recorder, options }: DockProps) {
             <nav>
               {tabs.map((name) => {
                 const Icon =
-                  [Activity, Workflow, Clock3, Settings2][
+                  [Activity, Workflow, Clock3, Bug, Settings2][
                     pages.indexOf(name)
                   ] ?? Activity;
                 return (
@@ -317,7 +319,17 @@ function Dock({ recorder, options }: DockProps) {
           <main>
             <Explorer state={state} current={policy} choose={choose} />
             <article>
-              {tab === "Settings" ? (
+              {tab === "Debugger" ? (
+                selectedRun ? (
+                  <Replay
+                    run={selectedRun}
+                    key={selectedRun.key}
+                    threshold={options.performance?.slowThreshold ?? 10}
+                  />
+                ) : (
+                  <p>Select a recorded execution</p>
+                )
+              ) : tab === "Settings" ? (
                 <Settings {...preferences} />
               ) : tab === "Rules" && policy ? (
                 <Details

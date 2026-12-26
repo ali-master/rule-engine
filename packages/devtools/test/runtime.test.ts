@@ -113,3 +113,16 @@ it("measures wall time once per batch while counting individual outcomes", async
     r.destroy();
   }
 });
+
+it("breaks on the selected path and outcome only", async () => {
+  const { stopAt } = await import("../src/Replay");
+  const step = {
+    path: "$.conditions",
+    durationMs: 1,
+    isPassed: false,
+    kind: "group" as const,
+  };
+  expect(stopAt(step, step.path, "fail")).toBe(true);
+  expect(stopAt(step, step.path, "match")).toBe(false);
+  expect(stopAt(step, "elsewhere", "always")).toBe(false);
+});

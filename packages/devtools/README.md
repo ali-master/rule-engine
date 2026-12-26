@@ -110,3 +110,7 @@ Search names, group, ID or revision, star frequent policies and pin important on
 ### Live monitoring
 
 Overview counts individual outcomes, measures call duration once per batch and charts the last 64 runs. The timeline aligns start times and spans, including concurrent calls. Zoom, scroll or filter by status and slow threshold. Only nearby rows are mounted. Pause before selecting a specific run in a high-volume stream. Timings depend on the browser clock. Configure `performance.slowThreshold` in milliseconds (default 10).
+
+### Debugger
+
+Select a run in Timeline, open Debugger, then use step buttons, scrub or play at 0.5× through 4×. Set a breakpoint at the selected step and cycle through always, match or fail. Breakpoints pause replay only. Visualizer shows skipped and pending nodes separately and jumps to an executed node on click. The debugger follows new runs until you select a historical row. A new execution resets replay.

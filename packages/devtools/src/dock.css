@@ -710,3 +710,17 @@ aside summary {
     gap: 5px;
   }
 }
+.graph {
+  min-height: 510px;
+  overflow: auto;
+  isolation: isolate;
+}
+.graph .rv-shell {
+  height: 60vh;
+  min-height: 500px;
+}
+input[type="range"] {
+  appearance: auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
