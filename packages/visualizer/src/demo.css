@@ -1,3 +1,4 @@
+@import "../../../styles/choices.css";
 .demo-workspace {
   min-height: 100vh;
   padding: 16px;
@@ -78,5 +79,24 @@
   }
   .demo-policy-header h1 {
     font-size: 20px;
+  }
+}
+.demo-route-picker select {
+  border-radius: 11px;
+  box-shadow: 0 2px 6px #28324f0a;
+  cursor: pointer;
+}
+.demo-route-picker select:hover {
+  border-color: #9c95f2;
+}
+.demo-route-picker select:open {
+  border-color: #6251de;
+  box-shadow: 0 0 0 3px #6251de1f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-route-picker select {
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
   }
 }

@@ -26,6 +26,14 @@ const comparisonLabels: Record<string, string> = {
   "Greater Than or Equals": "At least (≥)",
   "Less Than or Equals": "At most (≤)",
 };
+const marks = {
+  number: "#",
+  string: "T",
+  boolean: "✓",
+  object: "{}",
+  array: "[]",
+  date: "D",
+};
 const icons = {
   number: Hash,
   string: Type,
@@ -193,6 +201,7 @@ export function Choice({
     <div className="rb-choice">
       {icon}
       <select
+        className="re-pick"
         autoComplete="off"
         disabled={disabled}
         aria-label={label}
@@ -411,11 +420,17 @@ export function Predicate({
             <option value={check.field}>{check.field}</option>
           )}
           {fields.map((f) => (
-            <option key={f.name} value={f.name}>
+            <option
+              key={f.name}
+              value={f.name}
+              data-mark={marks[f.type ?? "string"]}
+            >
               {f.label ?? fieldKey(f.name)}
             </option>
           ))}
-          <option value="">{t("Custom field…")}</option>
+          <option value="" data-mark="+">
+            {t("Custom field…")}
+          </option>
         </Choice>
       )}
       <Choice

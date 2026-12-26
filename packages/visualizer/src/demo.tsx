@@ -58,6 +58,8 @@ function App() {
         <label className="demo-route-picker">
           Explore a business route
           <select
+            className="re-pick"
+            autoComplete="off"
             aria-label="Business route"
             value={customRule ? "custom" : scope}
             onChange={(event) => {

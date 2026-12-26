@@ -190,3 +190,28 @@ it("drops a typed field into the intended nested group", () => {
     ],
   });
 });
+
+it("keeps typed field choices and literal enum values through picker changes", () => {
+  mount({
+    fields: [
+      { name: "age", type: "number" },
+      {
+        name: "tier",
+        type: "string",
+        values: [
+          { label: "Gold", value: "G" },
+          { label: "Silver", value: "S" },
+        ],
+      },
+    ],
+  });
+  change("Field", "tier");
+  change("Value", "1");
+  expect(current().conditions).toMatchObject({
+    and: [{ field: "tier", value: "S" }],
+  });
+  change("Field", "age");
+  expect(current().conditions).toMatchObject({
+    and: [{ field: "age", value: 0 }],
+  });
+});

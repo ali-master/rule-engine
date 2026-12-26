@@ -1,3 +1,4 @@
+@import "../../../../styles/choices.css";
 .rb-studio,
 .rb-menu {
   --rb-paper: #fff;
@@ -1639,5 +1640,33 @@
       opacity: 0;
       transform: translateY(4px);
     }
+  }
+}
+.rb-choice .re-pick::picker-icon {
+  display: none;
+}
+.rb-choice:has(select:open) {
+  border-color: var(--rb-accent);
+  box-shadow: 0 0 0 3px var(--rb-wash);
+}
+.rb-choice:has(select:open) > svg:last-child {
+  rotate: 180deg;
+  color: var(--rb-accent);
+}
+.rb-choice:has(select:disabled) {
+  opacity: 0.75;
+  background: var(--rb-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-choice > svg:last-child {
+    transition:
+      rotate 0.24s cubic-bezier(0.25, 0.9, 0.28, 1.25),
+      color 0.2s;
+  }
+  .rb-choice:hover:not(:has(:disabled)) > svg:last-child {
+    color: var(--rb-accent);
+  }
+  .rb-choice:has(select:open) > .rb-type {
+    animation: re-pop 0.3s ease-out;
   }
 }

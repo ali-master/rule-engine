@@ -184,7 +184,7 @@ export const DynamicFieldSelector: React.FC<DynamicFieldSelectorProps> = ({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className={cn("justify-between", className)}
+          className={cn("rb-picker-trigger justify-between", className)}
         >
           <div className="flex items-center gap-2 truncate">
             {selectedField ? (
@@ -217,7 +217,7 @@ export const DynamicFieldSelector: React.FC<DynamicFieldSelectorProps> = ({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0" align="start">
+      <PopoverContent className="rb-picker-list w-[400px] p-0" align="start">
         <Command>
           <CommandInput
             placeholder="Search fields..."

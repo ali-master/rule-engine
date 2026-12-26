@@ -1,0 +1,173 @@
+/* Each package bundles these scoped rules. Keep native controls for typeahead, forms and touch. */
+.re-pick {
+  --pick-accent: var(--rb-accent,var(--accent,#5853d8));
+  --pick-paper: var(--rb-paper,var(--sheet,Canvas));
+  --pick-ink: var(--rb-ink,var(--ink,CanvasText));
+  --pick-line: var(--rb-edge,var(--line,#dce1ea));
+  --pick-soft: color-mix(in srgb,var(--pick-accent) 10%,var(--pick-paper));
+}
+@supports (appearance: base-select) {
+  select.re-pick,
+  .re-pick::picker(select) {
+    appearance: base-select;
+  }
+  select.re-pick {
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .re-pick:disabled {
+    cursor: default;
+  }
+
+  .re-pick::picker-icon {
+    color: var(--pick-accent);
+    margin-inline-start: auto;
+  }
+  .re-pick::picker(select) {
+    max-block-size: min(336px, 50dvh);
+    min-inline-size: min(94vw, max(194px, anchor-size(width)));
+    inline-size: max-content;
+    max-inline-size: min(440px, 94vw);
+    padding: 6px;
+    margin-block: 6px;
+    border-radius: 15px;
+    border: 1px solid var(--pick-line);
+    color: var(--pick-ink);
+    background: var(--pick-paper);
+    box-shadow:
+      0 12px 35px #19143521,
+      0 3px 6px #1914350a;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pick-line) transparent;
+    overscroll-behavior: contain;
+    font: inherit;
+    font-size: 13px;
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.98;
+  }
+  .re-pick:open::picker(select) {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+  }
+  .re-pick option {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    line-height: 1.4;
+    font-weight: 480;
+    gap: 9px;
+    background: transparent;
+    color: var(--pick-ink);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .re-pick option:checked {
+    background: var(--pick-soft);
+    color: var(--pick-accent);
+    font-weight: 630;
+  }
+  .re-pick option:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .re-pick option:not(:disabled):is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--pick-accent) 15%, var(--pick-paper));
+    color: var(--pick-accent);
+  }
+  .re-pick option:focus-visible {
+    outline: 2px solid var(--pick-accent);
+    outline-offset: -2px;
+  }
+  .re-pick option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: white;
+    background: linear-gradient(140deg, #957aff, #613be8);
+    font: 700 12px/1 system-ui;
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+  .re-pick option[data-mark]::before {
+    content: attr(data-mark) / "";
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    font:
+      650 12px/1 ui-monospace,
+      monospace;
+    background: var(--pick-soft);
+    color: var(--pick-accent);
+  }
+  .re-pick option[data-mark="T"]::before {
+    background: var(--rb-sky, #e5f1ff);
+    color: var(--rb-blue, #235bc4);
+  }
+  .re-pick option[data-mark="✓"]::before {
+    background: var(--rb-mint, var(--mint, #d9faee));
+    color: var(--rb-green, var(--pass, #008260));
+  }
+  .re-pick option[data-mark="×"]::before {
+    background: var(--rose, #ffecef);
+    color: var(--fail, #c83350);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .re-pick::picker(select) {
+      transition:
+        opacity 0.15s,
+        translate 0.2s,
+        scale 0.2s cubic-bezier(0.2, 0.8, 0.25, 1.3),
+        display 0.18s allow-discrete,
+        overlay 0.18s allow-discrete;
+    }
+    @starting-style {
+      .re-pick:open::picker(select) {
+        opacity: 0;
+        translate: 0 -7px;
+        scale: 0.96;
+      }
+    }
+    .re-pick option {
+      transition:
+        background 0.15s,
+        color 0.15s,
+        translate 0.15s;
+    }
+    .re-pick option:not(:disabled):hover {
+      translate: 2px;
+    }
+    .re-pick::picker-icon {
+      transition: rotate 0.22s;
+    }
+    .re-pick:open::picker-icon {
+      rotate: 180deg;
+    }
+    .re-pick:open option:checked::checkmark {
+      animation: re-pop 0.32s ease-out;
+    }
+  }
+}
+@keyframes re-pop {
+  0% {
+    scale: 0.35;
+    opacity: 0;
+  }
+  65% {
+    scale: 1.15;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}

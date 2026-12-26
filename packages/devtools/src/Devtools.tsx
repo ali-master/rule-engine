@@ -404,6 +404,8 @@ export function RuleDevtools({
               >
                 <Filter />
                 <select
+                  className="re-pick"
+                  autoComplete="off"
                   aria-label="Filter traces"
                   value={filter}
                   onChange={(e) => {
@@ -412,7 +414,14 @@ export function RuleDevtools({
                   }}
                 >
                   {["All", "Passed", "Failed"].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option
+                      key={v}
+                      data-mark={
+                        v === "Passed" ? "✓" : v === "Failed" ? "×" : "∗"
+                      }
+                    >
+                      {v}
+                    </option>
                   ))}
                 </select>
               </label>

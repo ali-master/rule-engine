@@ -393,7 +393,7 @@ export const SmartOperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className={cn("justify-between", className)}
+          className={cn("rb-picker-trigger justify-between", className)}
         >
           <div className="flex items-center gap-2">
             {selectedOperator &&
@@ -409,7 +409,7 @@ export const SmartOperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-[400px] p-0" align="start">
+      <PopoverContent className="rb-picker-list w-[400px] p-0" align="start">
         <CommandPrimitive className="overflow-hidden rounded-md border shadow-md">
           <div className="flex items-center border-b px-3 py-2">
             <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />

@@ -540,3 +540,99 @@
     @apply animate-out fade-out-0 zoom-out-95;
   }
 }
+
+.rb-picker-trigger {
+  border-radius: 9px;
+}
+.rb-picker-trigger:not(:disabled):is(:hover, [aria-expanded="true"]) {
+  border-color: #967ef6;
+}
+.rb-picker-trigger:is(:focus-visible, [aria-expanded="true"]) {
+  box-shadow: 0 0 0 3px #8967fe30;
+}
+.rb-picker-trigger[aria-expanded="true"] > svg:last-child {
+  rotate: 180deg;
+  color: #8666f5;
+  opacity: 1;
+}
+.rb-picker-trigger[aria-expanded="true"] > .lucide-chevron-right {
+  rotate: 90deg;
+}
+.rb-picker-list {
+  border-radius: 15px;
+  max-width: calc(100vw - 20px);
+  box-shadow:
+    0 12px 35px #19143521,
+    0 3px 6px #1914350a;
+  transform-origin: var(
+    --radix-select-content-transform-origin,
+    var(--radix-popover-content-transform-origin, center top)
+  );
+}
+.rb-picker-list :is(.rb-picker-item, [cmdk-item]) {
+  border-radius: 9px;
+  padding-block: 8px;
+}
+.rb-picker-list
+  :is(
+    .rb-picker-item[data-state="checked"],
+    [cmdk-item][data-selected="true"]
+  ) {
+  background: #9270ff20;
+  font-weight: 600;
+}
+.rb-picker-item[data-highlighted] {
+  background: #9270ff30;
+}
+.rb-picker-item[data-state="checked"] > span:first-child {
+  background: linear-gradient(140deg, #957aff, #613be8);
+  color: white;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+}
+.rb-picker-item[data-state="checked"] > span:first-child svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-picker-trigger,
+  .rb-picker-trigger > svg:last-child,
+  .rb-picker-list :is(.rb-picker-item, [cmdk-item]) {
+    transition:
+      background-color 0.15s,
+      border-color 0.2s,
+      box-shadow 0.2s,
+      rotate 0.24s cubic-bezier(0.25, 0.9, 0.28, 1.25);
+  }
+  .rb-picker-list[data-state="open"] {
+    animation: rb-picker-enter 0.21s cubic-bezier(0.2, 0.8, 0.25, 1.25);
+  }
+  .rb-picker-list[data-state="closed"] {
+    animation: rb-picker-enter 0.13s ease-out reverse;
+  }
+  .rb-picker-item[data-state="checked"] > span:first-child {
+    animation: re-pop 0.3s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-picker-list[data-state],
+  .rb-picker-trigger,
+  .rb-picker-list [cmdk-item] {
+    animation: none;
+    transition: none;
+  }
+}
+@keyframes rb-picker-enter {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0;
+  }
+}

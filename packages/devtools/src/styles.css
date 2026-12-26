@@ -1,3 +1,4 @@
+@import "../../../styles/choices.css";
 .rd-shell {
   --canvas: #f6f7fb;
   --sheet: #fff;
@@ -1284,5 +1285,21 @@
   }
   .rd-shell .rd-list button {
     min-height: 42px;
+  }
+}
+.rd-filter:has(select:open) {
+  color: var(--accent);
+  background: var(--wash);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.rd-filter:has(select:open) > svg {
+  rotate: -12deg;
+  scale: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rd-filter > svg {
+    transition:
+      rotate 0.25s,
+      scale 0.25s;
   }
 }
