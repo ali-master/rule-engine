@@ -163,3 +163,9 @@ Verify with `bun run test:unit test/plan26.test.tsx`.
 Insights → **Unreachable branches**. Provide finite domains for the selected policy. Compare every route, gate and leaf with the recorded traversal of each combination. Never visited indicates short circuit or earlier priority within this domain. Never true distinguishes evaluated conditions that failed every time.
 
 Verify with `bun run test:unit test/plan27.test.tsx`.
+
+### 28. Semantic duplicates
+
+Insights → **Semantic duplicates**. Choose domains covering all fields. Group rule IDs by ordered decisions, output payloads and messages across the domain, ignoring JSON object key order. Only groups with two or more IDs appear. If evaluation fails the analysis stops.
+
+Verify with `bun run test:unit test/plan28.test.tsx`.

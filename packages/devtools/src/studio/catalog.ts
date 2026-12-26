@@ -26,6 +26,7 @@ import Optimize from "./Optimize";
 import Arena from "./Arena";
 import Dead from "./Dead";
 import Unreachable from "./Unreachable";
+import Duplicates from "./Duplicates";
 export const catalog: {
   tab: string;
   title: string;
@@ -104,4 +105,9 @@ catalog.push({
   title: "Unreachable branches",
   tab: "Insights",
   component: Unreachable,
+});
+catalog.push({
+  title: "Semantic duplicates",
+  tab: "Insights",
+  component: Duplicates,
 });
