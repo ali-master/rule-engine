@@ -692,3 +692,19 @@ MIT © [Ali Torki](https://github.com/ali-master)
 [⭐ Star us on GitHub](https://github.com/ali-master/rule-engine) • [🐛 Report Issues](https://github.com/ali-master/rule-engine/issues) • [💬 Discussions](https://github.com/ali-master/rule-engine/discussions)
 
 </div>
+
+## Phase 5 — Decision table
+
+```tsx
+import { DecisionTable } from "@usex/rule-engine-builder";
+import { Operators } from "@usex/rule-engine";
+
+<DecisionTable
+  columns={[{ field: "total", operator: Operators.GreaterThan }]}
+  onApply={setRule}
+/>;
+```
+
+Provide stable columns for value-taking operators. Remount with a new key when changing the schema. Enter JSON in each cell, including double quotes for strings. Add rows in priority order. Each nonblank comparison in a row must pass. Blank cells skip comparisons. Every row requires a comparison and a result. The optional default applies after all rows fail. Apply validates the structure and sends the rule to your callback. Invalid JSON leaves the draft editable.
+
+For a headless conversion use `tableToRule(columns, [["100", "20"], ["50", "10"]], "0")`. The final cell is the result. A total of 100 earns 10. Run `bun run test:unit tests/table.test.tsx` here after building core.
