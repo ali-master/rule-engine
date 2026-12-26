@@ -9,7 +9,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/styles.css --format esm --dts --clean",
+    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm",
     "test:types": "bun check",
     "test:unit": "vitest run --environment happy-dom",
     "lint": "eslint src test demo.tsx vite.config.ts",
@@ -23,7 +23,8 @@
     "lucide-react": "^1.66.0"
   },
   "peerDependencies": {
-    "react": "^19.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
@@ -40,6 +41,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles": "./dist/styles.css"
+    "./styles": "./dist/styles.css",
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./mount": {
+      "types": "./dist/mount.d.ts",
+      "import": "./dist/mount.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js"
+    }
   }
 }

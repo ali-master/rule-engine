@@ -77,3 +77,9 @@ Use Tab to reach the selected view and the arrow keys to switch between Timeline
 Call `const recorder = createRecorder()` once before the first application evaluation, then subscribe with `recorder.subscribe(() => render(recorder.getSnapshot()))`. Call the returned unsubscribe function and `recorder.destroy()` at teardown. Use `recorder.register(rule, {id: "checkout", name: "Checkout", group: "Store"})` for named, unexecuted rules. Reusing the same registered object preserves its ID across revisions. Unnamed rules group by content fingerprint. Use one shared copy of core. Cache hits have no fictional steps. Each batch row carries the total call duration and a batch index.
 
 Inputs and returned values are off by default. Rule definitions still contain literals. Configure `privacy.redact` with sensitive field names or dot paths. Use synthetic data when enabling `recording.captureInputs`, `recording.captureOutputs` or `discovery.captureSource`. Bound history with `recording.maxExecutions` and sample with `recording.sampleRate` (0–1). Pause drops in-flight records. Clear removes runs. Run `bun run test:unit test/runtime.test.ts` after rebuilding core.
+
+## Floating dock
+
+Import `createDevtools` from `@usex/rule-engine-devtools/mount` and call it in the client entry guarded by your development flag. Recording starts synchronously, the isolated Shadow DOM UI loads asynchronously. Await `tools.ready` if necessary. Call `tools.destroy()` during HMR disposal. Remounting on a target replaces its previous dock. Use `panel.mode: "headless"` for no DOM, or import `RuleDevtools` from the `/react` entry and render it once with stable config. The original named export from the root still accepts manual trace props.
+
+Drag the dock to move it. Press Alt R to open or close, Escape to close, and drag the top grip or use Up and Down on it to adjust the height. Run `bun run test:unit test/dock.test.tsx` to check mounting and cleanup.
