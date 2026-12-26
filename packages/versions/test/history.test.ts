@@ -16,6 +16,7 @@ import {
   proposePolicy,
   offlinePolicy,
   observeDecision,
+  Marketplace,
   experiment,
   environmentStore,
   authorized,
@@ -274,6 +275,36 @@ it("revalidates persisted releases without networking at startup", async () => {
         dir,
       ),
     ).rejects.toThrow();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+it("publishes immutable templates and installs only trusted packs", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "market-"));
+  try {
+    const register = vi.fn();
+    const market = new Marketplace(dir, new Map([["extra", register]]));
+    const item = {
+      id: "age",
+      version: 1,
+      description: "Eligibility",
+      templates: {
+        adult: {
+          conditions: {
+            and: [{ field: "age", operator: Operators.GreaterThan, value: 17 }],
+          },
+        },
+      },
+      operatorPack: "extra",
+    };
+    await market.publish(item);
+    await expect(market.publish(item)).rejects.toThrow();
+    expect(await market.search("elig")).toEqual([item]);
+    await expect(new Marketplace(dir).install("age", 1)).rejects.toThrow(
+      "Untrusted",
+    );
+    expect(await market.install("age", 1)).toEqual(item.templates);
+    expect(register).toHaveBeenCalledOnce();
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

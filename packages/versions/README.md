@@ -84,3 +84,14 @@ a private checkpoint atomically before switching the active rule. An empty
 cache requires an initial refresh. Corrupt signatures reject startup.
 Use a trusted directory and a single writer per context. Plan key rotation
 and a maximum offline age in the host. Disk deletion resets rollback history.
+
+## Local marketplace
+
+`new Marketplace(privateDirectory, new Map([["extras", registerExtras]]))`
+stores immutable JSON listings. publish({id,version,description,templates,
+operatorPack}) accepts a template dictionary, a named pack or both.
+search(text) matches id and description. install(id,version) invokes an
+allowlisted synchronous installer and returns templates. Supply idempotent
+installers. Templates must validate against currently available operators,
+so install prerequisites first. No remote code is loaded. Control publishing
+and installation permissions on the host. Use a dedicated trusted directory.

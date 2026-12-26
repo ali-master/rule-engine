@@ -465,3 +465,81 @@ export async function offlinePolicy(config: Distribution, directory: string) {
     }
   });
 }
+
+export interface Listing {
+  id: string;
+  version: number;
+  description: string;
+  templates: Record<string, RuleType>;
+  operatorPack?: string;
+}
+function listingKey(id: string, version: number) {
+  if (!/^[\w-]{1,80}$/.test(id)) throw new Error("Invalid listing id");
+  return `${id}@${revision(version)}.json`;
+}
+function manifest(data: Listing) {
+  listingKey(data.id, data.version);
+  if (
+    !data.description.trim() ||
+    !data.templates ||
+    Array.isArray(data.templates) ||
+    typeof data.templates !== "object" ||
+    (!Object.keys(data.templates).length && !data.operatorPack)
+  )
+    throw new Error("Empty listing");
+  if (
+    data.operatorPack !== undefined &&
+    (typeof data.operatorPack !== "string" || !data.operatorPack.trim())
+  )
+    throw new Error("Invalid pack");
+  for (const rule of Object.values(data.templates)) checked(rule);
+  return data;
+}
+export class Marketplace {
+  constructor(
+    private directory: string,
+    private packs: ReadonlyMap<string, () => void> = new Map(),
+  ) {}
+  async publish(item: Listing) {
+    const data = manifest(JSON.parse(JSON.stringify(item)));
+    await mkdir(this.directory, { recursive: true });
+    const temp = join(this.directory, `${randomUUID()}.tmp`);
+    try {
+      await writeFile(temp, JSON.stringify(data), { flag: "wx", mode: 0o600 });
+      await link(temp, join(this.directory, listingKey(data.id, data.version)));
+    } finally {
+      await rm(temp, { force: true });
+    }
+  }
+  private async load(name: string) {
+    const item = manifest(
+      JSON.parse(await readFile(join(this.directory, name), "utf8")),
+    );
+    if (listingKey(item.id, item.version) !== name)
+      throw new Error("Listing mismatch");
+    return item;
+  }
+  async search(query = "") {
+    await mkdir(this.directory, { recursive: true });
+    const items = await Promise.all(
+      (await readdir(this.directory))
+        .filter((file) => file.endsWith(".json"))
+        .sort()
+        .map((file) => this.load(file)),
+    );
+    return items.filter((item) =>
+      `${item.id} ${item.description}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+    );
+  }
+  async install(id: string, version: number) {
+    const item = await this.load(listingKey(id, version));
+    if (item.operatorPack) {
+      const register = this.packs.get(item.operatorPack);
+      if (!register) throw new Error("Untrusted pack");
+      register();
+    }
+    return item.templates;
+  }
+}
