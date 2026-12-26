@@ -57,3 +57,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **median** — Compare the median of a nonempty numeric array to inclusive min and max.
 
 - **percentile** — Check a percentile from 0 to 100 against inclusive min and max using the simple-statistics quantile convention.
+
+- **standard-deviation** — Compare population standard deviation to inclusive min and max.

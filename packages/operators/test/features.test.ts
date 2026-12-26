@@ -5,6 +5,7 @@ import {
   withinRadius,
   withinLast,
   sumWhere,
+  standardDeviation,
   some,
   registerExtras,
   percentile,
@@ -98,3 +99,4 @@ cases(
 cases(average, [2, 4], [1, 2], { min: 3, max: 3 });
 cases(median, [5, 3, 1], [1, 2], { min: 3, max: 3 });
 cases(percentile, [1, 3, 5], [1, 2], { percentile: 50, min: 3, max: 3 });
+cases(standardDeviation, [1, 3], [2, 2], { min: 1, max: 1 });

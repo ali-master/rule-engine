@@ -17,7 +17,12 @@ import ipaddr from "ipaddr.js";
 
 import equal from "fast-deep-equal";
 
-import { quantile, mean, median as computeMedian } from "simple-statistics";
+import {
+  quantile,
+  mean,
+  median as computeMedian,
+  standardDeviation as computeDeviation,
+} from "simple-statistics";
 
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
@@ -282,4 +287,11 @@ export const percentile = define(
   numbers,
   interval.extend({ percentile: z.number().min(0).max(100) }),
   (values, v) => inRange(quantile(values, v.percentile / 100), v),
+);
+export const standardDeviation = define(
+  "standard-deviation",
+  "Compare population standard deviation to inclusive min and max.",
+  numbers,
+  interval,
+  (values, v) => inRange(computeDeviation(values), v),
 );
