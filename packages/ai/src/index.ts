@@ -1,6 +1,6 @@
 import { RuleEngine, Operators, detectConflicts } from "@usex/rule-engine";
 import { z } from "zod";
-import { Output, generateText } from "ai";
+import { Output, generateText, cosineSimilarity } from "ai";
 import type { LanguageModel } from "ai";
 import type { RuleType, Constraint, Condition } from "@usex/rule-engine";
 
@@ -267,5 +267,43 @@ export function drift(
     after,
     delta,
     alert: Math.abs(delta) + Number.EPSILON >= threshold,
+  };
+}
+export interface PolicyDocument {
+  id: string;
+  text: string;
+}
+export async function semanticIndex(
+  documents: PolicyDocument[],
+  embed: (values: string[]) => Promise<number[][]>,
+) {
+  const docs = structuredClone(documents);
+  if (
+    !docs.length ||
+    new Set(docs.map((d) => d.id)).size !== docs.length ||
+    docs.some((d) => !d.id || !d.text.trim())
+  )
+    throw new Error("Invalid corpus");
+  const vectors = await embed(docs.map((d) => d.text));
+  function validate(v: number[]) {
+    if (
+      !v?.length ||
+      v.length !== vectors[0]?.length ||
+      !v.every(Number.isFinite) ||
+      !v.some(Boolean)
+    )
+      throw new Error("Invalid embedding");
+  }
+  if (vectors.length !== docs.length) throw new Error("Incomplete embeddings");
+  vectors.forEach(validate);
+  return async (query: string, k = 5) => {
+    if (!query.trim() || !Number.isSafeInteger(k) || k < 1)
+      throw new Error("Invalid search");
+    const [v] = await embed([query]);
+    validate(v);
+    return docs
+      .map((doc, i) => ({ ...doc, score: cosineSimilarity(v, vectors[i]) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, k);
   };
 }

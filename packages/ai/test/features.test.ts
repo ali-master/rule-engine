@@ -1,4 +1,4 @@
-import { mine, drift, anomalies } from "../src";
+import { semanticIndex, mine, drift, anomalies } from "../src";
 import { it, expect } from "vitest";
 import { RuleEngine } from "@usex/rule-engine";
 
@@ -24,4 +24,15 @@ it("detects falling pass rate and rejects empty windows", () => {
   });
   expect(drift([true], [true]).alert).toBe(false);
   expect(() => drift([], [false])).toThrow();
+});
+const docs = [
+  { id: "a", text: "age" },
+  { id: "b", text: "price" },
+];
+const embed = async (values: string[]) =>
+  values.map((v) => (v === "age" ? [1, 0] : [0, 1]));
+it("ranks policy embeddings and rejects invalid vectors", async () => {
+  const search = await semanticIndex(docs, embed);
+  expect(await search("cost", 1)).toEqual([{ ...docs[1], score: 1 }]);
+  await expect(semanticIndex(docs, async () => [[0], [1]])).rejects.toThrow();
 });

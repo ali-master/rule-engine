@@ -61,3 +61,11 @@ and a threshold in [0,1]. Treat flags as review candidates.
 Returns before, after, signed change and a threshold alert in either direction.
 0.1 means ten percentage points. Compare the same policy and cohort.
 This descriptive statistic does not establish significance or cause.
+
+## Semantic search
+
+`const search = await semanticIndex(docs, async values => (await embedMany({model,values})).embeddings)`
+accepts unique id/text documents and an embedding callback such as AI SDK
+embedMany. Await search(question, k) for cosine-ranked results. Vectors must
+be nonzero, finite and equal in dimension. Rebuild when documents or model
+change. Index only text authorized for the current caller and provider.
