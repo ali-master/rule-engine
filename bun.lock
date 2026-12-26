@@ -350,6 +350,13 @@
         "vue": "^3.5.0",
       },
     },
+    "packages/workflow": {
+      "name": "@usex/rule-engine-workflow",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/zod": {
       "name": "@usex/rule-engine-zod",
       "version": "0.0.1",
@@ -1115,6 +1122,8 @@
     "@usex/rule-engine-visualizer": ["@usex/rule-engine-visualizer@workspace:packages/visualizer"],
 
     "@usex/rule-engine-vue": ["@usex/rule-engine-vue@workspace:packages/vue"],
+
+    "@usex/rule-engine-workflow": ["@usex/rule-engine-workflow@workspace:packages/workflow"],
 
     "@usex/rule-engine-zod": ["@usex/rule-engine-zod@workspace:packages/zod"],
 
