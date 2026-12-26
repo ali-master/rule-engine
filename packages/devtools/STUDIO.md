@@ -235,3 +235,9 @@ Verify with `bun run test:unit test/plan38.test.tsx`.
 Playground → **Shadow evaluation**. Enable captureInputs. Edit a candidate and start watching the selected rule. The current and candidate definitions run independently on each newly recorded resolved input for this revision. The application result is unaffected. Stop or leave the view to detach. Up to 50 reports are shown.
 
 Verify with `bun run test:unit test/plan39.test.tsx`.
+
+### 40. Version impact
+
+Insights → **Version impact**. Evaluate the proposed version against retained inputs with the same stable ID. Compare against recorded decisions across revisions. Missing data, previous failures and candidate errors count separately. Changed rate uses only comparable outcomes.
+
+Verify with `bun run test:unit test/plan40.test.tsx`.
