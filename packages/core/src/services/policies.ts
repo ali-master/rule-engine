@@ -1,8 +1,25 @@
-import type { RuleType, EvaluationResult, CriteriaObject } from "@root/types";
+import type {
+  RuleType,
+  EvaluationResult,
+  CriteriaObject,
+  Constraint,
+  Condition,
+} from "@root/types";
 
 import { RuleEngine } from "./rule-engine";
 
 import { Operators } from "@root/enums";
+
+import { operatorRegistry } from "@root/operators/registry";
+import {
+  NotEqualsOperator,
+  LessThanOrEqualsOperator,
+  LessThanOperator,
+  GreaterThanOrEqualsOperator,
+  GreaterThanOperator,
+  EqualsOperator,
+} from "@root/operators/implementations/comparison";
+import { detectConflicts } from "./conflicts";
 
 export function prioritize<T>(
   rule: RuleType<T>,
@@ -244,4 +261,62 @@ export async function counterfactual(rule: RuleType, input: CriteriaObject) {
   }
   const { result } = await RuleEngine.getInstance().trace(rule, candidate);
   return result.isPassed ? { changes, candidate, result } : null;
+}
+const comparable = new Map<string, Function>([
+  [Operators.Equals, EqualsOperator],
+  [Operators.NotEquals, NotEqualsOperator],
+  [Operators.GreaterThan, GreaterThanOperator],
+  [Operators.LessThan, LessThanOperator],
+  [Operators.GreaterThanOrEquals, GreaterThanOrEqualsOperator],
+  [Operators.LessThanOrEquals, LessThanOrEqualsOperator],
+]);
+export function optimizeRule(rule: RuleType) {
+  const validation = RuleEngine.validate(rule);
+  if (!validation.isValid) throw validation;
+  const draft = structuredClone(rule);
+  let removed = 0;
+  function safe(check: Constraint) {
+    const expected = comparable.get(check.operator);
+    return (
+      expected &&
+      operatorRegistry.get(check.operator)?.constructor === expected &&
+      /^\w+$/.test(check.field) &&
+      !check.message &&
+      !check.note &&
+      ((typeof check.value === "number" && Number.isFinite(check.value)) ||
+        typeof check.value === "boolean" ||
+        (typeof check.value === "string" && !check.value.includes("$.")))
+    );
+  }
+  function visit(group: Condition) {
+    for (const gate of ["and", "or", "none"] as const) {
+      const children = group[gate];
+      if (!children) continue;
+      group[gate] = children.filter((child, index) => {
+        if (!("field" in child)) {
+          visit(child);
+          return true;
+        }
+        const prior = children[index - 1];
+        if (
+          prior &&
+          "field" in prior &&
+          safe(child) &&
+          safe(prior) &&
+          prior.operator === child.operator &&
+          prior.field === child.field &&
+          prior.value === child.value
+        ) {
+          removed++;
+          return false;
+        }
+        return true;
+      });
+    }
+  }
+  const routes = Array.isArray(draft.conditions)
+    ? draft.conditions
+    : [draft.conditions];
+  routes.forEach(visit);
+  return { rule: draft, removed, findings: detectConflicts(draft) };
 }

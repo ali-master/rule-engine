@@ -2,6 +2,7 @@ import {
   scoreRules,
   RuleEngine,
   prioritize,
+  optimizeRule,
   Operators,
   expandRules,
   evaluateWindow,
@@ -173,4 +174,20 @@ it("verifies nearest integer changes and detects impossible bounds", async () =>
       sample,
     ),
   ).toBeNull();
+});
+it("removes only adjacent pure duplicates while preserving payloads and annotated checks", async () => {
+  const check = route(1).and[0]!;
+  const original = {
+    conditions: {
+      and: [check, check, { ...check, note: "keep" }],
+      result: { value: 0 },
+    },
+  };
+  const optimized = optimizeRule(original);
+  expect(optimized.removed).toBe(1);
+  expect(original.conditions.and).toHaveLength(3);
+  for (const x of [0, 1, 2])
+    expect(await engine.evaluate(optimized.rule, { x })).toEqual(
+      await engine.evaluate(original, { x }),
+    );
 });
