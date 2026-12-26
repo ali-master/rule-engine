@@ -4,6 +4,7 @@ import {
   schemaFields,
   ruleTemplate,
   ruleBlocks,
+  previewPolicy,
   editChecks,
   autocomplete,
 } from "../src/utils/authoring";
@@ -141,4 +142,15 @@ it("localizes editor fields and direction with English fallback", () => {
   expect(html).toContain('dir="rtl"');
   expect(html).toContain("فیلد");
   expect(html).toContain("Author note");
+});
+it("preserves route order, negative groups and falsy defaults in previews", () => {
+  const text = previewPolicy({
+    conditions: {
+      none: [{ field: "x", operator: Operators.Equals, value: 0 }],
+      result: { value: false },
+    },
+    default: { value: 0 },
+  });
+  expect(text).toContain("none of (x equals 0), select false.");
+  expect(text).toContain("Otherwise use 0.");
 });

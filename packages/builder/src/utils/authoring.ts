@@ -174,3 +174,32 @@ export function editChecks(
   if (!RuleEngine.validate(draft).isValid) throw new Error("Invalid bulk edit");
   return draft;
 }
+
+export function previewPolicy(rule: RuleType): string {
+  function describe(node: Constraint | Condition): string {
+    if ("field" in node)
+      return [
+        node.field,
+        node.operator.replace(/-/g, " "),
+        JSON.stringify(node.value),
+      ]
+        .filter(Boolean)
+        .join(" ");
+    for (const gate of ["and", "or", "none"] as const) {
+      const children = node[gate];
+      if (children)
+        return `${{ and: "all", or: "any", none: "none" }[gate]} of (${children.map(describe).join(", ")})`;
+    }
+    throw new Error("Missing group");
+  }
+  const routes = Array.isArray(rule.conditions)
+    ? rule.conditions
+    : [rule.conditions];
+  return [
+    ...routes.map(
+      (group, i) =>
+        `${i + 1}. If ${describe(group)}, select ${JSON.stringify(group.result?.value) ?? "the matching route"}.`,
+    ),
+    `Otherwise use ${JSON.stringify(rule.default?.value) ?? "false"}.`,
+  ].join("\n");
+}

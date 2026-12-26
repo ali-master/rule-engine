@@ -769,3 +769,7 @@ Wrap the standard RuleBuilder with BuilderLocale. Supply lang, optional dir (ltr
 ```
 
 The example translates Field and Equals. The provider covers primary editor labels, group controls and operator choices. Custom components can call useLabels(). Secondary dialogs, validation errors and alternate editors may still show English. Run the authoring tests for RTL rendering.
+
+## Phase 18I — Readable preview
+
+Use `<pre>{previewPolicy(rule)}</pre>` for a deterministic English outline of configured routes, groups, checks, result values and fallback. First match wins. It does not evaluate conditions or resolve dynamic values. Literal values appear in the preview. Restrict its audience accordingly.
