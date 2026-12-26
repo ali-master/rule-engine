@@ -157,3 +157,9 @@ Verify with `bun run test:unit test/plan25.test.tsx`.
 Insights → **Dead rules**. Edit finite input domains as field paths mapped to nonempty arrays. Scan all registered rules against up to 1,000 combinations. A rule is marked never matched only after every input returned a fallback. Errors are inconclusive. The finding applies only to the supplied domain.
 
 Verify with `bun run test:unit test/plan26.test.tsx`.
+
+### 27. Unreachable branches
+
+Insights → **Unreachable branches**. Provide finite domains for the selected policy. Compare every route, gate and leaf with the recorded traversal of each combination. Never visited indicates short circuit or earlier priority within this domain. Never true distinguishes evaluated conditions that failed every time.
+
+Verify with `bun run test:unit test/plan27.test.tsx`.

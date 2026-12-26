@@ -25,6 +25,7 @@ import Memory from "./Memory";
 import Optimize from "./Optimize";
 import Arena from "./Arena";
 import Dead from "./Dead";
+import Unreachable from "./Unreachable";
 export const catalog: {
   tab: string;
   title: string;
@@ -99,3 +100,8 @@ catalog.push({
   component: Arena,
 });
 catalog.push({ title: "Dead rules", tab: "Insights", component: Dead });
+catalog.push({
+  title: "Unreachable branches",
+  tab: "Insights",
+  component: Unreachable,
+});
