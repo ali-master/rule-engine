@@ -4,7 +4,7 @@ import { rm, mkdtemp } from "node:fs/promises";
 import { Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
 import type { AuditEntry } from "../src";
-import { stageNames, RuleVersions, authorized } from "../src";
+import { tenantStore, stageNames, RuleVersions, authorized } from "../src";
 
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
   const root = await mkdtemp(join(tmpdir(), "versions-"));
@@ -83,4 +83,10 @@ it("checks independent grants before reads, edits and publication", () =>
     expect(
       await authorized(store, "bob", ["viewer"]).read("policy", 1),
     ).toEqual(policy);
+  }));
+it("isolates histories even on case-insensitive filesystems", () =>
+  temporary(async (_, root) => {
+    await tenantStore(root, "Team").save("p", policy, 0);
+    expect(await tenantStore(root, "team").history("p")).toEqual([]);
+    expect(() => tenantStore(root, "..")).toThrow();
   }));

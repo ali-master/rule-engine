@@ -28,3 +28,7 @@ Supply the authenticated actor as the fourth argument of save and rollback. Call
 ## Phase 20C — Role access
 
 Wrap the store with `authorized(store, authenticatedId, roles)` inside a trusted request handler. Viewer reads snapshots and history, editor saves, rolls back and submits for review, reviewer audits and approves, publisher publishes. Roles are independent. Missing grants throw synchronously. Never pass the underlying store or choose roles from a client payload. Authentication and role assignment belong to your application.
+
+## Phase 20D — Tenant separation
+
+Use `tenantStore(root, tenantId)` with a server-resolved tenant identifier and wrap that instance with authorized. Tenant ids are 1–100 ASCII letters, digits, underscores or hyphens. Separate directories use hex-encoded ids for case-sensitive isolation. This is logical separation under one filesystem account. Verify membership before choosing a tenant.

@@ -209,3 +209,10 @@ export function authorized(
     },
   };
 }
+
+export function tenantStore(root: string, tenant: string) {
+  if (!/^[\w-]{1,100}$/.test(tenant)) throw new Error("Invalid tenant");
+  return new RuleVersions(
+    join(root, "tenants", Buffer.from(tenant).toString("hex")),
+  );
+}
