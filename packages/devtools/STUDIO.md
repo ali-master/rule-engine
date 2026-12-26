@@ -355,3 +355,9 @@ Verify with `bun run test:unit test/plan58.test.tsx`.
 Sessions → **GitHub issue**. Select a decision and edit the Markdown draft. It includes a checklist, captured status, environment, timings, a place for expected behavior and an anonymous summary. Rule names and environment labels are visible. Review then save the file. Attach a reviewed session manually if needed. No repository connection, GitHub token or publication is involved.
 
 Verify with `bun run test:unit test/plan59.test.tsx`.
+
+### 60. Reproduction playground
+
+Playground → **Reproduction playground**. Choose a successful, unmodified run with input capture enabled. Review the fixture and save the ZIP. Unzip into an empty directory, run npm install, then npm test. Edit fixture.json and run npm run watch for live replay. The project includes captured values and observed fact stubs. Redaction, unavailable custom operators, the engine version and uncaptured providers can affect reproduction. Review files before sharing.
+
+Verify with `bun run test:unit test/plan60.test.tsx`.

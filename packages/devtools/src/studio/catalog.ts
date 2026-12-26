@@ -55,6 +55,7 @@ import Share from "./Share";
 import Report from "./Report";
 import Notes from "./Notes";
 import Issue from "./Issue";
+import Repro from "./Repro";
 export const catalog: {
   tab: string;
   title: string;
@@ -219,3 +220,8 @@ catalog.push({ title: "Share session", tab: "Sessions", component: Share });
 catalog.push({ title: "Offline report", tab: "Sessions", component: Report });
 catalog.push({ title: "Trace notes", tab: "Debugger", component: Notes });
 catalog.push({ title: "GitHub issue", tab: "Sessions", component: Issue });
+catalog.push({
+  title: "Reproduction playground",
+  tab: "Playground",
+  component: Repro,
+});
