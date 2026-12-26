@@ -8,6 +8,8 @@ import type {
   Condition,
 } from "@usex/rule-engine";
 
+import { parse } from "csv-parse/sync";
+
 export interface RuleCase {
   name: string;
   input: CriteriaObject;
@@ -232,4 +234,38 @@ export function lintRule(rule: RuleType) {
     else seen.add(key);
   }
   return { validation, duplicates, conflicts: detectConflicts(rule) };
+}
+export async function simulateDataset(
+  rule: RuleType,
+  text: string,
+  format: "json" | "csv",
+) {
+  const inputs: unknown =
+    format === "json"
+      ? JSON.parse(text)
+      : parse(text, {
+          bom: true,
+          skip_empty_lines: true,
+          columns: (keys: string[]) => {
+            if (
+              keys.some((key) => !key || key === "__proto__") ||
+              new Set(keys).size !== keys.length
+            )
+              throw new Error("Invalid CSV headers");
+            return keys;
+          },
+        });
+  if (
+    !Array.isArray(inputs) ||
+    inputs.some((row) => !row || Array.isArray(row) || typeof row !== "object")
+  )
+    throw new TypeError("Expected object rows");
+  const rows = [];
+  for (const input of inputs)
+    rows.push((await RuleEngine.getInstance().trace(rule, input)).result);
+  return {
+    rows,
+    matched: rows.filter((r) => r.isPassed).length,
+    total: rows.length,
+  };
 }

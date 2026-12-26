@@ -60,3 +60,7 @@ Use `const { live, comparison } = await shadow(primary, candidate, input)`. Retu
 ## Phase 19G — Policy lint
 
 Use `lintRule(rule)` before running cases. Check validation.isValid first. Duplicate sibling comparisons are identified by their JSON paths. Conflict findings use the core pairwise analyzer. Values are compared by serialized form and messages are ignored. Warnings require review, especially for custom operators.
+
+## Phase 19H — Dataset simulator
+
+Call `await simulateDataset(rule, text, "csv")` for header-based CSV or use "json" for an array of input objects. CSV values stay strings, including identifiers with leading zeroes. Use JSON for typed numbers and nested values. Duplicate headers, malformed rows and execution errors reject. The report contains ordered rows, total and matched counts. Data must fit in memory.

@@ -15,6 +15,7 @@
     "lint": "eslint src test"
   },
   "dependencies": {
-    "@usex/rule-engine": "workspace:*"
+    "@usex/rule-engine": "workspace:*",
+    "csv-parse": "^7.0.3"
   }
 }

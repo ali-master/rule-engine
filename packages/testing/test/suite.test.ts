@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 import {
+  simulateDataset,
   shadow,
   runSuite,
   regression,
@@ -110,4 +111,15 @@ it("reports duplicate siblings without mutating the policy", () => {
     "$.conditions.and[1]",
   ]);
   expect(lintRule({ conditions: {} }).validation.isValid).toBe(false);
+});
+it("reads quoted CSV cells without guessing numeric types", async () => {
+  const csv = 'x,name\n1,"a,b"';
+  expect(await simulateDataset(rule, csv, "csv")).toMatchObject({
+    total: 1,
+    matched: 0,
+  });
+  expect(await simulateDataset(rule, '[{"x":1}]', "json")).toMatchObject({
+    matched: 1,
+  });
+  await expect(simulateDataset(rule, "x,x\n1,2", "csv")).rejects.toThrow();
 });
