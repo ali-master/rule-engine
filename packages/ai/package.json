@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@usex/rule-engine": "workspace:*",
-    "ai": "^7.1.0"
+    "ai": "^7.1.0",
+    "zod": "^4.1.8"
   }
 }

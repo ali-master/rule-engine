@@ -2,6 +2,7 @@ import { it, expect } from "vitest";
 import {
   suggestSimplification,
   draftRule,
+  draftCases,
   describeRule,
   assistRule,
 } from "../src";
@@ -46,4 +47,29 @@ it("proposes a separate validated simplification", async () => {
   );
   expect(candidate.conditions).toEqual(rule.conditions);
   expect(original.conditions.and).toHaveLength(2);
+});
+it("converts generated cases to structured suite inputs", async () => {
+  const sample = {
+    name: "adult",
+    input: '{"age":18}',
+    isPassed: true,
+    value: "true",
+  };
+  const cases = await draftCases(
+    modelReturning(JSON.stringify({ cases: [sample] })),
+    rule,
+  );
+  expect(cases).toEqual([
+    {
+      name: "adult",
+      input: { age: 18 },
+      expected: { isPassed: true, value: true },
+    },
+  ]);
+  await expect(
+    draftCases(
+      modelReturning(JSON.stringify({ cases: [{ ...sample, input: "42" }] })),
+      rule,
+    ),
+  ).rejects.toThrow();
 });

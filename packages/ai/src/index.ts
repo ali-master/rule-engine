@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Output, generateText } from "ai";
 import type { LanguageModel } from "ai";
 import { RuleEngine, Operators } from "@usex/rule-engine";
@@ -78,4 +79,32 @@ export async function suggestSimplification(
     output: Output.json(),
   });
   return validateDraft(output);
+}
+
+export async function draftCases(model: LanguageModel, rule: RuleType) {
+  const { output } = await generateText({
+    model,
+    system:
+      "Generate test scenarios for this rule including a match, fallback and numeric boundaries. Use synthetic inputs. Encode input objects and expected values as JSON strings.",
+    prompt: JSON.stringify(validateDraft(rule)),
+    output: Output.object({
+      schema: z.object({
+        cases: z
+          .array(
+            z.object({
+              name: z.string().min(1),
+              input: z.string(),
+              isPassed: z.boolean(),
+              value: z.string(),
+            }),
+          )
+          .min(1),
+      }),
+    }),
+  });
+  return output.cases.map((item) => ({
+    name: item.name,
+    input: z.record(z.string(), z.unknown()).parse(JSON.parse(item.input)),
+    expected: { isPassed: item.isPassed, value: JSON.parse(item.value) },
+  }));
 }

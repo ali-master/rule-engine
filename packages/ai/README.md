@@ -22,3 +22,7 @@ On your authenticated server, call `await assistRule(model, rule, question)`. Re
 ## D. Simplification proposals
 
 Call `await suggestSimplification(model, rule)` for a separate, validated candidate. This is a suggestion, not an equivalence check. Compare messages, payloads and route choices using your scenario suite before applying any changes.
+
+## E. Test generation
+
+Call `const cases = await draftCases(model, rule)`. Use a model with structured output support. Verify the proposed inputs and expected decisions independently, then pass them to `runSuite(rule, cases)` from @usex/rule-engine-testing. Invalid or empty generated cases reject. No cases run during generation.
