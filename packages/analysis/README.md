@@ -51,3 +51,10 @@ present and the mean source quality across all distinct dependencies. Absent or
 undefined values contribute zero. Present fields default to one. Supply finite
 weights between zero and one. This measures evidence coverage, not probability
 of a correct decision.
+
+## Nested output selection
+
+The core can select a child group's result according to traversal order.
+Simplification preserves result-bearing nested groups. Partial evaluation
+keeps such a route intact while any of its inputs are unknown and consults
+the core for its value once all comparisons are resolved.

@@ -8,7 +8,7 @@ import {
   confidence,
 } from "../src";
 import { it, expect } from "vitest";
-import { Operators } from "@usex/rule-engine";
+import { RuleEngine, Operators } from "@usex/rule-engine";
 
 const x = { field: "x", operator: Operators.Equals, value: 1 };
 const y = { ...x, field: "y" };
@@ -82,4 +82,23 @@ it("penalizes incomplete and low quality data", () => {
     score: 0.3,
   });
   expect(() => confidence(rule, { x: 1 }, { x: 2 })).toThrow();
+});
+it("preserves the engine's nested result selection across reductions", async () => {
+  const input = { x: 1, y: 1 };
+  for (const and of [
+    [x, { and: [y] }],
+    [{ and: [x] }, y],
+    [x, { and: [y], result: { value: "nested" } }],
+  ]) {
+    const original = { conditions: { and, result: { value: "parent" } } };
+    const engine = RuleEngine.getInstance();
+    const expected = await engine.compile(original)(input);
+    expect((await partial(original, input)).result?.value).toEqual(
+      expected.value,
+    );
+    expect(await (await specialize(original, { y: 1 }))({ x: 1 })).toEqual(
+      expected,
+    );
+    expect(await engine.compile(simplify(original))(input)).toEqual(expected);
+  }
 });

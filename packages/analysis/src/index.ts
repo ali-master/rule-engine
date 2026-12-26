@@ -30,14 +30,25 @@ function fields(c: Constraint) {
       : []),
   ];
 }
+// The evaluator can select a nested result from the last visited child.
+function nestedResult(group: Condition): boolean {
+  return group[gate(group)]!.some(
+    (child) =>
+      !("field" in child) &&
+      (!!group.result || !!child.result || nestedResult(child)),
+  );
+}
 export async function partial(rule: RuleType, known: CriteriaObject) {
+  function knownCheck(node: Node): boolean {
+    if (!("field" in node)) return node[gate(node)]!.every(knownCheck);
+    return (
+      simple.has(node.operator) &&
+      fields(node).every((k) => /^\w+$/.test(k) && Object.hasOwn(known, k))
+    );
+  }
   async function fold(node: Node): Promise<Node | boolean> {
     if ("field" in node) {
-      if (
-        !simple.has(node.operator) ||
-        !fields(node).every((k) => /^\w+$/.test(k) && Object.hasOwn(known, k))
-      )
-        return node;
+      if (!knownCheck(node)) return node;
       return (await engine.trace({ conditions: { and: [node] } }, known)).result
         .isPassed;
     }
@@ -54,6 +65,21 @@ export async function partial(rule: RuleType, known: CriteriaObject) {
   for (const group of routes(structuredClone(rule))) {
     const value = await fold(group);
     if (value === false) continue;
+    if (nestedResult(group)) {
+      if (value === true && !remainingConditions.length && knownCheck(group)) {
+        const { value: decision, message } = (
+          await engine.trace({ conditions: group }, known)
+        ).result;
+        return {
+          status: "passed" as const,
+          remainingConditions,
+          result: { value: decision, message },
+        };
+      }
+      remainingConditions.push(group);
+      if (value === true) break;
+      continue;
+    }
     if (value === true) {
       if (!remainingConditions.length)
         return {
@@ -149,6 +175,7 @@ export async function equivalent(
 
 export function simplify(rule: RuleType): RuleType {
   function visit(group: Condition): Condition {
+    if (nestedResult(group)) return group;
     const key = gate(group);
     const nodes = group[key]!.flatMap<Node>((item) => {
       if ("field" in item) return [item];
