@@ -183,3 +183,14 @@ All helpers except the React component and Vite plugin are from `@usex/rule-engi
 Install the optional peers `devframe` and `@vitejs/devtools-kit` alongside your Vite DevTools host. Add `ruleFrame()` from `@usex/rule-engine-devtools/frame` to Vite plugins in place of ruleDevtools. It pairs a headless client with the official Devframe adapter and mounts a self-contained inspector. A Devframe hub can also mount the default export of `/devframe`. Build the package first to produce the bundled relative-path SPA in dist/frame-ui. Different-origin or offline windows can use Sessions to import files manually.
 
 The live bridge uses a same-origin BroadcastChannel, replaying up to 100 recent rows on connection. Enable it only on a trusted isolated development origin. Other pages on that origin can read published masked recordings. The normal floating dock does not publish to this channel. For a dedicated worker use `publishRuns(recorder, port1)` and `receiveRuns(tools, port2, onError)` from `/bridge` with a transferred MessageChannel. Start both ports, call both returned cleanup functions and close the ports on disposal. Connect publishers to consumers in one direction.
+
+### Local backend traces
+
+Instantiate `createDevtoolsServer({ origin: "http://localhost:3000", token })` from `/server` once in a development process. Supply a random session token (24+ URL-safe characters), bind to loopback and expose only a dedicated GET route. Call destroy on shutdown. No cross-origin access is enabled.
+
+- Express or Node can mount `server.middleware` at a dedicated route.
+- Hono can use `app.get("/__rules", server.hono)`.
+- Bun can route the exact URL path to `server.fetch(request)`. Next route handlers can export `const GET = server.GET` using the Node runtime.
+- Nest can import `RuleDevtoolsModule.register(options)` and inject `RULE_DEVTOOLS` for the same middleware. Module destruction clears the recorder.
+
+In the browser add `remoteDevtools({ url: "/__rules", token: () => sessionToken })` from `/remote` to plugins. Obtain the ephemeral token locally, never in the published bundle or URL. The client polls same-origin loopback with a cursor every second (interval in ms, minimum 250), retries on disconnect, stops on disposal and skips paused recording. A new server instance resets the cursor. Each response contains up to 200 rows within the session size limit. Avoid private workloads and shared servers. All consumers of a token can inspect retained process-wide rule definitions.
