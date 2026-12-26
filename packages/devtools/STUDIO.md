@@ -133,3 +133,9 @@ Verify with `bun run test:unit test/plan21.test.tsx`.
 Performance → **Performance budgets**. Configure performance.budgets with execution, batch and facts as numbers in milliseconds or strings like '5ms'. Each fact is compared individually. Warnings appear when a limit is exceeded. Batch timing is measured once per call. Leave a key unset to disable it.
 
 Verify with `bun run test:unit test/plan22.test.tsx`.
+
+### 23. Memory profiler
+
+Performance → **Memory profiler**. Take repeated samples to compare UTF-8 bytes of the retained history, policies and cache-hit rows, plus page heap if exposed by your browser. Measurements are serialized sizes, not engine heap allocations. Retains 32 samples while open.
+
+Verify with `bun run test:unit test/plan23.test.tsx`.

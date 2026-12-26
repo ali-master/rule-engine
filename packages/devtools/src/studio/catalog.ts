@@ -21,6 +21,7 @@ import Components from "./Components";
 import Hidden from "./Hidden";
 import Flame from "./Flame";
 import Budgets from "./Budgets";
+import Memory from "./Memory";
 export const catalog: {
   tab: string;
   title: string;
@@ -78,4 +79,9 @@ catalog.push({
   title: "Performance budgets",
   tab: "Performance",
   component: Budgets,
+});
+catalog.push({
+  title: "Memory profiler",
+  tab: "Performance",
+  component: Memory,
 });
