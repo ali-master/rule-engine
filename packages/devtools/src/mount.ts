@@ -10,7 +10,7 @@ import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
 export type { AssistantRequest } from "./Assistant";
 export { tracedFetch } from "./network";
-export { bindComponent, bindRule } from "./picker";
+export { telemetryPlugin } from "./otel";
 
 export interface DevtoolsConfig extends RecordingOptions {
   inspector?: {
@@ -149,4 +149,5 @@ export interface DockProps {
   recorder: Recorder;
   options: DevtoolsConfig;
 }
+export { bindComponent, bindRule } from "./picker";
 export * from "./plugins";

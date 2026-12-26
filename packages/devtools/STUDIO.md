@@ -391,3 +391,9 @@ Verify with `bun run test:unit test/plan64.test.tsx`.
 Settings → **Keyboard shortcuts**. With the panel open press Alt+ArrowLeft or Alt+ArrowRight to cycle visible tabs and Alt+ArrowUp or Alt+ArrowDown for runs. Set shortcuts.previousTab, nextTab, previousRun or nextRun to remap. Map keys to studio titles with shortcuts.actions, for example { "Alt+J": "Decision query" }. Use Mod for Ctrl or Command. Navigation and tools ignore editable targets, repeats and hidden tabs. The existing toggle, pause and search chords are also listed here.
 
 Verify with `bun run test:unit test/plan65.test.tsx`.
+
+### 66. OpenTelemetry integration
+
+Import telemetryPlugin from @usex/rule-engine-devtools/mount and pass plugins: [telemetryPlugin({ tracer, meter })] using your configured OpenTelemetry API instances. Each newly buffered decision (including imports) emits a rule.evaluate span, a rule.executions counter and a rule.duration histogram in ms. Error messages, values, names and inputs are excluded. Rule IDs appear only on spans. Configure sampling, exporter and shutdown in the host SDK.
+
+Verify with `bun run test:unit test/plan66.test.tsx`.
