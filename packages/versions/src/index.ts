@@ -251,3 +251,9 @@ export async function experiment(
   );
   return { variant, result };
 }
+
+export function rollout(id: string, subject: string, percent: number) {
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100)
+    throw new RangeError("Invalid percentage");
+  return bucket(id, subject) * 100 < percent;
+}

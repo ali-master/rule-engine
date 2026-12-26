@@ -40,3 +40,7 @@ Use `environmentStore(root, tenantId, "staging")` for separate development, stag
 ## Phase 20F — A/B testing
 
 Use `await experiment("shipping-v1", stableId, control, candidate, input)`. The assignment is deterministic and approximately 50/50 across subjects. Only the assigned rule runs. Aggregate variant and result against your business metric. No identities or outcomes are persisted. Use opaque server-resolved identifiers.
+
+## Phase 20G — Gradual rollout
+
+Use `const active = rollout("release-2", stableId, 15) ? next : current` before evaluation. Keep the release id stable as you increase percentage. Fractional percentages from 0 to 100 are supported. Zero disables the candidate, 100 enables it for all subjects. This selects a version, it does not authorize requests.

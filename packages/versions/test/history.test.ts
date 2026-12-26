@@ -8,6 +8,7 @@ import {
   tenantStore,
   stageNames,
   RuleVersions,
+  rollout,
   experiment,
   environmentStore,
   authorized,
@@ -122,4 +123,13 @@ it("assigns stable subjects and executes only the chosen arm", async () => {
   expect(new Set(samples.map((row) => row.variant)).size).toBe(2);
   for (const sample of samples)
     expect(sample.result.value).toBe(sample.variant === "A" ? false : 42);
+});
+it("grows a stable rollout cohort monotonically", () => {
+  for (let i = 0; i < 100; i++) {
+    const enabled = (n: number) => rollout("release", String(i), n);
+    expect(enabled(0)).toBe(false);
+    expect(enabled(100)).toBe(true);
+    if (enabled(25)) expect(enabled(50)).toBe(true);
+  }
+  expect(() => rollout("release", "x", 101)).toThrow();
 });
