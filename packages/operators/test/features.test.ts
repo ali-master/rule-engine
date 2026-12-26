@@ -1,7 +1,7 @@
 import { RuleEngine } from "@usex/rule-engine";
 import type { OperatorsType } from "@usex/rule-engine";
 import { it, expect } from "vitest";
-import { withinRadius, registerExtras } from "../src";
+import { withinRadius, registerExtras, insidePolygon } from "../src";
 
 registerExtras();
 function cases(
@@ -22,3 +22,14 @@ function cases(
   });
 }
 cases(withinRadius, [0, 0], [1, 1], { center: [0, 0], km: 1 });
+cases(
+  insidePolygon,
+  [1, 1],
+  [4, 4],
+  [
+    [0, 0],
+    [3, 0],
+    [3, 3],
+    [0, 3],
+  ],
+);

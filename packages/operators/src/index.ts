@@ -8,6 +8,8 @@ import type { OperatorsType, OperatorFactory } from "@usex/rule-engine";
 import { z } from "zod";
 
 import { distance } from "@turf/distance";
+
+import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -54,4 +56,15 @@ export const withinRadius = define(
   point,
   z.object({ center: point, km: z.number().nonnegative() }),
   (p, v) => distance(p, v.center) <= v.km,
+);
+export const insidePolygon = define(
+  "inside-polygon",
+  "Test a point against one ring of at least three longitude/latitude pairs. Includes edges.",
+  point,
+  z.array(point).min(3),
+  (p, ring) =>
+    booleanPointInPolygon(p, {
+      type: "Polygon",
+      coordinates: [[...ring, ring[0]]],
+    }),
 );
