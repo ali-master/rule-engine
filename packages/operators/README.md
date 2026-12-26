@@ -25,3 +25,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **currency-equals** — Compare amount and uppercase three-letter currency without conversion. Prefer decimal strings.
 
 - **percentage-of** — Require the field to equal base times percent divided by 100. Uses decimal.js arithmetic with its default precision.
+
+- **decimal-between** — Compare a signed decimal number or string with an inclusive [min, max] pair.

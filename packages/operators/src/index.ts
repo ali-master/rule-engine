@@ -105,3 +105,11 @@ export const percentageOf = define(
   z.object({ base: decimal, percent: decimal }),
   (a, v) => new Decimal(v.base).mul(v.percent).div(100).eq(a),
 );
+
+export const decimalBetween = define(
+  "decimal-between",
+  "Compare a signed decimal number or string with an inclusive [min, max] pair.",
+  decimal,
+  z.tuple([decimal, decimal]),
+  (a, [min, max]) => new Decimal(a).gte(min) && new Decimal(a).lte(max),
+);

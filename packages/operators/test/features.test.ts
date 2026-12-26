@@ -7,6 +7,7 @@ import {
   percentageOf,
   insidePolygon,
   distanceBetween,
+  decimalBetween,
   currencyEquals,
 } from "../src";
 
@@ -48,3 +49,4 @@ cases(
   { amount: "12.3", currency: "USD" },
 );
 cases(percentageOf, "0.03", "0.04", { base: "0.30", percent: 10 });
+cases(decimalBetween, "0.01", "0.0101", ["0", "0.01"]);
