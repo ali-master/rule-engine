@@ -967,3 +967,7 @@ Use `expandRules({ conditions: { and: [{ $ref: "adult" }] } }, { adult: ageCheck
 ## Phase 16E — Weighted scoring
 
 Call `await scoreRules([{ rule: frequent, weight: 5 }, { rule: late, weight: -2 }], input)`. Each matched rule contributes its signed weight once regardless of result payload. Fallback contributes zero. Inspect score and the ordered contributions containing points and result. Empty lists score zero. Nonfinite weights or totals reject. Weights use JavaScript number arithmetic.
+
+## Phase 16F — Event windows
+
+Call `await evaluateWindow(rule, input, events, { now, duration: 60000, where: eligible })` with epoch milliseconds and events shaped as `{ at, data }`. It retains events in (now − duration, now] in supplied order. Optional where evaluates each event's data for a route match. Use `$.window.count` and `$.window.events` in the final rule. The window key is reserved. The return is an execution trace. Supply complete histories and deduplicate upstream. No events persist between calls.

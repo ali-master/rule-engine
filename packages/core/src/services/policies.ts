@@ -118,3 +118,33 @@ export async function scoreRules(
   }
   return { score, contributions };
 }
+
+export async function evaluateWindow(
+  rule: RuleType,
+  input: CriteriaObject,
+  events: readonly { at: number; data: CriteriaObject }[],
+  options: { now: number; duration: number; where?: RuleType },
+) {
+  const { now, duration, where } = options;
+  if (
+    !Number.isFinite(now) ||
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    events.some((event) => !Number.isFinite(event.at))
+  )
+    throw new RangeError("Invalid event window");
+  const selected = [];
+  for (const event of events) {
+    if (event.at <= now - duration || event.at > now) continue;
+    if (
+      where &&
+      !(await RuleEngine.getInstance().trace(where, event.data)).result.isPassed
+    )
+      continue;
+    selected.push(event);
+  }
+  return RuleEngine.getInstance().trace(rule, {
+    ...input,
+    window: { events: selected, count: selected.length },
+  });
+}

@@ -4,6 +4,7 @@ import {
   prioritize,
   Operators,
   expandRules,
+  evaluateWindow,
   decide,
   chainRules,
 } from "@root";
@@ -84,4 +85,24 @@ it("adds signed weights only for matches", async () => {
   expect(report.score).toBe(7);
   expect(report.contributions.map((c) => c.points)).toEqual([10, -3, 0]);
   await expect(scoreRules([{ rule, weight: NaN }], {})).rejects.toThrow();
+});
+it("excludes the lower bound and future events and filters before counting", async () => {
+  const events = [0, 1, 5, 10, 11].map((at) => ({ at, data: { x: at } }));
+  const count = {
+    conditions: {
+      and: [{ field: "$.window.count", operator: Operators.Equals, value: 2 }],
+    },
+  };
+  expect(
+    (
+      await evaluateWindow(count, {}, events, {
+        now: 10,
+        duration: 10,
+        where: rule,
+      })
+    ).result.isPassed,
+  ).toBe(true);
+  await expect(
+    evaluateWindow(count, {}, [], { now: 10, duration: 0 }),
+  ).rejects.toThrow();
 });
