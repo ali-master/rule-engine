@@ -30,3 +30,7 @@ Call `const cases = await draftCases(model, rule)`. Use a model with structured 
 ## F. Conflict analysis
 
 Call `await explainConflicts(model, rule)` for the core findings alongside model commentary. Empty findings skip the provider call. The same limitations as core detectConflicts apply. Use the indices in findings as the source of truth and review any recommended edits manually.
+
+## G. Document extraction
+
+Call `await extractPolicies(model, documentText)` with plain text extracted from a document. Each proposed rule has a literal quote and its first UTF-16 offset. Empty input, unverifiable citations and invalid rules reject. No matches can return an empty array. A matching quotation does not prove correct interpretation. Review exceptions and surrounding clauses. Do not send confidential contracts without approval.

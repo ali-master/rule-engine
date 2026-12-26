@@ -124,3 +124,21 @@ export async function explainConflicts(model: LanguageModel, rule: RuleType) {
   });
   return { findings, explanation: text };
 }
+
+export async function extractPolicies(model: LanguageModel, document: string) {
+  if (!document.trim()) throw new Error("Provide document text");
+  const { output } = await generateText({
+    model,
+    system: `Extract explicit decision clauses from the supplied document as a JSON list of {quote,rule}. Copy each quote exactly. Skip ambiguous clauses. Each rule follows this specification: ${format}`,
+    prompt: document,
+    output: Output.json(),
+  });
+  return z
+    .array(z.object({ quote: z.string().trim().min(1), rule: z.unknown() }))
+    .parse(output)
+    .map(({ quote, rule }) => {
+      const offset = document.indexOf(quote);
+      if (offset < 0) throw new Error("Unverified clause");
+      return { quote, offset, rule: validateDraft(rule) };
+    });
+}

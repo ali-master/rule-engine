@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   suggestSimplification,
+  extractPolicies,
   explainConflicts,
   draftRule,
   draftCases,
@@ -86,4 +87,13 @@ it("anchors model feedback in actual static findings", async () => {
     ).findings[0]?.kind,
   ).toBe("shadowed");
   expect(JSON.stringify(model.doGenerateCalls)).toContain("shadowed");
+});
+it("anchors drafts to literal source clauses", async () => {
+  const model = modelReturning(
+    JSON.stringify([{ quote: "age over 17", rule }]),
+  );
+  expect((await extractPolicies(model, "Only age over 17"))[0].offset).toBe(5);
+  await expect(extractPolicies(model, "age under 17")).rejects.toThrow(
+    "Unverified clause",
+  );
 });
