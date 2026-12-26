@@ -1,9 +1,12 @@
+import type { TraceStep, ExecutionTrace } from "@usex/rule-engine";
 import { MarkerType } from "@xyflow/react";
 import type { Node, Edge } from "@xyflow/react";
 import { preview, logicGroups } from "./graph";
 import type { RuleNode, RuleGraph } from "./graph";
 
 interface DecisionFields {
+  status?: string;
+  step?: TraceStep;
   kind: "start" | "check" | "outcome";
   title: string;
   detail: string;
@@ -249,5 +252,54 @@ export function createDecisionGraph(
     })),
     owner,
     logic,
+  };
+}
+
+export function showExecution(
+  graph: ReturnType<typeof createDecisionGraph>,
+  trace: ExecutionTrace,
+) {
+  const steps = new Map(trace.steps.map((step) => [step.path, step]));
+  const start = graph.nodes[0];
+  const scope = start.data.path;
+  const active = new Set<string>();
+  const taken = new Set<string>();
+  if (scope === "$" || steps.has(scope.slice(0, scope.lastIndexOf("."))))
+    active.add(start.id);
+  // Edges may be stored out of traversal order.
+  const outgoing = new Map(
+    graph.edges.map((edge) => [`${edge.source}:${edge.sourceHandle}`, edge]),
+  );
+  let id: string = start.id;
+  while (active.has(id)) {
+    const answer = id === start.id ? "next" : String(steps.get(id)?.isPassed);
+    const edge = outgoing.get(`${id}:${answer}`);
+    if (!edge || active.has(edge.target)) break;
+    taken.add(edge.id);
+    id = edge.target;
+    active.add(id);
+  }
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) => {
+      const step = node.data.kind === "check" ? steps.get(node.id) : undefined;
+      const status = step
+        ? step.isPassed
+          ? "Passed"
+          : "Failed"
+        : active.has(node.id)
+          ? "Taken"
+          : "Skipped";
+      return {
+        ...node,
+        data: { ...node.data, status, step },
+        className: `rv-run-${status.toLowerCase()}`,
+        ariaLabel: `${node.data.title} · ${status}`,
+      };
+    }),
+    edges: graph.edges.map((edge) => ({
+      ...edge,
+      className: `${edge.className ?? ""} ${taken.has(edge.id) ? "rv-taken" : "rv-unused"}`,
+    })),
   };
 }

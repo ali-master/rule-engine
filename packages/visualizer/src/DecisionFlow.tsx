@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { RuleVisualizerProps } from "./RuleVisualizer";
 import { preview, createRuleGraph } from "./graph";
-import { createDecisionGraph } from "./decision-graph";
+import { showExecution, createDecisionGraph } from "./decision-graph";
 import type { DecisionNode } from "./decision-graph";
 import { FlowingEdge } from "./FlowingEdge";
 
@@ -70,6 +70,7 @@ const DecisionCard = memo(({ id, data, selected }: NodeProps<DecisionNode>) => {
               ? "ENTRY"
               : "THEN"}
         </span>
+        {data.status && <span>{data.status}</span>}
         {data.logic && <span>{data.logic.toUpperCase()}</span>}
         {data.kind === "outcome" && (
           <span>{data.outcome ? "TRUE" : "FALSE"}</span>
@@ -121,6 +122,7 @@ const edgeTypes = { smoothstep: FlowingEdge };
 
 export function DecisionFlow({
   rule,
+  trace,
   title = "Rule explorer",
   theme = "light",
   className = "",
@@ -161,7 +163,14 @@ export function DecisionFlow({
       };
     }
   }, [parsed, scope, direction]);
-  const graph = decision.graph;
+  const graph = useMemo(
+    () =>
+      decision.graph && trace
+        ? showExecution(decision.graph, trace)
+        : decision.graph,
+    [decision.graph, trace],
+  );
+  const step = trace?.steps.find((item) => item.path === selected?.data.path);
   const readStart = () => {
     if (!canvasRef.current) return;
     const width = canvasRef.current.clientWidth;
@@ -411,6 +420,7 @@ export function DecisionFlow({
             <h3>{selected.data.title}</h3>
             <p>{selected.data.detail}</p>
             <p className="rv-path">{selected.data.path}</p>
+            {step && <pre tabIndex={0}>{JSON.stringify(step, null, 2)}</pre>}
             <pre tabIndex={0}>
               {JSON.stringify(selected.data.source, null, 2)}
             </pre>
@@ -419,8 +429,14 @@ export function DecisionFlow({
       </div>
       <footer className="rv-footer">
         <span>
-          Decision logic · TRUE / FALSE are possible outcomes, not an execution
-          trace.
+          {trace ? (
+            <span role="status">
+              Execution · {trace.result.isPassed ? "Match" : "Fallback"} ·{" "}
+              {preview(trace.result.value)} · {trace.steps.length} steps
+            </span>
+          ) : (
+            "Decision logic · TRUE / FALSE are possible outcomes, not an execution trace."
+          )}
         </span>
         <span>Scroll to explore · Hover a link to follow its direction</span>
       </footer>

@@ -40,7 +40,7 @@ import {
   ArrowRight,
   ArrowDown,
 } from "lucide-react";
-import type { RuleType } from "@usex/rule-engine";
+import type { RuleType, ExecutionTrace } from "@usex/rule-engine";
 import {
   preview,
   logicGroups,
@@ -172,6 +172,7 @@ const nodeTypes = { rule: RuleCard };
 const edgeTypes = { smoothstep: FlowingEdge };
 export interface RuleVisualizerProps {
   rule: RuleType;
+  trace?: ExecutionTrace;
   title?: string;
   theme?: "light" | "dark";
   className?: string;

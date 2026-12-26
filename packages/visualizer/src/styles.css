@@ -871,3 +871,20 @@
     max-width: none;
   }
 }
+
+.rv-shell .rv-run-passed .rv-decision-card {
+  outline: 3px solid #27866b;
+}
+.rv-shell .rv-run-failed .rv-decision-card {
+  outline: 3px solid #ce6847;
+}
+.rv-shell .rv-run-skipped .rv-decision-card {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.rv-shell .rv-taken .react-flow__edge-path {
+  stroke-width: 4;
+}
+.rv-shell .rv-unused {
+  opacity: 0.32;
+}

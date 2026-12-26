@@ -3,8 +3,7 @@
 A read-only React Flow explorer for Rule Engine JSON. Follow nested AND, OR and
 NONE groups, inspect original values, and follow explicit TRUE/FALSE decisions.
 The default decision view shows first-match route selection and each group's Boolean
-paths. The separate **JSON structure** view shows ownership. Neither view runs
-operators or claims to show a live execution trace.
+paths. The separate **JSON structure** view shows ownership. Supply a core trace to highlight actual decisions. Neither view runs operators.
 
 ## Use
 
@@ -106,3 +105,16 @@ Each route and the fallback are exercised against the actual engine in the tests
 Library builds export ESM, declarations and `dist/style.css`.
 Demo builds go to `dist-demo`. Root release scripts publish core, builder, then
 visualizer, with an independent `rule-engine-visualizer@` tag prefix.
+
+## Phase 2 — Live execution
+
+Create the trace outside render and pass a fresh result when the input changes.
+
+```tsx
+const trace = await RuleEngine.getInstance().trace(rule, input);
+const view = <RuleVisualizer rule={rule} trace={trace} />;
+```
+
+Import RuleEngine from @usex/rule-engine. Pair the trace with the same rule revision. Discard outdated responses when input changes rapidly. Omit trace to restore the static view. The decision footer shows the evaluated result. Open groups to see Passed, Failed and Skipped checks. Thick links follow the decisive Boolean path. Additional checks executed by the engine still display their own status. Select a leaf for timing and optional resolved values. Only enable includeValues for trusted viewers. The JSON structure tab remains static.
+
+Run `bun run test:unit tests/decision-graph.test.ts` in this package after building core.

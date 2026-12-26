@@ -1,9 +1,9 @@
 import { it, expect, describe } from "vitest";
-import { RuleEngine } from "@usex/rule-engine";
+import { RuleEngine, Operators } from "@usex/rule-engine";
 import type { RuleType, Condition } from "@usex/rule-engine";
 import { createRuleGraph } from "../src/graph";
 import type { RuleGraph } from "../src/graph";
-import { createDecisionGraph } from "../src/decision-graph";
+import { showExecution, createDecisionGraph } from "../src/decision-graph";
 import policy from "../src/examples/commerce-policy.json";
 import order from "../src/examples/commerce-order.json";
 
@@ -184,4 +184,37 @@ describe("decision paths", () => {
       /unambiguous/,
     );
   });
+});
+
+it("maps live results, skipped checks and fallback without changing the source", async () => {
+  const rule: RuleType = {
+    conditions: {
+      and: [1, 2].map((value) => ({
+        field: "n",
+        operator: Operators.GreaterThan,
+        value,
+      })),
+    },
+  };
+  const graph = createRuleGraph(rule);
+  const inner = createDecisionGraph(graph, "$.conditions.and");
+  const engine = RuleEngine.getInstance();
+  const failed = await engine.trace(rule, { n: 0 });
+  const overlay = showExecution(inner, failed);
+  expect(
+    overlay.nodes
+      .filter((n) => n.data.kind === "check")
+      .map((n) => n.data.status),
+  ).toEqual(["Failed", "Skipped"]);
+  expect(
+    overlay.edges.filter((e) => e.className.includes("rv-taken")),
+  ).toHaveLength(2);
+  expect(
+    showExecution(createDecisionGraph(graph), failed).nodes.at(-1)?.data.status,
+  ).toBe("Taken");
+  expect(
+    showExecution(inner, await engine.trace(rule, { n: 5 })).nodes.at(-1)?.data
+      .status,
+  ).toBe("Taken");
+  expect(inner.nodes[0].data.status).toBeUndefined();
 });
