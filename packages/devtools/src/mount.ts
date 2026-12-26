@@ -1,3 +1,4 @@
+import { historyPlugin } from "./history";
 import { budgetPlugin } from "./budgets";
 import { flashPlugin } from "./flash";
 import { watches } from "./watch";
@@ -18,6 +19,7 @@ export interface DevtoolsConfig extends RecordingOptions {
     componentMapping?: boolean;
     executionFlash?: boolean;
   };
+  history?: import("./history").HistoryOptions;
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];
@@ -73,6 +75,7 @@ export function createDevtools(options: DevtoolsConfig = {}) {
         ? []
         : [
             watches(options.watches),
+            ...(options.history ? [historyPlugin(options.history)] : []),
             ...(options.performance?.budgets
               ? [budgetPlugin(options.performance.budgets)]
               : []),

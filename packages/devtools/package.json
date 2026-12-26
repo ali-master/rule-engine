@@ -35,6 +35,7 @@
     "@usex/rule-engine-ai": "*"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",

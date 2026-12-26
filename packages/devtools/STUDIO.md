@@ -211,3 +211,9 @@ Verify with `bun run test:unit test/plan34.test.tsx`.
 Insights → **Guided coverage**. Supply finite domains. Generate a compact greedy suite by selecting the input with the most unseen path/outcome pairs on each pass. The initial coverage comes from retained completed runs of this revision. Copy the generated inputs and expected results into a scenario suite.
 
 Verify with `bun run test:unit test/plan35.test.tsx`.
+
+### 36. Local history
+
+Rules → **Local history**. Set history to { maxVersions: 50, maxBytes: 2000000 } for automatic IndexedDB snapshots on completed events. Manual Save also works without automatic recording. Only masked definitions are stored per origin. Oldest revisions are evicted first. List, copy or delete all saved definitions here. Private browsing may disable storage.
+
+Verify with `bun run test:unit test/plan36.test.tsx`.

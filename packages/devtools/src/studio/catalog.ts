@@ -34,6 +34,7 @@ import Runner from "./Runner";
 import Mutants from "./Mutants";
 import Properties from "./Properties";
 import Guided from "./Guided";
+import History from "./History";
 export const catalog: {
   tab: string;
   title: string;
@@ -145,3 +146,4 @@ catalog.push({
   component: Properties,
 });
 catalog.push({ title: "Guided coverage", tab: "Insights", component: Guided });
+catalog.push({ title: "Local history", tab: "Rules", component: History });
