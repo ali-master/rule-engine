@@ -6,6 +6,7 @@ import {
   registerExtras,
   percentageOf,
   isWeekend,
+  isHoliday,
   insidePolygon,
   distanceBetween,
   decimalBetween,
@@ -52,3 +53,4 @@ cases(
 cases(percentageOf, "0.03", "0.04", { base: "0.30", percent: 10 });
 cases(decimalBetween, "0.01", "0.0101", ["0", "0.01"]);
 cases(isWeekend, "2026-12-26", "2026-12-25");
+cases(isHoliday, "2026-12-25", "2026-12-26", ["2026-12-25"]);

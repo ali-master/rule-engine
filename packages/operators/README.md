@@ -29,3 +29,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **decimal-between** — Compare a signed decimal number or string with an inclusive [min, max] pair.
 
 - **is-weekend** — Check an ISO calendar date against UTC weekdays. Sunday is 0. Defaults to Saturday and Sunday. Supply [5] for Friday.
+
+- **is-holiday** — Check YYYY-MM-DD against a supplied list of holiday dates. No implicit regional calendar.

@@ -122,3 +122,11 @@ export const isWeekend = define(
   z.array(z.number().int().min(0).max(6)).optional(),
   (date, days) => (days ?? [0, 6]).includes(new Date(date).getUTCDay()),
 );
+
+export const isHoliday = define(
+  "is-holiday",
+  "Check YYYY-MM-DD against a supplied list of holiday dates. No implicit regional calendar.",
+  day,
+  z.array(day),
+  (date, holidays) => holidays.includes(date),
+);
