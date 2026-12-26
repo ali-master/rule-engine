@@ -5,14 +5,18 @@ import { Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
 import type { AuditEntry } from "../src";
 import {
+  verifyRule,
   tenantStore,
   stageNames,
+  signRule,
   RuleVersions,
   rollout,
   experiment,
   environmentStore,
   authorized,
 } from "../src";
+
+import { generateKeyPairSync } from "node:crypto";
 
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
   const root = await mkdtemp(join(tmpdir(), "versions-"));
@@ -132,4 +136,17 @@ it("grows a stable rollout cohort monotonically", () => {
     if (enabled(25)) expect(enabled(50)).toBe(true);
   }
   expect(() => rollout("release", "x", 101)).toThrow();
+});
+it("verifies the payload against the expected context and trusted key", () => {
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const signed = signRule(policy, "acme/prod/1", privateKey);
+  expect(verifyRule(signed, "acme/prod/1", publicKey)).toEqual(policy);
+  expect(() => verifyRule(signed, "other", publicKey)).toThrow();
+  expect(() =>
+    verifyRule(
+      { ...signed, payload: `${signed.payload} ` },
+      "acme/prod/1",
+      publicKey,
+    ),
+  ).toThrow();
 });

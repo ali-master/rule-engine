@@ -1,4 +1,4 @@
-import { randomUUID, createHash } from "node:crypto";
+import { verify, sign, randomUUID, createHash } from "node:crypto";
 import {
   writeFile,
   rm,
@@ -10,6 +10,8 @@ import {
 import { join } from "node:path";
 import { RuleEngine } from "@usex/rule-engine";
 import type { RuleType } from "@usex/rule-engine";
+
+import type { KeyObject } from "node:crypto";
 
 function revision(value: number) {
   if (!Number.isSafeInteger(value) || value < 1)
@@ -256,4 +258,32 @@ export function rollout(id: string, subject: string, percent: number) {
   if (!Number.isFinite(percent) || percent < 0 || percent > 100)
     throw new RangeError("Invalid percentage");
   return bucket(id, subject) * 100 < percent;
+}
+export function signRule(rule: RuleType, context: string, key: KeyObject) {
+  if (key.type !== "private" || key.asymmetricKeyType !== "ed25519" || !context)
+    throw new TypeError("Expected context and Ed25519 private key");
+  const payload = JSON.stringify(["usex-rule-v1", context, rule]);
+  checked(JSON.parse(payload)[2]);
+  return {
+    payload,
+    signature: sign(null, Buffer.from(payload), key).toString("base64url"),
+  };
+}
+export function verifyRule(
+  envelope: { payload: string; signature: string },
+  context: string,
+  key: KeyObject,
+) {
+  if (!context || key.type !== "public" || key.asymmetricKeyType !== "ed25519")
+    throw new TypeError("Expected context and Ed25519 public key");
+  const signature = Buffer.from(envelope.signature, "base64url");
+  if (
+    signature.toString("base64url") !== envelope.signature ||
+    !verify(null, Buffer.from(envelope.payload), key, signature)
+  )
+    throw new Error("Invalid signature");
+  const [format, scope, rule] = JSON.parse(envelope.payload);
+  if (format !== "usex-rule-v1" || scope !== context)
+    throw new Error("Invalid context");
+  return checked(rule);
 }

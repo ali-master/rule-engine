@@ -44,3 +44,7 @@ Use `await experiment("shipping-v1", stableId, control, candidate, input)`. The 
 ## Phase 20G — Gradual rollout
 
 Use `const active = rollout("release-2", stableId, 15) ? next : current` before evaluation. Keep the release id stable as you increase percentage. Fractional percentages from 0 to 100 are supported. Zero disables the candidate, 100 enables it for all subjects. This selects a version, it does not authorize requests.
+
+## Phase 20H — Signed policy envelopes
+
+Use Node Ed25519 KeyObjects with `const envelope = signRule(rule, context, privateKey)` and `const verified = verifyRule(envelope, context, publicKey)`. Use a context such as tenant/environment/id/version, derived independently on the verifier. Keep the private key in the signing service and obtain the public key from trusted configuration. Preserve the exact payload string. Only evaluate the returned rule. Reject failures. The application must enforce the current version and key rotation. Signing does not encrypt data.
