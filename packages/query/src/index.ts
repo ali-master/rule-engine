@@ -181,3 +181,27 @@ export function graphql(
     },
   );
 }
+
+export function pushdown(rule: RuleType, allowed: readonly string[]) {
+  const recheck = RuleEngine.getInstance().compile(rule);
+  function eligible(node: Condition | Constraint): boolean {
+    if ("field" in node) return allowed.includes(node.field);
+    return (node.and ?? node.or ?? node.none ?? []).every(eligible);
+  }
+  const candidates = Array.isArray(rule.conditions)
+    ? [{ or: rule.conditions }]
+    : (rule.conditions.and ?? [rule.conditions]);
+  const terms = candidates.filter((node) => {
+    if (!eligible(node)) return false;
+    try {
+      sql({ conditions: { and: [node] } });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return {
+    where: terms.length ? sql({ conditions: { and: terms } }) : null,
+    recheck,
+  };
+}

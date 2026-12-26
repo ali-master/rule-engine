@@ -53,3 +53,11 @@ single-value fields.
 returns a filter variable. Map each used field and operator (eq, ne, gt, gte,
 lt, lte). Supply list-valued AND/OR and object-valued NOT names from your
 schema. Missing mappings reject. Send the object as a variable.
+
+## Conservative SQL pushdown
+
+`const {where,recheck} = pushdown(rule, ["age"])` pushes supported mandatory
+terms over allowed fields. A null where means fetch without filtering. OR, NOR
+and route sets move only when the whole subtree translates. Always await
+recheck(row) on complete candidate records before accepting them. Use matching
+database and core semantics, no mutations or custom comparison overrides.

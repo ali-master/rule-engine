@@ -1,4 +1,13 @@
-import { typeorm, sql, prisma, mongo, graphql, elastic, drizzle } from "../src";
+import {
+  typeorm,
+  sql,
+  pushdown,
+  prisma,
+  mongo,
+  graphql,
+  elastic,
+  drizzle,
+} from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -84,4 +93,14 @@ it("maps GraphQL field and operator names explicitly", () => {
     ],
   });
   expect(() => graphql(rule, { ...schema, fields: {} })).toThrow();
+});
+it("keeps unsupported branches for engine recheck without narrowing OR", async () => {
+  const custom = { ...y, operator: Operators.StartsWith, value: "O" };
+  const plan = pushdown({ conditions: { and: [x, custom] } }, ["age", "name"]);
+  expect(plan.where?.values).toEqual([18]);
+  expect((await plan.recheck({ age: 20, name: "B" })).isPassed).toBe(false);
+  expect(
+    pushdown({ conditions: { or: [x, custom] } }, ["age", "name"]).where,
+  ).toBeNull();
+  expect(pushdown(rule, ["age"]).where?.values).toEqual([18]);
 });
