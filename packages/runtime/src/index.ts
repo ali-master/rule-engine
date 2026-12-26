@@ -291,3 +291,51 @@ export function memoryBound(rule: RuleType, bytes: number) {
     return result;
   };
 }
+
+export async function bounded(
+  rule: RuleType,
+  input: CriteriaObject,
+  limits: { depth: number; operations: number; ms: number },
+) {
+  const start = performance.now();
+  for (const n of [limits.depth, limits.operations, limits.ms])
+    if (!Number.isSafeInteger(n) || n < 1)
+      throw new RangeError("Invalid budget");
+  const clock = () => {
+    if (performance.now() - start >= limits.ms)
+      throw new RangeError("Time exhausted");
+  };
+  let remaining = limits.operations;
+  function visit(
+    node: Constraint | import("@usex/rule-engine").Condition,
+    depth: number,
+  ) {
+    clock();
+    if (--remaining < 0) throw new RangeError("Operations exhausted");
+    if (depth > limits.depth) throw new RangeError("Depth exhausted");
+    if (!("field" in node))
+      for (const child of node.and ?? node.or ?? node.none ?? [])
+        visit(child, depth + 1);
+  }
+  for (const root of Array.isArray(rule.conditions)
+    ? rule.conditions
+    : [rule.conditions])
+    visit(root, 1);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new RangeError("Time exhausted")),
+        Math.min(2147483647, limits.ms),
+      );
+    });
+    const trace = await Promise.race([
+      engine.trace(rule, input, { onStep: async () => clock() }),
+      timeout,
+    ]);
+    clock();
+    return trace.result;
+  } finally {
+    clearTimeout(timer);
+  }
+}

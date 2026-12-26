@@ -6,6 +6,7 @@ import {
   memoryBound,
   distributed,
   compiledCache,
+  bounded,
   adaptive,
 } from "../src";
 import { it, expect } from "vitest";
@@ -125,4 +126,15 @@ it("charges UTF-8 bytes for rule, input and output", async () => {
     "Output",
   );
   expect((await memoryBound(rule, 500)({ x: 1 })).isPassed).toBe(true);
+});
+it("rejects oversized trees before executing", async () => {
+  const limits = { depth: 2, operations: 3, ms: 1000 };
+  expect((await bounded(both, { x: 1, y: 1 }, limits)).isPassed).toBe(true);
+  await expect(bounded(both, {}, { ...limits, operations: 2 })).rejects.toThrow(
+    "Operations",
+  );
+  await expect(bounded(both, {}, { ...limits, depth: 1 })).rejects.toThrow(
+    "Depth",
+  );
+  await expect(bounded(rule, {}, { ...limits, ms: 0 })).rejects.toThrow();
 });

@@ -67,3 +67,11 @@ compilation enabled. Policy results and messages are outside this predicate API.
 rule, input and decision. Oversized inputs reject before execution. Outputs are
 checked before return. Temporary allocations, engine heap and external providers
 are outside this accounting. Use process isolation for hard memory limits.
+
+## Execution budgets
+
+`await bounded(rule,input,{depth:10,operations:100,ms:500})` preflights every
+group and constraint, including short-circuited branches, counting roots at
+depth one. Positive integer limits are required. The deadline rejects pending
+work and checks trace steps. It cannot interrupt synchronous JavaScript or undo
+a provider already in flight. Use cancellable providers for external effects.
