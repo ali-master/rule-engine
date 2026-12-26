@@ -208,3 +208,68 @@ export function adaptive(rule: RuleType) {
     return trace;
   };
 }
+
+export function wasm(rule: RuleType) {
+  const snapshot = structuredClone(rule);
+  const checks = flat(snapshot).map((c) => {
+    if (!Number.isFinite(c.value))
+      throw new TypeError("Expected finite threshold");
+    // (param f64 f64) (result i32) local.get 0, local.get 1, f64 comparison
+    const opcode = [0x61, 0x62, 0x64, 0x66, 0x63, 0x65][
+      comparisons.indexOf(c.operator)
+    ];
+    const module = new WebAssembly.Module(
+      Uint8Array.from([
+        0,
+        97,
+        115,
+        109,
+        1,
+        0,
+        0,
+        0,
+        1,
+        7,
+        1,
+        96,
+        2,
+        124,
+        124,
+        1,
+        127,
+        3,
+        2,
+        1,
+        0,
+        7,
+        5,
+        1,
+        1,
+        102,
+        0,
+        0,
+        10,
+        9,
+        1,
+        7,
+        0,
+        32,
+        0,
+        32,
+        1,
+        opcode,
+        11,
+      ]),
+    );
+    const compare = new WebAssembly.Instance(module).exports.f as (
+      a: number,
+      b: number,
+    ) => number;
+    return (input: CriteriaObject) => {
+      if (!Number.isFinite(input[c.field]))
+        throw new TypeError("Expected finite input");
+      return !!compare(input[c.field], c.value as number);
+    };
+  });
+  return (input: CriteriaObject) => checks.every((test) => test(input));
+}

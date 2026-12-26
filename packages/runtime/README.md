@@ -53,3 +53,10 @@ operator semantics change. Decisions themselves are never stored.
 a trace. Each call orders checks by observed failures divided by cumulative
 milliseconds plus one. Only reached terms train the next plan. Pure independent
 terms preserve pass and value. Trace order and first failure can change.
+
+## WebAssembly
+
+`const matches = wasm(rule)` builds synchronous f64 comparison modules.
+matches(input) returns a boolean. Supply flat AND rules and finite number
+operands only. Invalid reached operands reject. The host needs WebAssembly
+compilation enabled. Policy results and messages are outside this predicate API.

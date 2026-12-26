@@ -1,4 +1,5 @@
 import {
+  wasm,
   ruleIndex,
   rete,
   parallel,
@@ -96,4 +97,20 @@ it("moves cheap rejecting predicates first without changing the rule", async () 
   await run({ x: 1, y: 0 });
   expect((await run({ x: 1, y: 1 })).steps[0].field).toBe("y");
   expect(both.conditions.and[0]).toEqual(x);
+});
+it("runs all six numeric WASM predicates", () => {
+  const ops = [
+    Operators.Equals,
+    Operators.NotEquals,
+    Operators.GreaterThan,
+    Operators.GreaterThanOrEquals,
+    Operators.LessThan,
+    Operators.LessThanOrEquals,
+  ];
+  expect(
+    ops.map((operator) =>
+      wasm({ conditions: { and: [{ ...x, operator }] } })({ x: 2 }),
+    ),
+  ).toEqual([false, true, true, true, false, false]);
+  expect(() => wasm(rule)({ x: NaN })).toThrow();
 });
