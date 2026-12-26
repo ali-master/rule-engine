@@ -58,3 +58,30 @@ export function rete(policies: Record<string, RuleType>) {
     };
   };
 }
+
+export function ruleIndex(policies: Record<string, RuleType>) {
+  const buckets = new Map<string, Map<unknown, string[]>>();
+  const always: string[] = [];
+  for (const [id, rule] of Object.entries(policies)) {
+    if (!RuleEngine.validate(rule).isValid) throw new TypeError("Invalid rule");
+    let anchor: Constraint | undefined;
+    try {
+      anchor = flat(rule).find((c) => c.operator === Operators.Equals);
+    } catch {
+      /* Complex rules must remain candidates. */
+    }
+    if (!anchor) {
+      always.push(id);
+      continue;
+    }
+    const values = buckets.get(anchor.field) ?? new Map();
+    values.set(anchor.value, [...(values.get(anchor.value) ?? []), id]);
+    buckets.set(anchor.field, values);
+  }
+  return (input: CriteriaObject) => {
+    const ids = new Set(always);
+    for (const [field, values] of buckets)
+      for (const id of values.get(input[field]) ?? []) ids.add(id);
+    return [...ids];
+  };
+}

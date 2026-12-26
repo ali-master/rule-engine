@@ -8,3 +8,10 @@ call await match(input) for matching policy ids and the count of fresh compariso
 Accepts one flat AND per policy with plain field names, literal finite JSON scalars
 and six built-in equality/order operators without messages. Use default operators
 and no mutations. Keep one instance per isolated stream. Unsupported trees reject.
+
+## Rule index
+
+`ruleIndex(policies)(input)` returns candidate ids by indexing one mandatory
+literal equality per eligible conjunction. Complex policies remain candidates.
+Use flat inputs and default equality without mutators. Evaluate the candidates
+normally to check remaining predicates and apply your own priority order.
