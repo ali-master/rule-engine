@@ -106,3 +106,7 @@ Choose floating or overlay for the bottom sheet, push for body padding, sidebar,
 ### Rule explorer
 
 Search names, group, ID or revision, star frequent policies and pin important ones. Click a policy to follow its current revision. Inspect the ordered checks, errors, explanation, sanitized data flow, JSON and TypeScript. With captureSource enabled you can supply `openEditor(source)` to map a trusted local frame to your editor. Error details show the last active comparison and operand types without logging exception messages. Test with `bun run test:unit test/runtime.test.ts`.
+
+### Live monitoring
+
+Overview counts individual outcomes, measures call duration once per batch and charts the last 64 runs. The timeline aligns start times and spans, including concurrent calls. Zoom, scroll or filter by status and slow threshold. Only nearby rows are mounted. Pause before selecting a specific run in a high-volume stream. Timings depend on the browser clock. Configure `performance.slowThreshold` in milliseconds (default 10).

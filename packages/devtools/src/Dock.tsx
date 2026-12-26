@@ -1,4 +1,5 @@
-import { Outcome, Explorer, Details } from "./Explorer";
+import { Monitor } from "./Monitor";
+import { Explorer, Details } from "./Explorer";
 import { useLayout, Settings, matchesKey } from "./settings";
 import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -331,25 +332,20 @@ function Dock({ recorder, options }: DockProps) {
                   it here.
                 </div>
               ) : (
-                <>
-                  <h2>
-                    {tab} <small>{runs.length} executions</small>
-                  </h2>
-                  {[...runs].reverse().map((run) => (
-                    <button
-                      key={run.key}
-                      className="row"
-                      onClick={() => {
-                        setSelected(run.key);
-                        setTab("Rules");
-                      }}
-                    >
-                      <span>{run.name}</span>
-                      <Outcome run={run} />
-                      <code>{milliseconds(run.duration)} ms</code>
-                    </button>
-                  ))}
-                </>
+                <Monitor
+                  key={tab}
+                  runs={runs}
+                  timeline={tab === "Timeline"}
+                  threshold={
+                    options.performance?.highlightSlowRules === false
+                      ? Infinity
+                      : (options.performance?.slowThreshold ?? 10)
+                  }
+                  inspect={(key) => {
+                    setSelected(key);
+                    setTab("Rules");
+                  }}
+                />
               )}
             </article>
           </main>

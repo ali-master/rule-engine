@@ -88,3 +88,28 @@ it("reports the failing operator without retaining its raw error message", async
     recorder.destroy();
   }
 });
+
+it("measures wall time once per batch while counting individual outcomes", async () => {
+  const { summary } = await import("../src/Monitor");
+  const r = createRecorder();
+  try {
+    await RuleEngine.evaluate(rule, [{ x: 1 }, { x: 0 }]);
+    const [a, b] = r.getSnapshot().runs;
+    expect(
+      summary([
+        { ...a, duration: 1 },
+        { ...b, duration: 1 },
+        { ...a, batch: undefined, duration: 5 },
+      ]),
+    ).toMatchObject({
+      mean: 3,
+      p50: 1,
+      p95: 5,
+      p99: 5,
+      matched: 2,
+      fallback: 1,
+    });
+  } finally {
+    r.destroy();
+  }
+});

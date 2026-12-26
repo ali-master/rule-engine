@@ -623,3 +623,90 @@ aside summary {
     margin: 5px;
   }
 }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.metrics strong {
+  display: block;
+  font-size: clamp(16px, 1.8cqw, 26px);
+  font-variant-numeric: tabular-nums;
+}
+.metrics .card {
+  padding: 10px 14px;
+}
+.chart {
+  margin-top: 10px;
+  height: 76px;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 23px,
+    var(--line) 24px
+  );
+}
+.chart button {
+  background: currentColor;
+  border-radius: 4px 4px 1px 1px;
+  flex: 1;
+  max-width: 38px;
+  min-width: 1px;
+  opacity: 0.76;
+  padding: 0;
+  transition:
+    height 0.25s,
+    opacity 0.18s;
+}
+.chart button:hover {
+  opacity: 1;
+}
+.waterfall {
+  max-height: 68dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.waterfall .row {
+  height: 40px;
+}
+.waterfall span:nth-child(2) {
+  min-width: 75px;
+}
+.lane {
+  flex: 1;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    var(--line) 10%
+  );
+}
+.lane b {
+  display: block;
+  background: linear-gradient(90deg, #7857ff, #aa93ff);
+  border-radius: 4px;
+  min-width: 3px;
+  height: 12px;
+}
+.row code.warn {
+  color: var(--amber);
+}
+@container dock (max-width:1050px) {
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@container dock (max-width:500px) {
+  .metrics .card {
+    padding: 7px;
+  }
+  .metrics small {
+    font-size: 10px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+}
