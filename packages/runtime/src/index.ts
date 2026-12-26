@@ -273,3 +273,21 @@ export function wasm(rule: RuleType) {
   });
   return (input: CriteriaObject) => checks.every((test) => test(input));
 }
+
+export function memoryBound(rule: RuleType, bytes: number) {
+  if (!Number.isSafeInteger(bytes) || bytes < 1)
+    throw new RangeError("Invalid byte budget");
+  const size = (data: unknown) =>
+    new TextEncoder().encode(JSON.stringify(data)).length;
+  const available = bytes - size(rule);
+  if (available < 0) throw new RangeError("Rule exceeds byte budget");
+  const run = engine.compile(rule);
+  return async (input: CriteriaObject) => {
+    const remaining = available - size(input);
+    if (remaining < 0) throw new RangeError("Input exceeds byte budget");
+    const result = await run(input);
+    if (size(result) > remaining)
+      throw new RangeError("Output exceeds byte budget");
+    return result;
+  };
+}

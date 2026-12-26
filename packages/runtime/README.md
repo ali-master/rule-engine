@@ -60,3 +60,10 @@ terms preserve pass and value. Trace order and first failure can change.
 matches(input) returns a boolean. Supply flat AND rules and finite number
 operands only. Invalid reached operands reject. The host needs WebAssembly
 compilation enabled. Policy results and messages are outside this predicate API.
+
+## Memory budget
+
+`memoryBound(rule, 65536)(input)` charges serialized UTF-8 bytes for the JSON
+rule, input and decision. Oversized inputs reject before execution. Outputs are
+checked before return. Temporary allocations, engine heap and external providers
+are outside this accounting. Use process isolation for hard memory limits.

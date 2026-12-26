@@ -3,6 +3,7 @@ import {
   ruleIndex,
   rete,
   parallel,
+  memoryBound,
   distributed,
   compiledCache,
   adaptive,
@@ -113,4 +114,15 @@ it("runs all six numeric WASM predicates", () => {
     ),
   ).toEqual([false, true, true, true, false, false]);
   expect(() => wasm(rule)({ x: NaN })).toThrow();
+});
+it("charges UTF-8 bytes for rule, input and output", async () => {
+  const size = Buffer.byteLength(JSON.stringify(rule));
+  expect(() => memoryBound(rule, 1)).toThrow();
+  await expect(memoryBound(rule, size + 9)({ x: "آ" })).rejects.toThrow(
+    "Input",
+  );
+  await expect(memoryBound(rule, size + 10)({ x: 1 })).rejects.toThrow(
+    "Output",
+  );
+  expect((await memoryBound(rule, 500)({ x: 1 })).isPassed).toBe(true);
 });
