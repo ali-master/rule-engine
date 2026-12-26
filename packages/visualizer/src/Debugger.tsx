@@ -15,18 +15,18 @@ export function RuleDebugger({
   const [cursor, setCursor] = useState(-1);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
-  const resume = useRef<((all: boolean) => void) | undefined>(undefined);
-  const session = useRef<AbortController | null>(null);
+  const resumeRef = useRef<((all: boolean) => void) | undefined>(undefined);
+  const sessionRef = useRef<AbortController | null>(null);
   useEffect(
     () => () => {
-      session.current?.abort();
-      session.current = null;
+      sessionRef.current?.abort();
+      sessionRef.current = null;
     },
     [],
   );
   async function start() {
     const controller = new AbortController();
-    session.current = controller;
+    sessionRef.current = controller;
     setSteps([]);
     setPending(true);
     setCursor(-1);
@@ -46,7 +46,7 @@ export function RuleDebugger({
           await new Promise<void>((resolve, reject) => {
             const abort = () => reject(new Error("Stopped"));
             controller.signal.addEventListener("abort", abort, { once: true });
-            resume.current = (all) => {
+            resumeRef.current = (all) => {
               controller.signal.removeEventListener("abort", abort);
               continuing = all;
               resolve();
@@ -54,17 +54,17 @@ export function RuleDebugger({
           });
         },
       });
-      if (session.current === controller) {
+      if (sessionRef.current === controller) {
         setSteps(trace.steps);
         setCursor(trace.steps.length - 1);
         setMessage(JSON.stringify(trace.result));
       }
     } catch (e) {
-      if (session.current === controller)
+      if (sessionRef.current === controller)
         setMessage(e instanceof Error ? e.message : "Evaluation failed");
     } finally {
-      if (session.current === controller) {
-        resume.current = undefined;
+      if (sessionRef.current === controller) {
+        resumeRef.current = undefined;
         setPending(false);
       }
     }
@@ -74,8 +74,8 @@ export function RuleDebugger({
       setCursor(cursor + 1);
       return;
     }
-    const next = resume.current;
-    resume.current = undefined;
+    const next = resumeRef.current;
+    resumeRef.current = undefined;
     setMessage("Running");
     next?.(all);
   }
@@ -116,7 +116,7 @@ export function RuleDebugger({
       <button
         type="button"
         disabled={!pending}
-        onClick={() => session.current?.abort()}
+        onClick={() => sessionRef.current?.abort()}
       >
         Stop
       </button>

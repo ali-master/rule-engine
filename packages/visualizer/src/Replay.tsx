@@ -7,12 +7,11 @@ export function TraceReplay({ trace }: { trace: ExecutionTrace }) {
   const last = trace.steps.length - 1;
   const frame = Math.min(last, index);
   useEffect(() => {
-    if (!playing) return;
-    if (frame >= last) {
-      setPlaying(false);
-      return;
-    }
-    const timer = setTimeout(setIndex, 1000, frame + 1);
+    if (!playing || frame >= last) return;
+    const timer = setTimeout(() => {
+      setIndex(frame + 1);
+      if (frame + 1 === last) setPlaying(false);
+    }, 1000);
     return () => clearTimeout(timer);
   }, [playing, frame, last]);
   if (last < 0) return <p>No steps</p>;
@@ -20,6 +19,7 @@ export function TraceReplay({ trace }: { trace: ExecutionTrace }) {
     <section aria-label="Trace replay">
       <button
         type="button"
+        disabled={last === 0}
         onClick={() => {
           if (frame === last) setIndex(0);
           setPlaying(!playing);
@@ -33,7 +33,10 @@ export function TraceReplay({ trace }: { trace: ExecutionTrace }) {
         min={0}
         max={last}
         value={frame}
-        onChange={(event) => setIndex(event.target.valueAsNumber)}
+        onChange={(event) => {
+          setPlaying(false);
+          setIndex(event.target.valueAsNumber);
+        }}
       />
       <output>
         {frame + 1} / {last + 1}
