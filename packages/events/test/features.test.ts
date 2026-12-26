@@ -1,4 +1,4 @@
-import { stateful, sequence, pattern } from "../src";
+import { stateful, slidingWindow, sequence, pattern } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -40,4 +40,12 @@ it("detects overlapping contiguous matches within deadline", () => {
   expect(next({ ...a, at: 4 })).toHaveLength(2);
   expect(next({ ...a, at: 7 })).toBeUndefined();
   expect(() => sequence([], 0)).toThrow();
+});
+it("evicts on arrival and idle ticks", () => {
+  const window = slidingWindow(1);
+  window(1, a);
+  expect(window(2, b)).toEqual([a, b]);
+  expect(window(3)).toEqual([b]);
+  expect(window(4)).toEqual([]);
+  expect(() => window(3)).toThrow();
 });

@@ -66,3 +66,17 @@ export function sequence(types: readonly string[], within: number) {
       return structuredClone(recent);
   };
 }
+
+export function slidingWindow(ms: number) {
+  duration(ms);
+  let events: EventData[] = [];
+  let last = -Infinity;
+  return (at: number, event?: EventData) => {
+    checkTime(at, last);
+    if (event && event.at !== at) throw new RangeError("Mismatched timestamp");
+    if (event) events.push(structuredClone(event));
+    last = at;
+    events = events.filter((e) => at - e.at <= ms);
+    return structuredClone(events);
+  };
+}

@@ -21,3 +21,10 @@ A thrown reducer leaves state unchanged. Pass a saved snapshot as initial to res
 Keep a detector from `sequence(["open","close"], 1000)` and call it per event.
 It returns a cloned matching contiguous sequence or undefined.
 Overlapping matches and exact time boundaries count. Empty patterns reject.
+
+## Sliding window
+
+`const window = slidingWindow(60000)` retains an inclusive rolling minute.
+Use window(event.at, event) for arrivals and window(now) on idle ticks.
+Each call evicts expired entries and returns a detached array for aggregation.
+Time must advance monotonically and match the supplied event.
