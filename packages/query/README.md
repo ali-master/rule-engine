@@ -19,3 +19,10 @@ Check database collation and precision against your engine before deployment.
 and collection.aggregate(pipeline). The pipeline has one $match stage.
 Use required scalar fields. Arrays and missing values have database-specific
 comparison semantics. Explicit $eq keeps user strings literal.
+
+## Prisma
+
+`const where = prisma(rule)` returns a dynamic WhereInput object for
+model.findMany({where}). NOR uses Prisma's NOT array. Validate field names
+and types against the generated model before use. Relations and nullable
+columns are outside the scalar contract.

@@ -83,3 +83,13 @@ export function mongo(rule: RuleType) {
   );
   return { filter, pipeline: [{ $match: filter }] };
 }
+
+export function prisma(rule: RuleType) {
+  return convert<Filter>(
+    rule,
+    (k, i, v) => ({
+      [k]: { [["equals", "not", "gt", "gte", "lt", "lte"][i]]: v },
+    }),
+    (g, parts) => ({ [g === "none" ? "NOT" : g.toUpperCase()]: parts }),
+  );
+}

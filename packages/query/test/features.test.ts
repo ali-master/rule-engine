@@ -1,4 +1,4 @@
-import { sql, mongo } from "../src";
+import { sql, prisma, mongo } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -23,4 +23,12 @@ it("renders Mongo NOR and a match pipeline", () => {
     $and: [{ age: { $gt: 18 } }, { $nor: [{ name: { $eq: y.value } }] }],
   });
   expect(pipeline).toEqual([{ $match: filter }]);
+});
+it("maps Prisma groups and inequalities", () => {
+  expect(prisma(rule)).toEqual({
+    AND: [{ age: { gt: 18 } }, { NOT: [{ name: { equals: y.value } }] }],
+  });
+  expect(
+    prisma({ conditions: { or: [{ ...y, operator: Operators.NotEquals }] } }),
+  ).toEqual({ OR: [{ name: { not: y.value } }] });
 });
