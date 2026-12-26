@@ -78,3 +78,22 @@ export async function partial(rule: RuleType, known: CriteriaObject) {
         result: rule.default ?? { value: false },
       };
 }
+
+export async function specialize(rule: RuleType, bindings: CriteriaObject) {
+  const fixed = structuredClone(bindings);
+  const plan = await partial(structuredClone(rule), fixed);
+  const run = plan.residualRule ? engine.compile(plan.residualRule) : undefined;
+  return async (input: CriteriaObject) => {
+    if (
+      Object.keys(fixed).some(
+        (k) => Object.hasOwn(input, k) && !Object.is(input[k], fixed[k]),
+      )
+    )
+      throw new Error("Cannot override binding");
+    if (run) return run({ ...input, ...fixed });
+    return {
+      ...structuredClone(plan.result),
+      isPassed: plan.status === "passed",
+    };
+  };
+}

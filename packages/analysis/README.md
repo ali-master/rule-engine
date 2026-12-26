@@ -8,3 +8,10 @@ known and new inputs. Ordered routes stop at the first certain match. Use immuta
 plain scalar fields and the standard deterministic comparison operators without
 overrides or mutations. Other predicates stay unresolved. Folding preserves decision
 values, while diagnostic messages and evaluation order can change.
+
+## Specialization
+
+`const run = await specialize(rule, {tenant: "north"})` snapshots bindings, partially
+evaluates once and compiles any residual. Use `await run(input)` per request.
+Conflicting bindings reject. Keep one function per trusted tenant and policy revision.
+The same input and message restrictions as partial apply.
