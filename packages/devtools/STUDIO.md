@@ -313,3 +313,9 @@ Verify with `bun run test:unit test/plan51.test.tsx`.
 Timeline → **Network requests**. Wrap a same-origin development request with tracedFetch(tools, id, request) from /mount. The helper adds X-Rule-Trace for your server to propagate and rejects cross-origin URLs and redirects. It records method, pathname, status and elapsed time only, keeping at most 200 entries. Do not include private data in URL paths. Select a linked execution to inspect it.
 
 Verify with `bun run test:unit test/plan52.test.tsx`.
+
+### 53. Fact providers
+
+Performance → **Fact providers**. Review provider duration, consuming constraint paths, observed per-call reuse and error location. Configure factDependencies as a map from provider name to upstream names. Reuse is inferred from repeated reads versus provider invocations. Cached decisions may have no provider events.
+
+Verify with `bun run test:unit test/plan53.test.tsx`.

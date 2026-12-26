@@ -48,6 +48,7 @@ import Desk from "./Desk";
 import Theme from "./Theme";
 import Distributed from "./Distributed";
 import Network from "./Network";
+import Facts from "./Facts";
 export const catalog: {
   tab: string;
   title: string;
@@ -201,3 +202,4 @@ catalog.push({
   tab: "Timeline",
   component: Network,
 });
+catalog.push({ title: "Fact providers", tab: "Performance", component: Facts });

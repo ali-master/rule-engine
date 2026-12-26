@@ -25,6 +25,7 @@ export interface DevtoolsConfig extends RecordingOptions {
     preset?: import("./workspace").Preset;
     rememberLayout?: boolean;
   };
+  factDependencies?: Record<string, string[]>;
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];
