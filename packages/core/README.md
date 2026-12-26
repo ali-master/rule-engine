@@ -845,3 +845,25 @@ MIT © [Ali Torki](https://github.com/ali-master)
 [⭐ Star us on GitHub](https://github.com/ali-master/rule-engine) • [🐛 Report Issues](https://github.com/ali-master/rule-engine/issues) • [💬 Discussions](https://github.com/ali-master/rule-engine/discussions)
 
 </div>
+
+## Phase 1 — Execution trace
+
+```ts
+import { RuleEngine, Operators } from "@usex/rule-engine";
+
+const { result, steps } = await RuleEngine.getInstance().trace(
+  {
+    conditions: {
+      and: [{ field: "age", operator: Operators.GreaterThan, value: 17 }],
+    },
+  },
+  { age: 20 },
+);
+console.table(steps);
+```
+
+Pass one input object per call. The same validation, mutations and operator evaluation apply as in evaluate. Trace bypasses the result cache, so each call actually executes operators. Errors reject as usual. Ordinary evaluations do not collect steps.
+
+Steps are in completion order. Group paths identify condition objects. Children use JSON paths such as `$.conditions.and[0]`. Missing paths were skipped. Group duration includes children in milliseconds. The synthetic `$.default` marker takes zero time and indicates no match even without a configured fallback. Read the returned result for the final payload and message.
+
+Pass `{ includeValues: true }` as the third argument to include resolved actual and expected values on constraints. They may reference mutable objects. Treat them and the result as sensitive. Test with `bun run test:unit test/trace.spec.ts` in the core package.

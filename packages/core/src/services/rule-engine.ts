@@ -1,5 +1,6 @@
 import { Validator } from "@root/services/validator";
 import { Evaluator } from "@root/services/evaluator";
+import type { ExecutionTrace } from "@root/services/evaluator";
 import { Mutator } from "@root/services/mutator";
 import { Introspector } from "@root/services/introspector";
 import { RuleBuilder } from "@root/services/builder";
@@ -104,6 +105,31 @@ export class RuleEngine {
     }
   }
 
+  private assertValid(rule: RuleType, trustRule?: boolean): void {
+    // Validate unless in trust mode
+    if (!trustRule && !this.config.trustMode) {
+      const validation = this.validator.validate(rule);
+      if (!validation.isValid) {
+        throw validation;
+      }
+    }
+  }
+
+  async trace<T = unknown>(
+    rule: RuleType,
+    criteria: CriteriaObject,
+    options: { includeValues?: boolean } = {},
+  ): Promise<ExecutionTrace<T>> {
+    if (Array.isArray(criteria))
+      throw new TypeError("Trace accepts a single input");
+    this.assertValid(rule);
+    return this.evaluator.trace(
+      rule,
+      await this.mutator.mutate(criteria),
+      options.includeValues,
+    );
+  }
+
   /**
    * Evaluates a rule against a single criteria object and returns a single result.
    * @param rule The rule to evaluate
@@ -139,14 +165,7 @@ export class RuleEngine {
     criteria: Criteria,
     trustRule?: boolean,
   ): Promise<EvaluationResult<T> | Array<EvaluationResult<T>>> {
-    // Validate unless in trust mode
-    if (!trustRule && !this.config.trustMode) {
-      const validation = this.validator.validate(rule);
-      if (!validation.isValid) {
-        throw validation;
-      }
-    }
-
+    this.assertValid(rule, trustRule);
     // Check cache if enabled
     if (this.config.enableCaching && this.cache) {
       const cacheKey = this.getCacheKey(rule, criteria);

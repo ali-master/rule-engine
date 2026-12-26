@@ -55,6 +55,7 @@ export { OperatorRegistry, operatorRegistry } from "@root/operators/registry";
 export { ObjectDiscovery } from "@root/services";
 export { Evaluator } from "@root/services/evaluator";
 
+export type { ExecutionTrace, TraceStep } from "@root/services/evaluator";
 export { Introspector } from "@root/services/introspector";
 export type { EnhancedIntrospectionResult } from "@root/services/introspector";
 export { RuleEngine } from "@root/services/rule-engine";

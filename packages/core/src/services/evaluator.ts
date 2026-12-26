@@ -13,6 +13,28 @@ import type {
 } from "@root/types";
 import type { OperatorContext } from "@root/operators/base";
 
+export interface TraceStep {
+  path: string;
+  kind: "group" | "constraint" | "default";
+  isPassed: boolean;
+  durationMs: number;
+  operator?: string;
+  field?: string;
+  actual?: unknown;
+  expected?: unknown;
+}
+
+export interface ExecutionTrace<T = unknown> {
+  result: EvaluationResult<T>;
+  steps: TraceStep[];
+}
+
+interface Recorder {
+  steps: TraceStep[];
+  includeValues: boolean;
+  indexed: boolean;
+}
+
 export class Evaluator<T = any> {
   private readonly discovery = new ObjectDiscovery<T>();
 
@@ -63,6 +85,25 @@ export class Evaluator<T = any> {
     return this.evaluateRule(conditions, criteria, rule?.default);
   }
 
+  trace(
+    rule: RuleType,
+    criteria: CriteriaObject,
+    includeValues = false,
+  ): ExecutionTrace<T> {
+    const steps: TraceStep[] = [];
+    const result = this.evaluateRule(
+      this.discovery.getConditions(rule),
+      criteria,
+      rule.default,
+      {
+        steps,
+        includeValues,
+        indexed: Array.isArray(rule.conditions),
+      },
+    );
+    return { result, steps };
+  }
+
   /**
    * Evaluates a rule against a set of criteria and returns the result.
    * If no conditions pass, the default result is returned.
@@ -77,13 +118,21 @@ export class Evaluator<T = any> {
     conditions: Array<Condition<T>>,
     criteria: Criteria,
     defaultResult?: EngineResult<T>,
+    trace?: Recorder,
   ): EvaluationResult<T> {
     // We should evaluate all conditions and return the result
     // of the first condition that passes.
     let lastErrorMessage: string | undefined;
 
+    let index = 0;
     for (const condition of conditions) {
-      const evaluationResult = this.evaluateCondition(condition, criteria);
+      const path = trace?.indexed ? `$.conditions[${index++}]` : "$.conditions";
+      const evaluationResult = this.evaluateCondition(
+        condition,
+        criteria,
+        trace,
+        path,
+      );
       if (evaluationResult.isPassed) {
         const message = (condition?.result as EvaluationResult)?.message;
         return this.mutateResultMessage(
@@ -103,6 +152,12 @@ export class Evaluator<T = any> {
       }
     }
 
+    trace?.steps.push({
+      kind: "default",
+      path: "$.default",
+      isPassed: false,
+      durationMs: 0,
+    });
     const message =
       lastErrorMessage || (defaultResult as EvaluationResult)?.message;
     // If no conditions pass, we should return the default result of
@@ -127,7 +182,10 @@ export class Evaluator<T = any> {
   private evaluateCondition(
     condition: Condition<T>,
     criteria: Criteria,
+    trace: Recorder | undefined,
+    path: string,
   ): EvaluationResult<T> {
+    const start = trace ? performance.now() : 0;
     // The condition must have an 'any' or 'all' property.
     const conditionType = this.discovery.conditionType(condition);
     if (!conditionType) {
@@ -151,7 +209,9 @@ export class Evaluator<T = any> {
     let message: string | undefined;
 
     // Check each node in the condition.
+    let index = 0;
     processLoop: for (const node of condition[conditionType]!) {
+      const childPath = trace ? `${path}.${conditionType}[${index++}]` : "";
       const isCondition = this.discovery.isCondition(node);
       const isConstraint = this.discovery.isConstraint(node);
       value = isCondition
@@ -165,11 +225,21 @@ export class Evaluator<T = any> {
         // If the condition type is 'or', we should return true if any of the conditions pass.
         case ConditionTypes.OR: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(node, criteria);
+            const evaluation = this.evaluateCondition(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed ||= evaluation.isPassed;
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(node, criteria);
+            const evaluation = this.evaluateConstraint(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed ||= evaluation.isPassed;
 
             if (!evaluation.isPassed) {
@@ -183,7 +253,12 @@ export class Evaluator<T = any> {
         // If the condition type is 'and', we should return true if all the conditions pass.
         case ConditionTypes.AND: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(node, criteria);
+            const evaluation = this.evaluateCondition(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed &&= evaluation.isPassed;
 
             if (!evaluation.isPassed && evaluation.message) {
@@ -193,7 +268,12 @@ export class Evaluator<T = any> {
             }
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(node, criteria);
+            const evaluation = this.evaluateConstraint(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed &&= evaluation.isPassed;
 
             if (!evaluation.isPassed) {
@@ -207,11 +287,21 @@ export class Evaluator<T = any> {
         // If the condition type is 'none', we should return true if none of the conditions pass.
         case ConditionTypes.NONE: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(node, criteria);
+            const evaluation = this.evaluateCondition(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed &&= !evaluation.isPassed;
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(node, criteria);
+            const evaluation = this.evaluateConstraint(
+              node,
+              criteria,
+              trace,
+              childPath,
+            );
             isPassed &&= !evaluation.isPassed;
 
             if (!evaluation.isPassed) {
@@ -223,6 +313,13 @@ export class Evaluator<T = any> {
       }
     }
 
+    trace?.steps.push({
+      kind: "group",
+      path,
+      operator: conditionType,
+      isPassed,
+      durationMs: performance.now() - start,
+    });
     return {
       message,
       value,
@@ -240,7 +337,10 @@ export class Evaluator<T = any> {
   private evaluateConstraint(
     constraint: Constraint,
     criteria: Criteria,
+    trace: Recorder | undefined,
+    path: string,
   ): EvaluationResult<T> {
+    const start = trace ? performance.now() : 0;
     // Resolve field value
     const fieldValue = this.discovery.resolveProperty(
       constraint.field,
@@ -253,6 +353,32 @@ export class Evaluator<T = any> {
       criteria,
     );
 
+    const result = this.runOperator(
+      constraint,
+      criteria,
+      fieldValue,
+      constraintValue,
+    );
+    trace?.steps.push({
+      kind: "constraint",
+      path,
+      operator: constraint.operator,
+      field: constraint.field,
+      isPassed: result.isPassed,
+      durationMs: performance.now() - start,
+      ...(trace.includeValues
+        ? { actual: fieldValue, expected: constraintValue }
+        : {}),
+    });
+    return result;
+  }
+
+  private runOperator(
+    constraint: Constraint,
+    criteria: Criteria,
+    fieldValue: OperatorContext["fieldValue"],
+    constraintValue: OperatorContext["constraintValue"],
+  ): EvaluationResult<T> {
     // Get operator strategy from registry
     const operatorStrategy = operatorRegistry.get(constraint.operator);
     if (!operatorStrategy) {
