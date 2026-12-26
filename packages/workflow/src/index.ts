@@ -144,3 +144,52 @@ export function approvals(authorize: (actor: string, id: string) => boolean) {
     pending: () => [...pending.keys()],
   };
 }
+
+export interface Journal {
+  read: (id: string) => Promise<number | undefined>;
+  save: (id: string, next: number) => Promise<void>;
+}
+export async function resume(
+  id: string,
+  steps: readonly ((key: string) => Promise<void>)[],
+  journal: Journal,
+) {
+  if (!id) throw new Error("Missing execution id");
+  const cursor = (await journal.read(id)) ?? 0;
+  if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > steps.length)
+    throw new Error("Invalid checkpoint");
+  for (let i = cursor; i < steps.length; i++) {
+    await steps[i](JSON.stringify([id, i]));
+    await journal.save(id, i + 1);
+  }
+}
+export function fileJournal(directory: string): Journal {
+  const file = async (id: string) => {
+    const { join } = await import("node:path");
+    if (!/^[\w-]+$/.test(id)) throw new Error("Invalid execution id");
+    return join(directory, `${id}.json`);
+  };
+  return {
+    async read(id) {
+      const fs = await import("node:fs/promises");
+      try {
+        const value = JSON.parse(await fs.readFile(await file(id), "utf8"));
+        if (typeof value !== "number") throw new TypeError("Invalid record");
+        return value;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+        throw error;
+      }
+    },
+    async save(id, next) {
+      const fs = await import("node:fs/promises");
+      const name = await file(id);
+      await fs.mkdir(directory, { recursive: true });
+      await fs.writeFile(`${name}.tmp`, JSON.stringify(next), {
+        mode: 0o600,
+        flush: true,
+      });
+      await fs.rename(`${name}.tmp`, name);
+    },
+  };
+}

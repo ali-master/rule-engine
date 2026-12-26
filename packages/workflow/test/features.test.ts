@@ -1,13 +1,19 @@
 import {
   retry,
+  resume,
   pipeline,
   idempotent,
+  fileJournal,
   compensate,
   circuit,
   approvals,
   Actions,
 } from "../src";
 import { it, expect } from "vitest";
+
+import { rm, mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 it("dispatches only registered passing decisions", async () => {
   const actions = new Actions<number, number>().register(
@@ -124,4 +130,30 @@ it("requires authorization and consumes each decision once", async () => {
   gate.decide("1", "owner", false);
   expect(await result).toBe(false);
   expect(() => gate.decide("1", "owner", true)).toThrow();
+});
+it("reopens a disk journal and skips completed actions", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "workflow-"));
+  try {
+    let count = 0;
+    const step = async () => {
+      count++;
+    };
+    await expect(
+      resume(
+        "v1",
+        [
+          step,
+          async () => {
+            throw new Error("stop");
+          },
+        ],
+        fileJournal(dir),
+      ),
+    ).rejects.toThrow();
+    await resume("v1", [step, step], fileJournal(dir));
+    expect(count).toBe(2);
+    await expect(resume("../bad", [], fileJournal(dir))).rejects.toThrow();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

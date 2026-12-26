@@ -48,3 +48,12 @@ gate.request(id) before sensitive actions and proceed only on true. List
 gate.pending() and call gate.decide(id, authenticatedActor, boolean) from
 an authorized endpoint. Denied attempts leave requests pending. Use unique
 request ids and persist decisions externally if restarts are possible.
+
+## Durable execution
+
+`await resume("job_42_v1", steps, fileJournal(directory))` reopens a Node
+file checkpoint and atomically replaces the cursor after each successful step.
+Use a trusted private directory, a single writer per job and an immutable
+versioned step list. Stable per-step keys support downstream deduplication
+if a crash precedes checkpointing. Delivery is at least once. A custom Journal
+can supply durable read and save methods.
