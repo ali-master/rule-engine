@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
-import { runSuite } from "../src";
+import { runSuite, generateCases } from "../src";
 
 const rule = {
   conditions: {
@@ -43,4 +43,18 @@ it("reports each error and rejects an empty suite", async () => {
     { passed: false },
   ]);
   expect((await runSuite(rule, [example])).passed).toBe(true);
+});
+it("generates reproducible literal samples and rejects unsafe keys", async () => {
+  const cases = await generateCases(rule);
+  expect(cases.map((item) => item.expected.isPassed)).toEqual([true, false]);
+  expect((await runSuite(rule, cases)).passed).toBe(true);
+  await expect(
+    generateCases({
+      conditions: {
+        and: [
+          { field: "$.constructor.x", operator: Operators.Equals, value: 1 },
+        ],
+      },
+    }),
+  ).rejects.toThrow();
 });

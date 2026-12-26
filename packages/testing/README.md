@@ -32,3 +32,7 @@ if (!report.passed)
 ```
 
 Supply one or more named cases with structured-cloneable inputs. Runs are sequential in input order. Each uses a fresh trace on a cloned input. Supply a configured engine as the third argument for custom mutations. Output values use Node deep strict equality. The pass flag is required. Omit message to ignore it. A mismatch retains expected, actual and steps. Thrown errors are captured per case and fail the suite without stopping the remaining cases. Empty suites reject. Avoid logging sensitive payloads or exceptions in CI.
+
+## Phase 19A — Automatic scenarios
+
+Use `await generateCases(rule, seed)` to vary one literal numeric, string or boolean check at a time against the seed. It records current results for regression review. Review expectations independently before accepting them. Dynamic references, object and absent values are skipped. Use simple field names or dotted JSON paths without arrays. Unsafe or incompatible paths throw. The generator executes the policy, so supply safe providers. Run `bun run test:unit` for all phase 19 examples.
