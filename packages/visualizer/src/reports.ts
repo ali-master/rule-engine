@@ -85,3 +85,34 @@ export function compareGraphs(before: RuleType, after: RuleType) {
     if (!old.has(path)) right.set(path, { tone: "cool", label: "Added" });
   return { left, right };
 }
+function label(node: ReturnType<typeof createRuleGraph>["nodes"][number]) {
+  return [node.data.title, node.data.subtitle]
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 100);
+}
+export function exportSvg(rule: RuleType) {
+  const { nodes } = createRuleGraph(rule);
+  const rows = new Map(nodes.map((node, i) => [node.id, i]));
+  const x = (id: string) => 20 + (id.split(/[.[]/).length - 1) * 28;
+  const y = (id: string) => 32 + rows.get(id)! * 52;
+  const edges = nodes.flatMap((node) =>
+    node.data.children.map(
+      (child) =>
+        `<path d="M${x(node.id) + 12} ${y(node.id)} V${y(child)} H${x(child)}" stroke="#7993a2" fill="none"/>`,
+    ),
+  );
+  const cards = nodes.map((node) => {
+    const title = label(node)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll(/\p{Cc}/gu, " ");
+    return `<g transform="translate(${x(node.id)} ${y(node.id)})"><rect y="-19" width="1000" height="38" rx="6" fill="#16354b"/><text x="12" y="5" font-family="monospace" font-size="14" fill="white">${title}</text></g>`;
+  });
+  const width = nodes.reduce(
+    (max, node) => Math.max(max, x(node.id) + 1020),
+    0,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${nodes.length * 52 + 12}">${edges.join("")}${cards.join("")}</svg>`;
+}

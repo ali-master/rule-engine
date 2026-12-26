@@ -165,3 +165,7 @@ Pass `highlights={coverageMap(rule, traces)}` to RuleVisualizer for a single rul
 ## Phase 17F — Compare revisions
 
 Render `<VisualDiff before={original} after={edited} />` to navigate both revisions independently. Open groups to see added, removed and changed checks. The change list includes defaults and result payloads. compareGraphs compares serialized JSON by position, including object key order. Moving a row may change several paths. A changed parent includes child edits. This view does not prove a change of decision.
+
+## Phase 17G — Graph export
+
+Use `exportSvg(rule)` for a standalone SVG string of the full structural tree, independent of viewport and collapsed state. Each label is a compact preview of up to 100 characters. Keep the JSON policy as the source of truth. Exported labels may contain sensitive policy values.

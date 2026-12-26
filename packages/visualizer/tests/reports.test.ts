@@ -3,6 +3,7 @@ import {
   shouldPause,
   replayFrame,
   heatmap,
+  exportSvg,
   coverageMap,
   compareGraphs,
 } from "../src/reports";
@@ -65,4 +66,14 @@ it("marks changes and removals in the appropriate revision", () => {
   expect(marks.left.get("$.conditions.and[1]")?.label).toBe("Removed");
   expect(marks.right.get("$.conditions.and[0]")?.label).toBe("Changed");
   expect(compareGraphs(policy, policy).right.size).toBe(0);
+});
+it("escapes diagram text and retains every node", () => {
+  const svg = exportSvg({
+    conditions: {
+      and: [{ field: "<script>&", operator: Operators.Equals, value: "x" }],
+    },
+  });
+  expect(svg).toContain("&lt;script&gt;&amp;");
+  expect(svg.match(/<rect/g)).toHaveLength(4);
+  expect(svg.match(/<path/g)).toHaveLength(3);
 });
