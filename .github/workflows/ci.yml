@@ -59,6 +59,9 @@ jobs:
       - name: Check package declarations
         run: bun run test:package
 
+      - name: Run all workspace unit tests
+        run: bun run test:unit
+
       - name: 🧪 Test project
         run: bun run test:coverage
 
