@@ -329,6 +329,18 @@
         "@types/semver": "^7.8.0",
       },
     },
+    "packages/plugins": {
+      "name": "@usex/rule-engine-plugins",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+        "@usex/rule-engine-builder": "workspace:*",
+        "@usex/rule-engine-visualizer": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/policy": {
       "name": "@usex/rule-engine-policy",
       "version": "0.0.1",
@@ -1322,6 +1334,8 @@
     "@usex/rule-engine-operators": ["@usex/rule-engine-operators@workspace:packages/operators"],
 
     "@usex/rule-engine-playground": ["@usex/rule-engine-playground@workspace:apps/playground"],
+
+    "@usex/rule-engine-plugins": ["@usex/rule-engine-plugins@workspace:packages/plugins"],
 
     "@usex/rule-engine-policy": ["@usex/rule-engine-policy@workspace:packages/policy"],
 
@@ -3254,6 +3268,8 @@
     "@usex/rule-engine-dashboard/@types/react": ["@types/react@19.3.4", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA=="],
 
     "@usex/rule-engine-devtools/@types/react": ["@types/react@19.3.4", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA=="],
+
+    "@usex/rule-engine-plugins/@types/react": ["@types/react@19.3.4", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA=="],
 
     "@usex/rule-engine-react/@types/react": ["@types/react@19.3.4", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA=="],
 
