@@ -81,3 +81,5 @@ Async schemas are rejected before evaluation. Per-check compiled schema entries 
 - **iran-national-code** — Check ten ASCII digits using Persian Tools national ID validation. No identity lookup.
 
 - **iran-iban** — Validate an uppercase IR prefix and 24 digits using Persian Tools. No bank lookup.
+
+- **iran-mobile** — Check Iranian mobile format using the 09 or +989 prefix and Persian Tools. No ownership verification.

@@ -21,6 +21,7 @@ import {
   isIpv6,
   isHoliday,
   iranNationalCode,
+  iranMobile,
   iranIban,
   ipInCidr,
   insidePolygon,
@@ -145,3 +146,4 @@ cases(deepEquals, { y: 1, x: [2] }, { y: 1, x: [3] }, { x: [2], y: 1 });
 cases(hasKeys, { a: false, b: 0 }, { a: false }, ["a", "b"]);
 cases(iranNationalCode, "0499370899", "1234567890");
 cases(iranIban, "IR820540102680020817909002", "IR000540102680020817909002");
+cases(iranMobile, "09123456789", "02112345678");

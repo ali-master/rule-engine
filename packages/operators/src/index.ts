@@ -33,6 +33,7 @@ import Ajv from "ajv";
 import {
   verifyIranianNationalId,
   isShebaValid,
+  isPhoneNumberValid,
 } from "@persian-tools/persian-tools";
 
 const definitions = new Map<OperatorsType, OperatorFactory>();
@@ -395,4 +396,11 @@ export const iranIban = define(
   z.string().regex(/^IR\d{24}$/),
   z.undefined(),
   (a) => isShebaValid(a),
+);
+export const iranMobile = define(
+  "iran-mobile",
+  "Check Iranian mobile format using the 09 or +989 prefix and Persian Tools. No ownership verification.",
+  z.string().regex(/^(?:0|\+98)9\d{9}$/),
+  z.undefined(),
+  (a) => isPhoneNumberValid(a),
 );
