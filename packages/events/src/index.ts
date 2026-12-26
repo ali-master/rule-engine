@@ -1,0 +1,34 @@
+import { RuleEngine } from "@usex/rule-engine";
+import type { RuleType, CriteriaObject } from "@usex/rule-engine";
+export interface EventData {
+  type: string;
+  at: number;
+  id?: string;
+  data?: CriteriaObject;
+}
+function checkTime(at: number, previous = -Infinity) {
+  if (!Number.isFinite(at) || at < previous)
+    throw new RangeError("Expected ordered finite times");
+}
+function duration(ms: number) {
+  checkTime(ms, 0);
+  return ms;
+}
+const engine = RuleEngine.getInstance();
+export function pattern(rule: RuleType, within: number) {
+  duration(within);
+  const run = engine.compile(rule);
+  let history: EventData[] = [];
+  return async (event: EventData) => {
+    checkTime(event.at, history.at(-1)?.at);
+    const events = [
+      ...history.filter((e) => event.at - e.at <= within),
+      structuredClone(event),
+    ];
+    const counts = Object.create(null);
+    for (const e of events) counts[e.type] = (counts[e.type] ?? 0) + 1;
+    const decision = await run({ events, counts, event, size: events.length });
+    history = events;
+    return decision;
+  };
+}

@@ -180,6 +180,13 @@
         "dmn-moddle": "^11.0.0",
       },
     },
+    "packages/events": {
+      "name": "@usex/rule-engine-events",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/jsonlogic": {
       "name": "@usex/rule-engine-jsonlogic",
       "version": "0.0.1",
@@ -1065,6 +1072,8 @@
     "@usex/rule-engine-devtools": ["@usex/rule-engine-devtools@workspace:packages/devtools"],
 
     "@usex/rule-engine-dmn": ["@usex/rule-engine-dmn@workspace:packages/dmn"],
+
+    "@usex/rule-engine-events": ["@usex/rule-engine-events@workspace:packages/events"],
 
     "@usex/rule-engine-jsonlogic": ["@usex/rule-engine-jsonlogic@workspace:packages/jsonlogic"],
 
