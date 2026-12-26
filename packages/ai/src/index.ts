@@ -352,3 +352,33 @@ export async function migrateCode(
     if ((await run(row.input)).isPassed !== row.passed) mismatches.push(i);
   return { rule, mismatches };
 }
+
+export async function forecast(
+  before: RuleType,
+  after: RuleType,
+  inputs: readonly Record<string, unknown>[],
+) {
+  const engine = RuleEngine.getInstance();
+  const left = engine.compile(before);
+  const right = engine.compile(after);
+  const oldFlags: boolean[] = [];
+  const newFlags: boolean[] = [];
+  const changed: number[] = [];
+  for (const [i, input] of inputs.entries()) {
+    const a = await left(input);
+    const b = await right(input);
+    oldFlags.push(a.isPassed);
+    newFlags.push(b.isPassed);
+    if (
+      a.isPassed !== b.isPassed ||
+      JSON.stringify(a.value) !== JSON.stringify(b.value)
+    )
+      changed.push(i);
+  }
+  return {
+    before: rate(oldFlags),
+    after: rate(newFlags),
+    changed,
+    share: changed.length / inputs.length,
+  };
+}

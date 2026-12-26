@@ -2,6 +2,7 @@ import {
   semanticIndex,
   mine,
   migrateCode,
+  forecast,
   drift,
   askPolicies,
   anomalies,
@@ -65,4 +66,16 @@ it("checks translated drafts against caller examples", async () => {
     ).mismatches,
   ).toEqual([1]);
   await expect(migrateCode(model, "", [])).rejects.toThrow();
+});
+it("measures counterfactual changes on historical inputs", async () => {
+  const strict = {
+    conditions: { and: [{ ...ageRule.conditions.and[0], value: 18 }] },
+  };
+  expect(await forecast(ageRule, strict, [{ age: 18 }, { age: 19 }])).toEqual({
+    before: 1,
+    after: 0.5,
+    changed: [0],
+    share: 0.5,
+  });
+  await expect(forecast(ageRule, strict, [])).rejects.toThrow();
 });

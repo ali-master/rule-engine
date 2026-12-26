@@ -84,3 +84,11 @@ the draft generator without executing it. Supply input and expected passed
 for each example. The validated draft and zero-based mismatch indices are
 returned for review. Check boundary examples and result values separately.
 Never send secrets or activate unreviewed output.
+
+## Impact forecast
+
+`await forecast(current, proposed, historicalInputs)` replays each nonempty
+sample against both policies. Returns before and after pass rates, indices
+with different pass flags or serialized JSON outputs, and their share.
+Use deterministic policies and representative examples. This is a historical
+estimate and provides no guarantee about future traffic.
