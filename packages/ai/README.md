@@ -92,3 +92,10 @@ sample against both policies. Returns before and after pass rates, indices
 with different pass flags or serialized JSON outputs, and their share.
 Use deterministic policies and representative examples. This is a historical
 estimate and provides no guarantee about future traffic.
+
+## Natural language analytics
+
+`await analytics(model, "How many failed?", decisions.map(d => d.isPassed))`
+asks the model to select total, passed, failed or rate. Only the question is
+sent. Counts and the pass fraction are calculated locally. Unsupported
+metric names and empty data reject. Pre-filter the cohort in application code.

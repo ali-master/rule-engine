@@ -382,3 +382,32 @@ export async function forecast(
     share: changed.length / inputs.length,
   };
 }
+
+export async function analytics(
+  model: LanguageModel,
+  question: string,
+  flags: readonly boolean[],
+) {
+  if (!flags.length || !question.trim())
+    throw new Error("Missing question or data");
+  const { output } = await generateText({
+    model,
+    system:
+      "Select the requested decision metric. Return JSON {metric} with one of total, passed, failed, rate or unsupported. No filters or grouping supported.",
+    prompt: question,
+    output: Output.json(),
+  });
+  const { metric } = z
+    .object({ metric: z.enum(["total", "passed", "failed", "rate"]) })
+    .parse(output);
+  const passed = flags.filter(Boolean).length;
+  return {
+    metric,
+    value: {
+      total: flags.length,
+      passed,
+      failed: flags.length - passed,
+      rate: passed / flags.length,
+    }[metric],
+  };
+}

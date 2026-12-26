@@ -6,6 +6,7 @@ import {
   drift,
   askPolicies,
   anomalies,
+  analytics,
 } from "../src";
 import { it, expect } from "vitest";
 import { RuleEngine } from "@usex/rule-engine";
@@ -78,4 +79,16 @@ it("measures counterfactual changes on historical inputs", async () => {
     share: 0.5,
   });
   await expect(forecast(ageRule, strict, [])).rejects.toThrow();
+});
+it("computes natural language metrics locally and rejects unknown metrics", async () => {
+  expect(
+    await analytics(modelReturning('{"metric":"failed"}'), "How many failed?", [
+      true,
+      false,
+      false,
+    ]),
+  ).toEqual({ metric: "failed", value: 2 });
+  await expect(
+    analytics(modelReturning('{"metric":"unknown"}'), "Other?", [false]),
+  ).rejects.toThrow();
 });
