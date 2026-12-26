@@ -126,3 +126,21 @@ export async function compensate(
     throw error;
   }
 }
+
+export function approvals(authorize: (actor: string, id: string) => boolean) {
+  const pending = new Map<string, (approved: boolean) => void>();
+  return {
+    request(id: string) {
+      if (!id || pending.has(id)) throw new Error("Invalid approval id");
+      return new Promise<boolean>((resolve) => pending.set(id, resolve));
+    },
+    decide(id: string, actor: string, approve: boolean) {
+      const resolve = pending.get(id);
+      if (!resolve || typeof approve !== "boolean" || !authorize(actor, id))
+        throw new Error("Decision denied");
+      pending.delete(id);
+      resolve(approve);
+    },
+    pending: () => [...pending.keys()],
+  };
+}

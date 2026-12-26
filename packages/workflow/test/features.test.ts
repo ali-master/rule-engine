@@ -4,6 +4,7 @@ import {
   idempotent,
   compensate,
   circuit,
+  approvals,
   Actions,
 } from "../src";
 import { it, expect } from "vitest";
@@ -114,4 +115,13 @@ it("unwinds completed steps and collects undo failures", async () => {
     errors: [new Error("stop"), new Error("undo")],
   });
   expect(log).toEqual([2, 1]);
+});
+it("requires authorization and consumes each decision once", async () => {
+  const gate = approvals((actor) => actor === "owner");
+  const result = gate.request("1");
+  expect(() => gate.decide("1", "other", true)).toThrow();
+  expect(gate.pending()).toEqual(["1"]);
+  gate.decide("1", "owner", false);
+  expect(await result).toBe(false);
+  expect(() => gate.decide("1", "owner", true)).toThrow();
 });

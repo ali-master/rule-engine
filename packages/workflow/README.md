@@ -40,3 +40,11 @@ batch and discard afterward. Across processes use downstream idempotency keys.
 order. A rejection triggers every completed undo in reverse order. The failed
 step handles its own partial changes. The original error propagates, or an
 AggregateError lists it first followed by undo failures. Use retry-safe undos.
+
+## Human approval
+
+`const gate = approvals(authorize)` creates an in-memory inbox. Await
+gate.request(id) before sensitive actions and proceed only on true. List
+gate.pending() and call gate.decide(id, authenticatedActor, boolean) from
+an authorized endpoint. Denied attempts leave requests pending. Use unique
+request ids and persist decisions externally if restarts are possible.
