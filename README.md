@@ -67,6 +67,8 @@ const result = await RuleEngine.evaluate(discountRules, { user, order });
 
 ## 📦 Packages
 
+See the [workspace feature and test index](docs/implementation.md) for all implementation phases, optional integrations and local verification commands.
+
 This monorepo contains two powerful packages:
 
 | Package                                                                                                                                                                                                   | Description                                                                 | Install                                 |
@@ -804,7 +806,7 @@ See our [Contributing Guide](./CONTRIBUTING.md) for details.
 
 ## 🗺️ Roadmap
 
-See the [implementation phases and verification guide](docs/implementation.md).
+The version labels below describe the historical plan. See the [implementation phases and verification guide](docs/implementation.md) for current workspace capabilities.
 
 ### Version 1.0 (Current)
 
@@ -876,7 +878,7 @@ This project is licensed under the MIT License - see the [LICENSE](./LICENCE) fi
 `@usex/rule-engine-visualizer` is a standalone React Flow viewer for nested rules,
 with explicit TRUE/FALSE decisions, ordered first-match routes and drill-down into
 AND/OR/NONE groups. Search, JSON structure inspection, minimap navigation and light/dark
-themes are included. It displays possible decision paths without executing operators.
+themes are included. Pass a core execution trace to highlight actual decisions, or use the separate FlowEditor to update a policy.
 See [usage and limits](packages/visualizer/README.md).
 
 ```sh

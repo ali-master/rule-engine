@@ -70,8 +70,7 @@ engine's own validation when evaluating.
 Accepts JSON-serializable data; cycles and malformed groups produce an inline error.
 At most 5,000 generated nodes are accepted; excess input is rejected rather than
 silently truncated. Extremely large values and graphs still use main-thread memory;
-open individual groups or split policies for practical navigation. This is a static
-logic viewer, not an evaluator, rule editor or generic JSON graph tool. Boolean paths
+open individual groups or split policies for practical navigation. The default RuleVisualizer is read-only. WhatIf evaluates input and FlowEditor provides editing separately. Boolean paths
 do not promise the engine's precise operator invocation/short-circuit order.
 
 ## Development
