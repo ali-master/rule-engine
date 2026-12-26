@@ -1,4 +1,4 @@
-import { RuleEngine, prioritize, Operators, decide } from "@root";
+import { RuleEngine, prioritize, Operators, decide, chainRules } from "@root";
 import { it, expect } from "vitest";
 
 const engine = RuleEngine.getInstance();
@@ -27,4 +27,25 @@ it("selects first, best, all or payloads with consistent fallback", async () => 
       (item) => item.value,
     ),
   ).toMatchObject({ isPassed: false, value: 42 });
+});
+it("passes matched or fallback results downstream without mutating input", async () => {
+  const input = { x: 2 };
+  const next = {
+    conditions: {
+      and: [
+        { field: "$.previous.value", operator: Operators.Equals, value: 1 },
+      ],
+    },
+  };
+  expect(await chainRules([rule, next], input)).toMatchObject([
+    { value: 1 },
+    { isPassed: true },
+  ]);
+  expect(
+    await chainRules(
+      [{ conditions: route(10), default: { value: 1 } }, next],
+      input,
+    ),
+  ).toMatchObject([{ isPassed: false }, { isPassed: true }]);
+  expect(input).toEqual({ x: 2 });
 });

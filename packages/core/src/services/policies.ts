@@ -49,3 +49,18 @@ export async function decide<T>(
   }
   return best;
 }
+
+export async function chainRules(
+  rules: readonly RuleType[],
+  input: CriteriaObject,
+) {
+  const results: EvaluationResult[] = [];
+  for (const rule of rules) {
+    const criteria = results.length
+      ? { ...input, previous: results.at(-1) }
+      : input;
+    const { result } = await RuleEngine.getInstance().trace(rule, criteria);
+    results.push(result);
+  }
+  return results;
+}

@@ -955,3 +955,7 @@ Pass `prioritize(rule, [10, 30, 30])` to the engine and visualizer. Provide one 
 ## Phase 16B — Decision strategies
 
 Use `await decide(rule, input, strategy)` for a single input. The default "first" returns the first matching result. "all" returns every matching result in route order. "collect" returns only their values. Both return empty arrays on no match. Supply a function such as `result => result.value.points` for the highest finite rank, with ties resolved by order. First and best use the normal fallback. Exhaustive strategies execute every route once in the same mutation and fact context. No result cache is consulted.
+
+## Phase 16C — Chaining
+
+Use `await chainRules([eligibility, discount], input)`. From the second step, reference `$.previous.value`, `$.previous.isPassed` or `$.previous.message`. The original top-level fields remain available except the reserved previous key. A fallback continues the chain. An exception stops it. The result is an ordered array, empty for an empty chain. Each step is its own uncached engine run.
