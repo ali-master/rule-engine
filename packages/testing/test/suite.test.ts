@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 import {
+  shadow,
   runSuite,
   regression,
   impact,
@@ -93,4 +94,12 @@ it("separates changed decisions from candidate errors", async () => {
   );
   expect(report.changes.map((row) => row.name)).toEqual(["0"]);
   expect((await impact(rule, { conditions: {} }, rows)).errors).toHaveLength(2);
+});
+it("isolates candidate failure from the live response", async () => {
+  const { live, comparison } = await shadow(rule, { conditions: {} }, { x: 1 });
+  expect(live.isPassed).toBe(true);
+  expect(await comparison).toHaveProperty("error");
+  expect(await (await shadow(rule, rule, { x: 1 })).comparison).toMatchObject({
+    changed: false,
+  });
 });

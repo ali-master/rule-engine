@@ -197,3 +197,22 @@ export async function impact(
     currentMatches: results.filter((item) => item.actual?.isPassed).length,
   };
 }
+
+export async function shadow(
+  primary: RuleType,
+  candidate: RuleType,
+  input: CriteriaObject,
+) {
+  const live = await RuleEngine.getInstance().evaluate(primary, input);
+  const comparison = Promise.resolve()
+    .then(async () => {
+      const baseline = structuredClone(live);
+      const { result } = await RuleEngine.getInstance().trace(
+        candidate,
+        structuredClone(input),
+      );
+      return { changed: !isDeepStrictEqual(baseline, result), result };
+    })
+    .catch((error: unknown) => ({ error }));
+  return { live, comparison };
+}

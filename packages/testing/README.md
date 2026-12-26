@@ -52,3 +52,7 @@ Call `await regression(before, after, inputs)` with a nonempty array. It records
 ## Phase 19E — Impact
 
 Use `await impact(before, after, inputs)` for total sample size, previousMatches, currentMatches, changed cases and errors. Errors are not counted as changes or successful matches. Review individual cases before interpreting changes in counts. Results reflect only your supplied sample.
+
+## Phase 19F — Shadow evaluation
+
+Use `const { live, comparison } = await shadow(primary, candidate, input)`. Return live to the caller. Observe comparison separately for changed and result, or error. Candidate exceptions never replace a primary result. This runs in the same process, with no CPU or external-effect isolation. Use read-only operators and independent resources for shadow traffic.
