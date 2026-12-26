@@ -1,5 +1,12 @@
 import { RuleEngine, Operators } from "@usex/rule-engine";
-import type { RuleType, CriteriaObject, Constraint } from "@usex/rule-engine";
+import type {
+  RuleType,
+  EvaluationResult,
+  CriteriaObject,
+  Constraint,
+} from "@usex/rule-engine";
+
+import { Worker as Thread } from "node:worker_threads";
 const engine = RuleEngine.getInstance();
 const comparisons = [
   Operators.Equals,
@@ -84,4 +91,43 @@ export function ruleIndex(policies: Record<string, RuleType>) {
       for (const id of values.get(input[field]) ?? []) ids.add(id);
     return [...ids];
   };
+}
+export async function parallel(
+  rule: RuleType,
+  inputs: CriteriaObject[],
+  workers = 2,
+) {
+  if (!Number.isSafeInteger(workers) || workers < 1)
+    throw new RangeError("Invalid worker count");
+  const count = Math.min(workers, inputs.length);
+  const output: EvaluationResult[] = [];
+  const batch = Math.ceil(inputs.length / count);
+  const source = `import {parentPort,workerData} from "node:worker_threads"
+import {RuleEngine} from ${JSON.stringify(import.meta.resolve("@usex/rule-engine"))}
+const run=RuleEngine.getInstance().compile(workerData.rule)
+for(const row of workerData.rows)parentPort.postMessage(await run(row))`;
+  await Promise.all(
+    Array.from(
+      { length: count },
+      (_, i) =>
+        new Promise<void>((resolve, reject) => {
+          let offset = i * batch;
+          const rows = inputs.slice(offset, offset + batch);
+          const worker = new Thread(
+            new URL(`data:text/javascript,${encodeURIComponent(source)}`),
+            { workerData: { rule, rows } },
+          );
+          worker.on("message", (result) => {
+            output[offset++] = result;
+          });
+          worker.once("error", reject);
+          worker.once("exit", (code) =>
+            code === 0 && offset === i * batch + rows.length
+              ? resolve()
+              : reject(new Error("Worker failed")),
+          );
+        }),
+    ),
+  );
+  return output;
 }

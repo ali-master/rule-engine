@@ -15,3 +15,10 @@ and no mutations. Keep one instance per isolated stream. Unsupported trees rejec
 literal equality per eligible conjunction. Complex policies remain candidates.
 Use flat inputs and default equality without mutators. Evaluate the candidates
 normally to check remaining predicates and apply your own priority order.
+
+## Node worker threads
+
+`await parallel(rule, inputs, 2)` partitions a batch across up to two fresh
+Node ESM threads and returns decisions in original order. Use cloneable records
+and built-ins. Parent operator registrations and fact providers are isolated.
+Worker errors reject the batch. Prefer large batches to amortize startup.

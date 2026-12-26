@@ -1,4 +1,4 @@
-import { ruleIndex, rete } from "../src";
+import { ruleIndex, rete, parallel } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -22,4 +22,12 @@ it("retains uncertain rules while pruning by equality", () => {
   const find = ruleIndex({ a: rule, b: { conditions: { or: [x, y] } } });
   expect(find({ x: 0 })).toEqual(["b"]);
   expect(find({ x: 1 }).sort()).toEqual(["a", "b"]);
+});
+it("runs workers and preserves input order", async () => {
+  expect(
+    (await parallel(rule, [{ x: 1 }, { x: 0 }, { x: 1 }])).map(
+      (d) => d.isPassed,
+    ),
+  ).toEqual([true, false, true]);
+  await expect(parallel(rule, [], 0)).rejects.toThrow();
 });
