@@ -40,10 +40,10 @@ export function command(s: Snapshot, text: string) {
   };
 }
 export default function Console({ state }: StudioProps) {
-  const [text, set] = useState("rules.");
-  const [past, save] = useState<string[]>([]);
-  const [i, at] = useState(0);
-  const [output, print] = useState("");
+  const [text, setText] = useState("rules.");
+  const [past, setPast] = useState<string[]>([]);
+  const [i, setI] = useState(0);
+  const [output, setOutput] = useState("");
   const suggestions = [
     "rules.list()",
     ...state.policies.flatMap((p) =>
@@ -61,12 +61,12 @@ export default function Console({ state }: StudioProps) {
         className="tools"
         onSubmit={(e) => {
           e.preventDefault();
-          save([text, ...past].slice(0, 30));
-          at(0);
+          setPast([text, ...past].slice(0, 30));
+          setI(0);
           try {
-            print(json(command(state, text)));
+            setOutput(json(command(state, text)));
           } catch (error) {
-            print(String(error));
+            setOutput(String(error));
           }
         }}
       >
@@ -74,7 +74,7 @@ export default function Console({ state }: StudioProps) {
           aria-label="Command"
           style={{ flex: 1, fontFamily: "monospace" }}
           value={text}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (
               e.key === "Tab" &&
@@ -83,7 +83,7 @@ export default function Console({ state }: StudioProps) {
               !e.shiftKey
             ) {
               e.preventDefault();
-              set(suggestions[0]);
+              setText(suggestions[0]);
             }
             if (["ArrowUp", "ArrowDown"].includes(e.key)) {
               e.preventDefault();
@@ -91,8 +91,8 @@ export default function Console({ state }: StudioProps) {
                 past.length,
                 Math.max(0, i + (e.key === "ArrowUp" ? 1 : -1)),
               );
-              at(n);
-              set(past[n - 1] ?? "");
+              setI(n);
+              setText(past[n - 1] ?? "");
             }
           }}
         />
@@ -100,7 +100,7 @@ export default function Console({ state }: StudioProps) {
       </form>
       <div className="tools">
         {suggestions.map((x) => (
-          <button key={x} onClick={() => set(x)}>
+          <button key={x} onClick={() => setText(x)}>
             {x}
           </button>
         ))}

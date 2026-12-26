@@ -70,7 +70,7 @@ export function query(rows: readonly Run[], raw: string) {
   return { tokens, result };
 }
 export default function Query({ state, inspect }: StudioProps) {
-  const [raw, set] = useState("duration >= 0ms");
+  const [raw, setRaw] = useState("duration >= 0ms");
   let view;
   try {
     const { tokens, result } = query(state.runs, raw);
@@ -103,7 +103,7 @@ export default function Query({ state, inspect }: StudioProps) {
         aria-label="Decision filters"
         style={{ width: "100%" }}
         value={raw}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => setRaw(e.target.value)}
       />
       <p>Try field:total AND status=failed · cache:miss · has:error</p>
       {view}

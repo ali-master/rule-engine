@@ -83,7 +83,7 @@ export function Sessions({
         .slice(-200)
         .reverse()
         .map((r) => (
-          <div key={r.key} className="tools">
+          <div key={r.key} className="tools saved-run">
             <button
               aria-pressed={marks.includes(r.key)}
               onClick={() =>
@@ -97,7 +97,10 @@ export function Sessions({
               ★ #{r.key}
             </button>
             <button onClick={() => inspect(r.key)}>
-              {r.environment} · {r.name} · {new Date(r.at).toLocaleTimeString()}{" "}
+              <small>{r.environment}</small>
+              <b>{r.name}</b>
+              <time>{new Date(r.at).toLocaleTimeString()}</time>
+              <code>{r.duration.toFixed(2)} ms</code>
               <Outcome run={r} />
             </button>
           </div>

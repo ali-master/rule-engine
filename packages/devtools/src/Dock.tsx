@@ -14,10 +14,12 @@ import {
   Scan,
   Play,
   Pause,
+  PanelTop,
   PanelBottomOpen,
   Minimize2,
   Maximize2,
   Lightbulb,
+  LayoutGrid,
   Layers,
   GripVertical,
   Gauge,
@@ -25,6 +27,7 @@ import {
   ExternalLink,
   Command as CommandIcon,
   Clock3,
+  ChevronRight,
   Bug,
   Archive,
   Activity,
@@ -33,7 +36,9 @@ import {
   useSyncExternalStore,
   useState,
   useRef,
+  useMemo,
   useEffect,
+  useCallback,
   createElement,
 } from "react";
 import { Palette, Boundary } from "./Palette";
@@ -93,18 +98,22 @@ function Dock({ recorder, options, sdk }: DockProps) {
   const appearance = style ?? options.appearance;
   const preferences = useLayout(options);
   const { layout, change } = preferences;
-  const previousLayout = useRef(layout);
+  const previousLayoutRef = useRef(layout);
   useEffect(() => {
-    if (previousLayout.current !== layout) {
-      previousLayout.current = layout;
+    if (previousLayoutRef.current !== layout) {
+      previousLayoutRef.current = layout;
       recorder.audit("Preferences");
     }
   }, [layout, recorder]);
   const { height, theme } = layout;
-  const tabs = [...pages, ...sdk.views.keys()].filter(
-    (page) =>
-      (page !== "Assistant" || !!options.assistant) &&
-      options.tabs?.[page.toLowerCase()] !== false,
+  const tabs = useMemo(
+    () =>
+      [...pages, ...sdk.views.keys()].filter(
+        (page) =>
+          (page !== "Assistant" || !!options.assistant) &&
+          options.tabs?.[page.toLowerCase()] !== false,
+      ),
+    [sdk, options],
   );
   const t = (key: string) => options.locale?.messages?.[key] ?? key;
   const setHeight = (height: string) => change({ height });
@@ -138,6 +147,20 @@ function Dock({ recorder, options, sdk }: DockProps) {
     options.workspace?.splitView ? "Split workspace" : "",
   );
   const tools = catalog.filter((t) => t.tab === tab);
+  const [expandedTab, setExpandedTab] = useState("");
+  const expanded = expandedTab === tab;
+  const railRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rail = railRef.current;
+    const current = rail?.querySelector<HTMLButtonElement>(
+      "button[aria-pressed=true]",
+    );
+    if (rail && current && !expanded)
+      rail.scrollLeft +=
+        current.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left -
+        16;
+  }, [tab, tool, expanded]);
   const activeTool = tools.find((t) => t.title === tool);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [policyId, setPolicyId] = useState("");
@@ -190,6 +213,29 @@ function Dock({ recorder, options, sdk }: DockProps) {
           .find((r) => r.id === chosen.id && r.revision === chosen.revision)
       : latest);
   const policy = selectedRun ?? chosen ?? policies[0];
+  const openTool = useCallback(
+    (title: string) => {
+      if (
+        selectedRun &&
+        [
+          "Trace notes",
+          "GitHub issue",
+          "Record as test",
+          "Fact mocking",
+          "Reproduction playground",
+          "Fix input",
+          "Scenario branches",
+          "Context chat",
+          "Natural language drafts",
+          "Share session",
+        ].includes(title)
+      )
+        setSelected(selectedRun.key);
+      setTool(title);
+      setExpandedTab("");
+    },
+    [selectedRun],
+  );
   function choose(id: string) {
     setSelected("");
     setPolicyId(id);
@@ -232,7 +278,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
             execute: () => {
               setOpen(true);
               setTab(t.tab);
-              setTool(t.title);
+              openTool(t.title);
             },
           })),
         {
@@ -331,7 +377,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
           );
           if (!t) return;
           setTab(t.tab);
-          setTool(t.title);
+          openTool(t.title);
         } else if (action.move) {
           if (action.tab && tabs.length) {
             setTab(
@@ -371,7 +417,17 @@ function Dock({ recorder, options, sdk }: DockProps) {
     const win = ref.current?.ownerDocument.defaultView ?? window;
     win.addEventListener("keydown", key);
     return () => win.removeEventListener("keydown", key);
-  }, [open, options, recorder, palette, tabs, tab, runs, selectedRun]);
+  }, [
+    open,
+    options,
+    recorder,
+    palette,
+    tabs,
+    tab,
+    runs,
+    selectedRun,
+    openTool,
+  ]);
   const live = paused ? "Paused" : active ? `${active} running` : "Live";
   const base = {
     bottom: dock.offset ?? 16,
@@ -587,25 +643,54 @@ function Dock({ recorder, options, sdk }: DockProps) {
             />
             <article key={tab} data-view={tab}>
               {tools.length > 0 && (
-                <div className="subnav">
-                  <button
-                    aria-pressed={!activeTool}
-                    onClick={() => setTool("")}
+                <div className="rail">
+                  <div
+                    className="subnav"
+                    ref={railRef}
+                    data-expanded={expanded}
                   >
-                    {t(tab)}
-                  </button>
-                  {tools.map((t) => (
                     <button
-                      key={t.title}
-                      aria-pressed={t === activeTool}
-                      onClick={() => setTool(t.title)}
+                      aria-pressed={!activeTool}
+                      onClick={() => {
+                        setTool("");
+                        setExpandedTab("");
+                      }}
                     >
-                      {t.title}
+                      <PanelTop />
+                      {t(tab)}
                     </button>
-                  ))}
+                    {tools.map((entry, i) => (
+                      <button
+                        key={entry.title}
+                        aria-pressed={entry === activeTool}
+                        onClick={() => {
+                          openTool(entry.title);
+                        }}
+                      >
+                        <span aria-hidden="true">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        {entry.title}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    className="rail-toggle"
+                    aria-label="Show all tools"
+                    aria-expanded={expanded}
+                    title="Show all tools"
+                    onClick={() => setExpandedTab(expanded ? "" : tab)}
+                  >
+                    <LayoutGrid />
+                    {tools.length}
+                  </button>
                 </div>
               )}
-              <Boundary key={tab + tool + policy?.revision}>
+              <Boundary
+                key={
+                  tab + tool + policy?.revision + (activeTool ? policy?.id : "")
+                }
+              >
                 {tab === "Overview" && slot("widget")}
                 {tab === "Settings" && slot("settings")}
                 {tab === "Rules" && (
@@ -622,6 +707,15 @@ function Dock({ recorder, options, sdk }: DockProps) {
                 {tab === "Debugger" && slot("visualization")}
                 {activeTool ? (
                   <section className="studio">
+                    <div className="crumb">
+                      <Sparkles /> {t(tab)} <ChevronRight />{" "}
+                      {String(tools.indexOf(activeTool) + 1).padStart(2, "0")}
+                      {selectedRun && (
+                        <span>
+                          #{selectedRun.key} · {selectedRun.environment}
+                        </span>
+                      )}
+                    </div>
                     <h2>
                       {activeTool.title} <small>{policy?.name}</small>
                     </h2>

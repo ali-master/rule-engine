@@ -2,6 +2,10 @@
 
 Open the floating dock with Alt R. Select a rule and use the secondary navigation below the tab bar. Ctrl or Command K also finds tools by name. Return to the tab's main view using its first button. Work only with trusted development rules and synthetic data. Input-dependent tools need recording.captureInputs or an explicit draft. A masked value is not a replayable secret. Simulations use an isolated evaluator with no application providers or mutations.
 
+Use the numbered tool strip to change views. The grid button expands it to show every tool for the current tab. The first button restores the main view. Tools that edit a fixture, note or shareable draft keep the selected run while new calls arrive. Choose another run to change that context. Result cards summarize up to 25 rows, with complete JSON available under Full result JSON. Coverage rings distinguish visited checks, distinct operators and paths that have produced both outcomes.
+
+The catalog has 65 tool views. Execution flash, Dynamic Island, mini widgets, workspace presets and OpenTelemetry are integrated features. The Assistant tab is available only with a configured provider. Run `bun run test:unit studio.test` to mount each view with an empty recorder and a recorded decision.
+
 ### 1. Why not?
 
 Rules → **Why not?**. Review failed comparisons with captured actual and expected values. Find a verified alternative tests up to 128 single-field edits at literal, numeric ±1 and boolean boundaries, preferring the smallest numeric change. This is a bounded search, not proof of global minimality. Replace redacted inputs first.

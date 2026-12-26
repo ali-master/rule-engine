@@ -10,11 +10,11 @@ export function components(doc: Document) {
     }),
   );
 }
-export default function Components({ select, state, options }: StudioProps) {
-  const [rows, setRows] = useState(() => components(document));
+export function useComponents(doc: Document) {
+  const [rows, setRows] = useState(() => components(doc));
   useEffect(() => {
-    const observer = new MutationObserver(() => setRows(components(document)));
-    observer.observe(document.body, {
+    const observer = new MutationObserver(() => setRows(components(doc)));
+    observer.observe(doc.body, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -25,7 +25,11 @@ export default function Components({ select, state, options }: StudioProps) {
       ],
     });
     return () => observer.disconnect();
-  }, []);
+  }, [doc]);
+  return rows;
+}
+export default function Components({ select, state, options }: StudioProps) {
+  const rows = useComponents(options.target?.ownerDocument ?? document);
   if (options.inspector?.componentMapping === false)
     return <p>Component mapping disabled</p>;
   return (

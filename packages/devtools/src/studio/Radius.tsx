@@ -1,3 +1,4 @@
+import { useComponents } from "./Components";
 import { useState } from "react";
 import { fields } from "./Galaxy";
 import type { StudioProps } from "./ui";
@@ -18,9 +19,9 @@ export default function Radius({
   const [key, setKey] = useState(policy?.id ?? "");
   const rules = affected(state, key);
   const ids = new Set(rules.map((p) => p.id));
-  const elements = Array.from(
-    document.querySelectorAll("[data-rule-id]"),
-  ).filter((el) => ids.has(el.getAttribute("data-rule-id")!));
+  const elements = useComponents(
+    options.target?.ownerDocument ?? document,
+  ).filter((row) => ids.has(row.id)).length;
   const tests = new Set(
     rules.flatMap((p) => options.linkedTests?.[p.id] ?? []),
   );
@@ -33,9 +34,8 @@ export default function Radius({
       />
       <p>
         {ids.size} rules · {new Set(rules.map((p) => p.group)).size} groups ·{" "}
-        {elements.length} elements ·{" "}
-        {state.runs.filter((r) => ids.has(r.id)).length} calls · {tests.size}{" "}
-        linked tests
+        {elements} elements · {state.runs.filter((r) => ids.has(r.id)).length}{" "}
+        calls · {tests.size} linked tests
       </p>
       <div className="tools">
         {rules.map((p) => (

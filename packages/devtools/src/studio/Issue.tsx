@@ -32,14 +32,14 @@ export default function Issue({ run }: StudioProps) {
   );
 }
 function Draft({ row }: { row: Run }) {
-  const [text, set] = useState(() => issue(row));
+  const [text, setText] = useState(() => issue(row));
   return (
     <>
       <textarea
         aria-label="Issue Markdown"
         style={{ minHeight: 240 }}
         value={text}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => setText(e.target.value)}
       />
       <button className="primary" onClick={() => download(text, "issue.md")}>
         Save Markdown draft

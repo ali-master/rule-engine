@@ -95,8 +95,8 @@ export function share(
   return data;
 }
 export default function Share({ state, run, notify }: StudioProps) {
-  const [flags, set] = useState([false, false, false, false]);
-  const [data, show] = useState("");
+  const [flags, setFlags] = useState([false, false, false, false]);
+  const [data, setData] = useState("");
   return (
     <>
       <div className="tools">
@@ -111,8 +111,8 @@ export default function Share({ state, run, notify }: StudioProps) {
             aria-pressed={flags[i]}
             disabled={i > 1 && !flags[1]}
             onClick={() => {
-              show("");
-              set(flags.map((v, j) => (i === j ? !v : v)));
+              setData("");
+              setFlags(flags.map((v, j) => (i === j ? !v : v)));
             }}
           >
             {x}
@@ -126,10 +126,10 @@ export default function Share({ state, run, notify }: StudioProps) {
       </p>
       <button
         className="primary"
-        disabled={!state.runs.length}
+        disabled={flags[0] ? !state.runs.length : !run}
         onClick={() => {
           try {
-            show(
+            setData(
               share(
                 flags[0] ? state.runs : run ? [run] : [],
                 flags[1],
@@ -138,7 +138,7 @@ export default function Share({ state, run, notify }: StudioProps) {
               ),
             );
           } catch (e) {
-            show("");
+            setData("");
             notify(String(e));
           }
         }}

@@ -116,12 +116,39 @@ export function Insights({
   return (
     <>
       <h2>Coverage · {p.name}</h2>
-      <p>
-        {executions} completed · {leaves.length - missing.length}/
-        {leaves.length} checks · {ops.size}/
-        {new Set(leaves.map((v) => v.check.operator)).size} operators ·{" "}
-        {coverage.size - incomplete}/{coverage.size} paths with both outcomes
-      </p>
+      <div className="breadth">
+        {(
+          [
+            ["Checks", leaves.length - missing.length, leaves.length],
+            [
+              "Operators",
+              ops.size,
+              new Set(leaves.map((v) => v.check.operator)).size,
+            ],
+            ["Both outcomes", coverage.size - incomplete, coverage.size],
+          ] as const
+        ).map(([label, count, total]) => (
+          <div key={label}>
+            <svg viewBox="0 0 42 42" aria-hidden="true">
+              <circle cx="21" cy="21" r="17" />
+              <circle
+                cx="21"
+                cy="21"
+                r="17"
+                pathLength="100"
+                strokeDasharray={`${(100 * count) / (total || 1)} 100`}
+              />
+            </svg>
+            <span>
+              {label}
+              <strong>
+                {count} / {total}
+              </strong>
+            </span>
+          </div>
+        ))}
+      </div>
+      <h3>Path coverage · {executions} completed</h3>
       {[...coverage].map(([path, item]) => (
         <div className="heat" key={path}>
           <code>{path}</code>

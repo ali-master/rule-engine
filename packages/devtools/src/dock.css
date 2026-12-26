@@ -1426,3 +1426,247 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
   vertical-align: middle;
   cursor: pointer;
 }
+.rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.rail .subnav {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  gap: 5px;
+  padding: 0 0 3px;
+}
+.rail .subnav[data-expanded="true"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(184px, 100%), 1fr));
+}
+.rail .subnav button {
+  border-color: transparent;
+  border-radius: 8px;
+  padding: 7px 10px;
+  justify-content: flex-start;
+  flex: none;
+}
+.rail .subnav[data-expanded="true"] button {
+  border-color: var(--line);
+  white-space: normal;
+  text-align: start;
+}
+.rail .subnav button span,
+.rail-toggle,
+.crumb {
+  color: var(--accent);
+  font:
+    550 11px/1.5 ui-monospace,
+    monospace;
+}
+.rail .subnav button[aria-pressed="true"],
+.rail-toggle[aria-expanded="true"] {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--accent);
+}
+.rail-toggle {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.crumb span {
+  margin-inline-start: auto;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.studio {
+  animation: enterView 0.22s ease-out;
+  background:
+    radial-gradient(
+      ellipse at 95% -100px,
+      color-mix(in srgb, var(--accent) 15%, transparent),
+      transparent 460px
+    ),
+    var(--card);
+}
+.studio h2 {
+  margin-block: 10px 18px;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.studio h2 small {
+  font-size: 12px;
+  letter-spacing: 0;
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: 16px;
+  color: var(--muted);
+}
+.studio .tools {
+  flex-wrap: wrap;
+}
+.studio button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.studio input:not([type="range"]):not([type="color"]),
+.studio textarea {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: 11px;
+  padding: 12px;
+}
+.studio textarea {
+  font:
+    13px/1.65 ui-monospace,
+    monospace;
+}
+.studio .primary {
+  padding: 10px 16px;
+}
+.breadth,
+.result-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.breadth > div,
+.result-card,
+.saved-run {
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--accent) 5%, var(--card)),
+    var(--card)
+  );
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+}
+.breadth > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.breadth strong {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.breadth svg {
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5;
+  stroke: var(--line);
+}
+.breadth circle + circle {
+  stroke: var(--accent);
+  transition: stroke-dasharray 0.45s;
+}
+.breadth > div:first-child circle + circle {
+  stroke: #32c79c;
+}
+.breadth > div:last-child circle + circle {
+  stroke: #ffb36b;
+}
+.job-output {
+  flex-basis: 100%;
+  min-width: 0;
+  animation: enterView 0.2s ease-out;
+}
+.result-card {
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.result-card dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+}
+.result-card dl div {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 10px;
+  min-width: 0;
+}
+.result-card dt {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.result-card dd {
+  margin: 4px 0 0;
+  font:
+    600 14px/1.5 ui-monospace,
+    monospace;
+}
+.saved-run {
+  padding: 6px;
+  gap: 4px;
+}
+.saved-run button:last-child {
+  flex: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  border: 0;
+  text-align: start;
+  white-space: normal;
+}
+.saved-run time {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+.saved-run code {
+  min-width: 70px;
+  text-align: end;
+}
+.saved-run small {
+  color: var(--accent);
+  background: var(--soft);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+@container workspace (width<520px) {
+  .breadth {
+    gap: 4px;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .breadth > div {
+    padding: 8px;
+    display: grid;
+    gap: 3px;
+  }
+  .breadth svg {
+    width: 28px;
+    height: 28px;
+  }
+  .breadth strong {
+    font-size: 15px;
+  }
+  .saved-run time {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio,
+  .job-output {
+    animation: none;
+  }
+  .breadth circle + circle {
+    transition: none;
+  }
+}

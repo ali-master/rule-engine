@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { StudioProps } from "./ui";
 export default function Notes({ run, state, recorder, inspect }: StudioProps) {
-  const [target, set] = useState("$");
+  const [target, setTarget] = useState("$");
   const paths = ["$", ...new Set(run?.trace.steps.map((s) => s.path))];
   const path = paths.includes(target) ? target : "$";
   return (
@@ -10,7 +10,11 @@ export default function Notes({ run, state, recorder, inspect }: StudioProps) {
         <>
           <div className="tools">
             {paths.map((p, i) => (
-              <button key={p} aria-pressed={p === path} onClick={() => set(p)}>
+              <button
+                key={p}
+                aria-pressed={p === path}
+                onClick={() => setTarget(p)}
+              >
                 {i ? p : `Decision #${run.key}`}
               </button>
             ))}
