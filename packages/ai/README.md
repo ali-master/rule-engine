@@ -26,3 +26,7 @@ Call `await suggestSimplification(model, rule)` for a separate, validated candid
 ## E. Test generation
 
 Call `const cases = await draftCases(model, rule)`. Use a model with structured output support. Verify the proposed inputs and expected decisions independently, then pass them to `runSuite(rule, cases)` from @usex/rule-engine-testing. Invalid or empty generated cases reject. No cases run during generation.
+
+## F. Conflict analysis
+
+Call `await explainConflicts(model, rule)` for the core findings alongside model commentary. Empty findings skip the provider call. The same limitations as core detectConflicts apply. Use the indices in findings as the source of truth and review any recommended edits manually.

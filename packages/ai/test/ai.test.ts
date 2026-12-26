@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   suggestSimplification,
+  explainConflicts,
   draftRule,
   draftCases,
   describeRule,
@@ -72,4 +73,17 @@ it("converts generated cases to structured suite inputs", async () => {
       rule,
     ),
   ).rejects.toThrow();
+});
+it("anchors model feedback in actual static findings", async () => {
+  const model = modelReturning("Review route 1");
+  expect((await explainConflicts(model, rule)).findings).toEqual([]);
+  expect(model.doGenerateCalls).toHaveLength(0);
+  expect(
+    (
+      await explainConflicts(model, {
+        conditions: [rule.conditions, rule.conditions],
+      })
+    ).findings[0]?.kind,
+  ).toBe("shadowed");
+  expect(JSON.stringify(model.doGenerateCalls)).toContain("shadowed");
 });
