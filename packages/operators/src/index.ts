@@ -17,7 +17,7 @@ import ipaddr from "ipaddr.js";
 
 import equal from "fast-deep-equal";
 
-import { mean, median as computeMedian } from "simple-statistics";
+import { quantile, mean, median as computeMedian } from "simple-statistics";
 
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
@@ -275,4 +275,11 @@ export const median = define(
   numbers,
   interval,
   (values, v) => inRange(computeMedian(values), v),
+);
+export const percentile = define(
+  "percentile",
+  "Check a percentile from 0 to 100 against inclusive min and max using the simple-statistics quantile convention.",
+  numbers,
+  interval.extend({ percentile: z.number().min(0).max(100) }),
+  (values, v) => inRange(quantile(values, v.percentile / 100), v),
 );
