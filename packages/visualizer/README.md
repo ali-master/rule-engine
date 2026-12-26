@@ -153,3 +153,7 @@ In RuleDebugger enter comma-separated step paths such as `$.conditions.and[1], $
 ## Phase 17C — Trace replay
 
 Render `<TraceReplay trace={saved} />` with a trusted saved execution trace. Play advances once per second, Pause freezes playback and the slider seeks to a completed step. The final frame includes the result. Playback uses no engine or network and ignores original elapsed time. Remount to reset playback. Only store traces permitted by your data policy.
+
+## Phase 17D — Timing heatmap
+
+Pass `highlights={heatmap(trace)}` to RuleVisualizer. Open groups in decision view to see leaf timings. Orange marks at least 75% of the maximum leaf duration, amber at least 35%, teal the rest. No mark means no recorded cost. Labels show milliseconds. Compare uninterrupted executions of the same revision. Relative colors do not indicate absolute latency thresholds.

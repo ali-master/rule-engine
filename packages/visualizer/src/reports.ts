@@ -14,3 +14,20 @@ export function replayFrame(trace: ExecutionTrace, index: number) {
     result: index === trace.steps.length - 1 ? trace.result : undefined,
   };
 }
+export type Highlights = Map<
+  string,
+  { label: string; tone: "hot" | "warm" | "cool" | "neutral" }
+>;
+export function heatmap(trace: ExecutionTrace): Highlights {
+  const leaves = trace.steps.filter((step) => step.kind === "constraint");
+  const max = leaves.reduce((peak, step) => Math.max(peak, step.durationMs), 0);
+  const map: Highlights = new Map();
+  for (const step of leaves) {
+    const ratio = max ? step.durationMs / max : 0;
+    map.set(step.path, {
+      label: `${step.durationMs.toFixed(2)} ms`,
+      tone: ratio >= 0.75 ? "hot" : ratio >= 0.35 ? "warm" : "cool",
+    });
+  }
+  return map;
+}

@@ -910,3 +910,15 @@
   padding: 6px 10px;
   border-radius: 6px;
 }
+.rv-shell .rv-mark-hot .rv-decision-card {
+  box-shadow: inset 7px 0 #e45627;
+}
+.rv-shell .rv-mark-warm .rv-decision-card {
+  box-shadow: inset 7px 0 #dfa633;
+}
+.rv-shell .rv-mark-cool .rv-decision-card {
+  box-shadow: inset 7px 0 #119d88;
+}
+.rv-shell .rv-mark-neutral .rv-decision-card {
+  box-shadow: inset 7px 0 #788798;
+}

@@ -1,3 +1,4 @@
+import type { Highlights } from "./reports";
 import {
   useState,
   useRef,
@@ -173,6 +174,7 @@ const edgeTypes = { smoothstep: FlowingEdge };
 export interface RuleVisualizerProps {
   rule: RuleType;
   trace?: ExecutionTrace;
+  highlights?: Highlights;
   title?: string;
   theme?: "light" | "dark";
   className?: string;

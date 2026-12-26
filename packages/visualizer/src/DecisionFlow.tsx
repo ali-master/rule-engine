@@ -123,6 +123,7 @@ const edgeTypes = { smoothstep: FlowingEdge };
 export function DecisionFlow({
   rule,
   trace,
+  highlights,
   title = "Rule explorer",
   theme = "light",
   className = "",
@@ -366,6 +367,18 @@ export function DecisionFlow({
               <ReactFlow<DecisionNode>
                 nodes={graph.nodes.map((node) => ({
                   ...node,
+                  ...(highlights?.has(node.id)
+                    ? {
+                        className: [
+                          node.className,
+                          `rv-mark-${highlights.get(node.id)!.tone}`,
+                        ].join(" "),
+                        data: {
+                          ...node.data,
+                          detail: `${highlights.get(node.id)!.label} · ${node.data.detail}`,
+                        },
+                      }
+                    : {}),
                   selected: node.id === selected?.id,
                 }))}
                 edges={graph.edges}

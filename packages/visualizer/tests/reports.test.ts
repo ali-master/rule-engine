@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { shouldPause, replayFrame } from "../src/reports";
+import { shouldPause, replayFrame, heatmap } from "../src/reports";
 import type { ExecutionTrace } from "@usex/rule-engine";
 it("pauses on exact paths while continuing", () => {
   const stops = new Set(["$.conditions.and[1]"]);
@@ -23,4 +23,11 @@ it("only reveals the final result at the last frame", () => {
   expect(replayFrame(trace, 0).result).toBeUndefined();
   expect(replayFrame(trace, 1).result).toBe(trace.result);
   expect(() => replayFrame(trace, 2)).toThrow();
+});
+it("colors only leaf costs relative to the slowest leaf", () => {
+  expect(heatmap(trace).size).toBe(1);
+  expect(heatmap(trace).get(trace.steps[0].path)).toEqual({
+    label: "2.00 ms",
+    tone: "hot",
+  });
 });
