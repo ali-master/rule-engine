@@ -51,6 +51,7 @@ import Network from "./Network";
 import Facts from "./Facts";
 import Mocks from "./Mocks";
 import Environments from "./Environments";
+import Share from "./Share";
 export const catalog: {
   tab: string;
   title: string;
@@ -211,3 +212,4 @@ catalog.push({
   tab: "Timeline",
   component: Environments,
 });
+catalog.push({ title: "Share session", tab: "Sessions", component: Share });

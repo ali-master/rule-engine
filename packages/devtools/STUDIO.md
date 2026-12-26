@@ -331,3 +331,9 @@ Verify with `bun run test:unit test/plan54.test.tsx`.
 Timeline → **Environment comparison**. Import trusted exported sessions from other environments or connect the local backend. For the selected rule, compare calls sharing a correlation ID or identical captured inputs across environments. Review output, revision and timing changes. Missing inputs without IDs are excluded. This does not open a staging connection.
 
 Verify with `bun run test:unit test/plan55.test.tsx`.
+
+### 56. Share session
+
+Sessions → **Share session**. Select the current run or the entire buffer, then prepare a frozen preview. The default read-only summary uses anonymous run numbers, timings, outcomes and step kinds. Turn on Rule definitions to create a version 1 file for Sessions → Import. This exposes identifiers, names, field paths and literals. Inputs and outputs are separate opt-ins. Source, stacks, annotations and application metadata are excluded. Review the exact JSON before downloading it locally. Nothing uploads automatically.
+
+Verify with `bun run test:unit test/plan56.test.tsx`.
