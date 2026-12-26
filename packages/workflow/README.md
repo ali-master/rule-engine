@@ -65,3 +65,10 @@ an exact trusted HTTPS URL without credentials or fragments. await post(body,
 key) sends JSON and an idempotency header with a ten-second timeout. Redirects
 and non-success statuses reject. Configure destinations outside rule data,
 restrict network egress and send only authorized payloads.
+
+## Scheduled actions
+
+`await schedule(5000, task, signal)` delays in ms. A Date specifies an
+absolute instant and past dates run immediately. Negative delays reject.
+Abort cancels waiting only. Timers are process-local. Persist the target
+date as job input and resume with the same date for restartable schedules.

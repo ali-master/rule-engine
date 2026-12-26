@@ -1,5 +1,6 @@
 import {
   webhook,
+  schedule,
   retry,
   resume,
   pipeline,
@@ -10,7 +11,7 @@ import {
   approvals,
   Actions,
 } from "../src";
-import { it, expect } from "vitest";
+import { vi, it, expect } from "vitest";
 
 import { rm, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -174,4 +175,19 @@ it("posts only to approved destinations without redirects", async () => {
       async () => new Response(null, { status: 500 }),
     )({}, "id"),
   ).rejects.toThrow("500");
+});
+it("waits for deadlines and supports cancellation", async () => {
+  vi.useFakeTimers();
+  try {
+    const controller = new AbortController();
+    const job = schedule(5, async () => 1, controller.signal);
+    controller.abort();
+    await expect(job).rejects.toThrow();
+    const future = schedule(new Date(Date.now() + 10), async () => 2);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await future).toBe(2);
+    await expect(schedule(-1, async () => 3)).rejects.toThrow();
+  } finally {
+    vi.useRealTimers();
+  }
 });

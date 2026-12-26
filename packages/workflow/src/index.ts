@@ -222,3 +222,32 @@ export function webhook(
     return response.status;
   };
 }
+
+export async function schedule<T>(
+  when: number | Date,
+  task: Task<T>,
+  signal?: AbortSignal,
+) {
+  const due = when instanceof Date ? when.getTime() : Date.now() + when;
+  if (!Number.isSafeInteger(due) || (typeof when === "number" && when < 0))
+    throw new RangeError("Invalid schedule");
+  while (due > Date.now()) {
+    signal?.throwIfAborted();
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => {
+          signal?.removeEventListener("abort", cancel);
+          resolve();
+        },
+        Math.min(due - Date.now(), 2147483647),
+      );
+      function cancel() {
+        clearTimeout(timer);
+        reject(signal?.reason);
+      }
+      signal?.addEventListener("abort", cancel, { once: true });
+    });
+  }
+  signal?.throwIfAborted();
+  return task();
+}
