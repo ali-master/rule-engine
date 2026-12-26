@@ -1,5 +1,69 @@
-# Phase 22 — @usex/rule-engine-devtools
+# @usex/rule-engine-devtools
 
-Import @usex/rule-engine-visualizer/styles once. Render `<RuleDevtools rule={rule} input={input} traces={history} />` in a React development screen. Pass a bounded list of completed traces for one revision in chronological order. Inspect the latest result, replay it, switch between timing, statistics and coverage or start the interactive debugger. Empty history still allows live debugging. Only use trusted inputs and keep this panel out of public production screens.
+A React inspector for Rule Engine. Compare executions, follow individual checks and debug a fresh input without leaving the same workspace.
 
-Build workspace dependencies from the root with `bun run build`. Run `bun run test:types`, `bun run test:unit` and `bun run build` in this directory to verify the adapter.
+## Preview
+
+From the repository root, install the locked dependencies and build the workspace once.
+
+```sh
+bun install --frozen-lockfile
+bun run build
+cd packages/devtools
+bun run dev
+```
+
+Open the URL Vite prints (normally http://localhost:5182). The demo evaluates an order routing policy with 32 sample inputs. Its durations are synthetic so that short checks remain visible on browsers with coarse clocks. The debugger runs the actual engine.
+
+## Embed
+
+Import both stylesheets once, in this order. The component uses the host font stack with an Inter fallback when available. The demo supplies Inter locally.
+
+```tsx
+import "@usex/rule-engine-visualizer/styles";
+import "@usex/rule-engine-devtools/styles";
+import {
+  RuleDevtools,
+  type RuleDevtoolsProps,
+} from "@usex/rule-engine-devtools";
+
+export function PolicyConsole(props: RuleDevtoolsProps) {
+  return <RuleDevtools {...props} title="Order routing" defaultTheme="light" />;
+}
+```
+
+| Prop           | Meaning                                                        |
+| -------------- | -------------------------------------------------------------- |
+| `rule`         | RuleType for the revision being inspected                      |
+| `input`        | Current criteria for a new live debugging session              |
+| `traces`       | Readonly ExecutionTrace array, oldest first, for this revision |
+| `title`        | Optional name in the header                                    |
+| `defaultTheme` | Initial light or dark palette, defaults to light               |
+
+Supply immutable inputs and append traces via a new bounded array. A trace number denotes its position within the supplied history. Selecting the newest trace follows incoming traces. Earlier selections remain pinned while their objects are present. Reset history and use a new React key when switching policy revisions.
+
+## Read the workspace
+
+- **Overview** reports all executions, pass rate, mean duration and the fraction of rule conditions and constraints visited at least once. The charts sample recent durations. Filtering the history leaves those totals unchanged.
+- **History** lists the newest runs first. Filter by outcome, then select a trace. On smaller screens the history scrolls horizontally.
+- **Timeline** selects the slowest check on a passing run or the first rejected check on a failed run. A rejected check inside an OR may still lead to a passing decision. Solid bars show individual checks. Striped bars show enclosing groups. The horizontal position is reconstructed from evaluation order and durations. Nested time is counted once. The estimate excludes work outside recorded steps.
+- **Replay** uses stored steps only. Play, pause, step forward or backward, scrub the slider or cycle between 1×, 2× and 0.5×. Timing is illustrative. Playback never invokes the policy.
+- **Inspector** shows the selected step, the engine explanation and decision, or the complete rule. Copy the displayed JSON using the clipboard button in a secure context. Actual and expected values appear only when recorded. Use `await engine.trace(rule, input, { includeValues: true })` with trusted data. The current input is never substituted for historical values.
+- **Graph** switches between timing for the selected run, aggregate statistics and outcome coverage. Select a visited node to inspect its step. With no history, the underlying rule graph is still available.
+- **Live debugger** evaluates the current input only after Start. Supply comma-separated breakpoint paths such as `$.conditions.and[2]`. Use Back, Next, Continue and Stop. Closing the dialog ends that debugging session. This does not undo external effects already started or append to your application's trace history.
+- **Display** toggles the palette and expanded view. Escape dismisses the active dialog or exits expanded view. Layout adapts to the containing panel width.
+
+Keep the inspector on trusted development screens. Captured values, messages, rule literals and clipboard content can contain private data. Use a sanitized revision and traces before sharing a screen or recording a demonstration.
+
+## Verify
+
+```sh
+bun run test:types
+bun run test:unit
+bun run lint
+bun run build
+bun run build:demo
+bun run preview:demo
+```
+
+The library build writes JavaScript, declarations and styles to dist. The standalone preview builds to dist-demo and is excluded from the package.
