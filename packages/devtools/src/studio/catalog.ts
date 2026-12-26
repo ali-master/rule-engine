@@ -50,6 +50,7 @@ import Distributed from "./Distributed";
 import Network from "./Network";
 import Facts from "./Facts";
 import Mocks from "./Mocks";
+import Environments from "./Environments";
 export const catalog: {
   tab: string;
   title: string;
@@ -205,3 +206,8 @@ catalog.push({
 });
 catalog.push({ title: "Fact providers", tab: "Performance", component: Facts });
 catalog.push({ title: "Fact mocking", tab: "Playground", component: Mocks });
+catalog.push({
+  title: "Environment comparison",
+  tab: "Timeline",
+  component: Environments,
+});

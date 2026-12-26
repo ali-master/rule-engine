@@ -325,3 +325,9 @@ Verify with `bun run test:unit test/plan53.test.tsx`.
 Playground → **Fact mocking**. Enter a JSON map of provider names without the @fact prefix. For example { "credit": 850 }. The isolated trace uses these fixed responses and the editable input. Missing providers produce an error instead of contacting application services.
 
 Verify with `bun run test:unit test/plan54.test.tsx`.
+
+### 55. Environment comparison
+
+Timeline → **Environment comparison**. Import trusted exported sessions from other environments or connect the local backend. For the selected rule, compare calls sharing a correlation ID or identical captured inputs across environments. Review output, revision and timing changes. Missing inputs without IDs are excluded. This does not open a staging connection.
+
+Verify with `bun run test:unit test/plan55.test.tsx`.
