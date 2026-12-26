@@ -47,6 +47,7 @@ export { useUnifiedRuleStore } from "./stores/unified-rule-store";
 // Types
 export type { FieldConfig, OperatorConfig, ThemeConfig } from "./types";
 
+export * from "./utils/authoring";
 export {
   buildJsonPath,
   buildPath,

@@ -712,3 +712,7 @@ For a headless conversion use `tableToRule(columns, [["100", "20"], ["50", "10"]
 ## Phase 13C — Rule assistant
 
 Render `<RuleAssistant rule={rule} ask={ask} onApply={setRule} />` next to the editor. Supply an immutable rule and an async ask(rule, question) callback to your authorized backend returning an answer string and optional draft in one object. Keep model credentials on the server. Each question uses the current rule. Read the proposed JSON before selecting Apply draft. New rule references invalidate old proposals. Test with `bun run test:unit tests/assistant.test.tsx`.
+
+## Phase 18A — Schema-driven fields
+
+Use `<TreeRuleBuilder fields={schemaFields(schema)} />`. Object properties become nested JSON paths. String, integer, number, boolean, object and array leaves map to field controls. String date formats use date controls. Title, description and enum options are propagated. Use resolved acyclic property schemas with simple ASCII identifiers. Resolve references and unions before calling. The adapter does not validate inputs against the schema. Run `bun run test:unit tests/authoring.test.tsx` here for the authoring helpers.
