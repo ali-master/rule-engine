@@ -47,3 +47,10 @@ and depth 1–10 are required. Passing majority leaves become AND routes.
 Ties fall back to failure. Constant or unsplittable data rejects. Use small
 samples (quadratic threshold search), hold out validation rows and review
 the draft before activation. No model or remote call is involved.
+
+## Anomaly detection
+
+`anomalies(history, observed, 0.01)` flags outcome labels whose empirical
+historical frequency is at most 1%, including unseen labels. Each flag
+includes index, label and frequency. Supply a representative nonempty baseline
+and a threshold in [0,1]. Treat flags as review candidates.

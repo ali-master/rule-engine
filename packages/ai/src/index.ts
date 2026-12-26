@@ -236,3 +236,18 @@ export function mine(rows: Sample[], depth = 3) {
   if (!conditions.length) throw new Error("No predictive passing branch");
   return validateDraft({ conditions, default: { value: false } });
 }
+
+export function anomalies(
+  history: readonly string[],
+  observed: readonly string[],
+  threshold = 0.01,
+) {
+  if (!history.length || !(threshold >= 0 && threshold <= 1))
+    throw new RangeError("Invalid baseline");
+  const counts = new Map<string, number>();
+  for (const label of history) counts.set(label, (counts.get(label) ?? 0) + 1);
+  return observed.flatMap((label, index) => {
+    const frequency = (counts.get(label) ?? 0) / history.length;
+    return frequency <= threshold ? [{ index, label, frequency }] : [];
+  });
+}
