@@ -260,6 +260,13 @@
         "rxjs": "^7.8.2",
       },
     },
+    "packages/next": {
+      "name": "@usex/rule-engine-next",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/operators": {
       "name": "@usex/rule-engine-operators",
       "version": "0.0.1",
@@ -1164,6 +1171,8 @@
     "@usex/rule-engine-mcp": ["@usex/rule-engine-mcp@workspace:packages/mcp"],
 
     "@usex/rule-engine-nestjs": ["@usex/rule-engine-nestjs@workspace:packages/nestjs"],
+
+    "@usex/rule-engine-next": ["@usex/rule-engine-next@workspace:packages/next"],
 
     "@usex/rule-engine-operators": ["@usex/rule-engine-operators@workspace:packages/operators"],
 
