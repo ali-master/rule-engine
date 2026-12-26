@@ -1,0 +1,30 @@
+{
+  "name": "@usex/rule-engine-devtools",
+  "version": "0.0.1",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "test:types": "bun check",
+    "test:unit": "vitest run",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@usex/rule-engine": "workspace:*",
+    "@usex/rule-engine-visualizer": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
