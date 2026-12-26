@@ -26,3 +26,10 @@ Keep one `const run = circuit(3, 30000)` per dependency. await run(task)
 opens after three consecutive failures. After 30 seconds one probe may run.
 Success resets failures and failure restarts cooldown. Older in-flight results
 cannot close a newly opened circuit. State is local. Inject a clock for tests.
+
+## Idempotency
+
+`const once = idempotent<number>()` shares one promise and successful result
+per operation key. Await once(key, task). Rejected calls release the key.
+Include tenant, request and operation identity. Scope the registry to a bounded
+batch and discard afterward. Across processes use downstream idempotency keys.

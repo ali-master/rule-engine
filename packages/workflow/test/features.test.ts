@@ -1,4 +1,4 @@
-import { retry, pipeline, circuit, Actions } from "../src";
+import { retry, pipeline, idempotent, circuit, Actions } from "../src";
 import { it, expect } from "vitest";
 
 it("dispatches only registered passing decisions", async () => {
@@ -79,4 +79,16 @@ it("blocks after threshold and allows one recovery probe", async () => {
   await expect(run(async () => 1)).rejects.toThrow("open");
   expect(await probe).toBe(2);
   expect(await run(async () => 3)).toBe(3);
+});
+it("coalesces concurrent calls and evicts rejected attempts", async () => {
+  const run = idempotent<number>();
+  let calls = 0;
+  const task = async () => ++calls;
+  expect(await Promise.all([run("x", task), run("x", task)])).toEqual([1, 1]);
+  await expect(
+    run("y", async () => {
+      throw new Error("retry");
+    }),
+  ).rejects.toThrow();
+  expect(await run("y", task)).toBe(2);
 });

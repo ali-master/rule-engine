@@ -86,3 +86,20 @@ export function circuit(threshold: number, cooldown: number, clock = Date.now) {
     }
   };
 }
+
+export function idempotent<T>() {
+  const entries = new Map<string, Promise<T>>();
+  return (key: string, task: Task<T>) => {
+    if (!key) throw new Error("Missing operation key");
+    const existing = entries.get(key);
+    if (existing) return existing;
+    const pending = Promise.resolve()
+      .then(task)
+      .catch((error) => {
+        entries.delete(key);
+        throw error;
+      });
+    entries.set(key, pending);
+    return pending;
+  };
+}
