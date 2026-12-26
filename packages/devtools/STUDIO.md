@@ -25,3 +25,9 @@ Verify with `bun run test:unit test/plan03.test.tsx`.
 Debugger → **Conditional watches**. Enter a constraint using a captured input path, operator and value. Arm to scan the last 50 rows and follow new inputs, even after switching views. A match triggers a notification. Disarm to remove the watch. Configuration can supply multiple constraints through watches. Runs without captured inputs are ignored.
 
 Verify with `bun run test:unit test/plan04.test.tsx`.
+
+### 5. Debug snapshots
+
+Debugger → **Debug snapshots**. Press Save snapshot on the debugger toolbar. Select a saved row here to restore its frame, speed, graph, condition and breakpoint against a copy of the captured data. Retains the latest 20 snapshots per recorder in memory. Delete copies explicitly or destroy the recorder.
+
+Verify with `bun run test:unit test/plan05.test.tsx`.

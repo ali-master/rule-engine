@@ -4,6 +4,7 @@ import Why from "./Why";
 import Fix from "./Fix";
 import Reverse from "./Reverse";
 import Watches from "./Watches";
+import Snapshots from "./Snapshots";
 export const catalog: {
   tab: string;
   title: string;
@@ -20,4 +21,9 @@ catalog.push({
   title: "Conditional watches",
   tab: "Debugger",
   component: Watches,
+});
+catalog.push({
+  title: "Debug snapshots",
+  tab: "Debugger",
+  component: Snapshots,
 });

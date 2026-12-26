@@ -1,8 +1,10 @@
+import { saveSnapshot } from "./snapshots";
+import type { Frame } from "./snapshots";
+import type { Run, Recorder } from "./runtime";
 import { Ribbon } from "./Signals";
 import { useState, useEffect, Suspense, lazy } from "react";
 import { SkipForward, SkipBack, Play, Pause, GitFork } from "lucide-react";
 import type { TraceStep } from "@usex/rule-engine";
-import type { Run } from "./runtime";
 import { Code } from "./Explorer";
 import { milliseconds, display } from "./model";
 const Graph = lazy(() => import("./Graph"));
@@ -17,14 +19,24 @@ export function stopAt(
     (when === "always" || step.isPassed === (when === "match"))
   );
 }
-export function Replay({ run, threshold }: { run: Run; threshold: number }) {
+export function Replay({
+  run,
+  threshold,
+  initial,
+  recorder,
+}: {
+  initial?: Frame;
+  recorder?: Recorder;
+  run: Run;
+  threshold: number;
+}) {
   const { steps } = run.trace;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initial?.index ?? 0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const [point, setPoint] = useState("");
-  const [when, setWhen] = useState("always");
-  const [graph, setGraph] = useState(false);
+  const [speed, setSpeed] = useState(initial?.speed ?? 1);
+  const [point, setPoint] = useState(initial?.point ?? "");
+  const [when, setWhen] = useState(initial?.when ?? "always");
+  const [graph, setGraph] = useState(initial?.graph ?? false);
   const last = steps.length - 1;
   const step = steps[index];
   useEffect(() => {
@@ -57,6 +69,15 @@ export function Replay({ run, threshold }: { run: Run; threshold: number }) {
         </small>
       </h2>
       <div className="tools">
+        {recorder && (
+          <button
+            onClick={() =>
+              saveSnapshot(recorder, { run, index, speed, point, when, graph })
+            }
+          >
+            Save snapshot
+          </button>
+        )}
         <button
           disabled={!index}
           title="Previous step"

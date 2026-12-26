@@ -559,6 +559,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                 ) : tab === "Debugger" ? (
                   selectedRun ? (
                     <Replay
+                      recorder={recorder}
                       run={selectedRun}
                       key={selectedRun.key}
                       threshold={options.performance?.slowThreshold ?? 10}
