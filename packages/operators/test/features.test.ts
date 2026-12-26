@@ -7,6 +7,7 @@ import {
   registerExtras,
   percentageOf,
   isWeekend,
+  isIpv6,
   isHoliday,
   ipInCidr,
   insidePolygon,
@@ -64,3 +65,4 @@ cases(ageBetween, "2008-05-01", "2008-05-02", {
   max: 20,
 });
 cases(ipInCidr, "10.0.0.1", "10.0.1.1", "10.0.0.0/24");
+cases(isIpv6, "2001:db8::1", "10.0.0.1");

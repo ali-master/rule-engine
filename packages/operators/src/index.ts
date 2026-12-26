@@ -171,3 +171,11 @@ export const ipInCidr = define(
     return parsed.kind() === network.kind() && parsed.match(network, bits);
   },
 );
+
+export const isIpv6 = define(
+  "is-ipv6",
+  "Accept IPv6 address strings. Omit the comparison value.",
+  z.ipv6(),
+  z.undefined(),
+  () => true,
+);
