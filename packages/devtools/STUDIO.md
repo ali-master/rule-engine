@@ -127,3 +127,9 @@ Verify with `bun run test:unit test/plan20.test.tsx`.
 Performance → **Flame explorer**. Set the start and end percentages to zoom into reconstructed trace time. Click a span to see inclusive and self time or zoom into it. Self time subtracts direct child durations once, clamped to zero for coarse clocks. Positions are inferred from postorder events.
 
 Verify with `bun run test:unit test/plan21.test.tsx`.
+
+### 22. Performance budgets
+
+Performance → **Performance budgets**. Configure performance.budgets with execution, batch and facts as numbers in milliseconds or strings like '5ms'. Each fact is compared individually. Warnings appear when a limit is exceeded. Batch timing is measured once per call. Leave a key unset to disable it.
+
+Verify with `bun run test:unit test/plan22.test.tsx`.

@@ -20,6 +20,7 @@ import Overrides from "./Overrides";
 import Components from "./Components";
 import Hidden from "./Hidden";
 import Flame from "./Flame";
+import Budgets from "./Budgets";
 export const catalog: {
   tab: string;
   title: string;
@@ -73,3 +74,8 @@ catalog.push({ title: "Live overrides", tab: "Rules", component: Overrides });
 catalog.push({ title: "Component map", tab: "Rules", component: Components });
 catalog.push({ title: "Hidden elements", tab: "Rules", component: Hidden });
 catalog.push({ title: "Flame explorer", tab: "Performance", component: Flame });
+catalog.push({
+  title: "Performance budgets",
+  tab: "Performance",
+  component: Budgets,
+});

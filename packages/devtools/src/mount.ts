@@ -1,3 +1,4 @@
+import { budgetPlugin } from "./budgets";
 import { flashPlugin } from "./flash";
 import { watches } from "./watch";
 import type { AssistantRequest } from "./Assistant";
@@ -24,7 +25,11 @@ export interface DevtoolsConfig extends RecordingOptions {
   alerts?: Parameters<typeof alerts>[0];
   appearance?: Appearance;
   tabs?: Record<string, boolean>;
-  performance?: { slowThreshold?: number; highlightSlowRules?: boolean };
+  performance?: {
+    budgets?: import("./budgets").Budgets;
+    slowThreshold?: number;
+    highlightSlowRules?: boolean;
+  };
   shortcuts?: { toggle?: string; search?: string; pause?: string };
   locale?: { dir?: "ltr" | "rtl"; messages?: Record<string, string> };
   openEditor?: (source: string) => void;
@@ -68,6 +73,9 @@ export function createDevtools(options: DevtoolsConfig = {}) {
         ? []
         : [
             watches(options.watches),
+            ...(options.performance?.budgets
+              ? [budgetPlugin(options.performance.budgets)]
+              : []),
             ...(options.inspector?.executionFlash ? [flashPlugin] : []),
             ...(options.plugins ?? []),
             ...(options.alerts ? [alerts(options.alerts)] : []),
