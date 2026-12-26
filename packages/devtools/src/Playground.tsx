@@ -62,16 +62,20 @@ export function Playground({
   runs: readonly Run[];
 }) {
   const [base, setBase] = useState(run);
-  const [raw, setRaw] = useState(json(policy.rule));
-  const [input, setInput] = useState(json(run?.resolved ?? run?.input ?? {}));
+  const [raw, setRaw] = useState(() => json(policy.rule));
+  const [input, setInput] = useState(() =>
+    json(run?.resolved ?? run?.input ?? {}),
+  );
   const [draft, setDraft] = useState<RuleType>();
   const [error, setError] = useState("");
   const [result, setResult] = useState<ExecutionTrace>();
   const [diff, setDiff] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState<Readonly<TraceStep>>();
-  const resume = useRef<(mode: "next" | "finish" | "stop") => void>(() => {});
-  useEffect(() => () => resume.current("stop"), []);
+  const resumeRef = useRef<(mode: "next" | "finish" | "stop") => void>(
+    () => {},
+  );
+  useEffect(() => () => resumeRef.current("stop"), []);
   function reset() {
     setError("");
     setResult(undefined);
@@ -96,7 +100,7 @@ export function Playground({
               setPaused(step);
               const mode = await new Promise<"next" | "finish" | "stop">(
                 (resolve) => {
-                  resume.current = resolve;
+                  resumeRef.current = resolve;
                 },
               );
               setPaused(undefined);
@@ -164,9 +168,13 @@ export function Playground({
             })}
           </pre>
           <div className="tools">
-            <button onClick={() => resume.current("next")}>Next check</button>
-            <button onClick={() => resume.current("finish")}>Continue</button>
-            <button onClick={() => resume.current("stop")}>Stop</button>
+            <button onClick={() => resumeRef.current("next")}>
+              Next check
+            </button>
+            <button onClick={() => resumeRef.current("finish")}>
+              Continue
+            </button>
+            <button onClick={() => resumeRef.current("stop")}>Stop</button>
           </div>
         </div>
       )}

@@ -89,12 +89,13 @@ export function createDevtoolsServer(options: ServerOptions) {
 export const RULE_DEVTOOLS = Symbol("RULE_DEVTOOLS");
 export class RuleDevtoolsModule {
   static register(options: ServerOptions) {
+    const createServer = () => createDevtoolsServer(options);
     return {
       module: RuleDevtoolsModule,
       providers: [
         {
           provide: RULE_DEVTOOLS,
-          useFactory: () => createDevtoolsServer(options),
+          useFactory: createServer,
         },
       ],
       exports: [RULE_DEVTOOLS],

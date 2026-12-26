@@ -27,8 +27,8 @@ export function Palette({
   context: ViewProps;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [query, set] = useState("");
-  const [index, focus] = useState(0);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(0);
   const filtered = commands
     .filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
     .slice(0, 40);
@@ -68,7 +68,7 @@ export function Palette({
         }
         if (["ArrowDown", "ArrowUp"].includes(e.key) && filtered.length) {
           e.preventDefault();
-          focus(
+          setIndex(
             (index + (e.key === "ArrowDown" ? 1 : -1) + filtered.length) %
               filtered.length,
           );
@@ -81,8 +81,8 @@ export function Palette({
           placeholder="Jump to a rule or command…"
           value={query}
           onChange={(e) => {
-            set(e.target.value);
-            focus(0);
+            setQuery(e.target.value);
+            setIndex(0);
           }}
         />
       </label>

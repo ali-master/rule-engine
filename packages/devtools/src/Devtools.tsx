@@ -56,7 +56,7 @@ function ViewOptions({
   options: readonly string[];
   onChange: (v: string) => void;
 }) {
-  const name = useId();
+  const nameId = useId();
   return (
     <div className="rd-switch re-segment" role="radiogroup" aria-label={label}>
       {options.map((option) => (
@@ -65,7 +65,7 @@ function ViewOptions({
             type="radio"
             form=""
             autoComplete="off"
-            name={name}
+            name={nameId}
             value={option}
             checked={value === option}
             onChange={() => onChange(option)}

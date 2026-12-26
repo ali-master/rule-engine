@@ -119,6 +119,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
       "Overview",
   );
 
+  const [marks, setMarks] = useState<string[]>([]);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [policyId, setPolicyId] = useState("");
   const [selected, setSelected] = useState("");
@@ -139,11 +140,11 @@ function Dock({ recorder, options, sdk }: DockProps) {
       },
     );
   }, [picking, recorder, sdk, options]);
-  const [palette, show] = useState(false);
-  const [toast, notify] = useState("");
+  const [palette, setPalette] = useState(false);
+  const [toast, setToast] = useState("");
   useEffect(() => {
     const listener = (type: string, value: string) => {
-      if (type === "notify") notify(value);
+      if (type === "notify") setToast(value);
       else {
         setOpen(true);
         setTab(value);
@@ -156,7 +157,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
   }, [sdk]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(notify, 4500, "");
+    const timer = setTimeout(setToast, 4500, "");
     return () => clearTimeout(timer);
   }, [toast]);
   const chosen = policies.find((p) => p.id === policyId);
@@ -281,7 +282,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
     const key = (e: KeyboardEvent) => {
       if (matchesKey(e, options.shortcuts?.search ?? "Mod+K")) {
         e.preventDefault();
-        show(true);
+        setPalette(true);
         return;
       }
       if (matchesKey(e, options.shortcuts?.pause ?? "Alt+P")) {
@@ -325,14 +326,14 @@ function Dock({ recorder, options, sdk }: DockProps) {
       }
     >
       {toast && (
-        <button className="toast" role="status" onClick={() => notify("")}>
+        <button className="toast" role="status" onClick={() => setToast("")}>
           {toast} ×
         </button>
       )}
       {palette && (
         <Palette
           context={context}
-          close={() => show(false)}
+          close={() => setPalette(false)}
           commands={commands}
         />
       )}
@@ -443,7 +444,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
               <button title="Inspect element" onClick={() => setPicking(true)}>
                 <Scan />
               </button>
-              <button title="Commands" onClick={() => show(true)}>
+              <button title="Commands" onClick={() => setPalette(true)}>
                 <CommandIcon />
               </button>
               <button
@@ -469,7 +470,15 @@ function Dock({ recorder, options, sdk }: DockProps) {
             </div>
           </header>
           <main>
-            <Explorer state={state} current={policy} choose={choose} />
+            <Explorer
+              pins={layout.pins}
+              stars={layout.stars}
+              setPins={(pins) => change({ pins })}
+              setStars={(stars) => change({ stars })}
+              state={state}
+              current={policy}
+              choose={choose}
+            />
             <article>
               <Boundary key={tab + policy?.revision}>
                 {tab === "Overview" && slot("widget")}
@@ -523,6 +532,8 @@ function Dock({ recorder, options, sdk }: DockProps) {
                   )
                 ) : tab === "Sessions" ? (
                   <Sessions
+                    marks={marks}
+                    setMarks={setMarks}
                     recorder={recorder}
                     runs={runs}
                     inspect={(key) => {

@@ -21,7 +21,7 @@ export function Code({
   title?: string;
 }) {
   const text = typeof value === "string" ? value : json(value);
-  const [copied, set] = useState("");
+  const [copied, setCopied] = useState("");
   return (
     <details className="code">
       <summary>
@@ -32,12 +32,12 @@ export function Code({
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
-            set("Copied");
+            setCopied("Copied");
           } catch {
-            set("Select text to copy");
+            setCopied("Select text to copy");
           }
         }}
-        onBlur={() => set("")}
+        onBlur={() => setCopied("")}
       >
         {copied ? <Check /> : <Copy />}
         {copied || "Copy"}
@@ -87,14 +87,21 @@ export function Explorer({
   state,
   current,
   choose,
+  pins,
+  stars,
+  setPins,
+  setStars,
 }: {
   state: Snapshot;
   current?: Policy;
+  pins: string[];
+  stars: string[];
+  setPins: (pins: string[]) => void;
+  setStars: (stars: string[]) => void;
   choose: (id: string) => void;
 }) {
   const [search, setSearch] = useState("");
-  const [pins, setPins] = useState<string[]>([]);
-  const [stars, setStars] = useState<string[]>([]);
+
   const { counts, list } = groups(state, search, pins, stars);
   const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((x) => x !== id) : [...list, id];

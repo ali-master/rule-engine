@@ -10,23 +10,23 @@ export default function Builder({
   rule: RuleType;
   apply: (value: RuleType) => void;
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [root, set] = useState<ShadowRoot>();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<ShadowRoot>();
   const [store] = useState(() => {
     const s = createRuleStore();
     s.getState().resetRule(structuredClone(rule));
     return s;
   });
   useLayoutEffect(() => {
-    const el = host.current!;
-    set(el.shadowRoot ?? el.attachShadow({ mode: "open" }));
+    const el = hostRef.current!;
+    setRoot(el.shadowRoot ?? el.attachShadow({ mode: "open" }));
   }, []);
   return (
     <>
       <button onClick={() => apply(store.getState().rule)}>
         Apply to draft
       </button>
-      <div ref={host} />
+      <div ref={hostRef} />
       {root &&
         createPortal(
           <>

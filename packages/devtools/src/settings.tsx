@@ -40,6 +40,8 @@ export function useLayout(options: DevtoolsConfig) {
     height: options.panel?.height ?? "48vh",
     position: options.dock?.position ?? "bottom-center",
     compact: options.appearance?.density === "compact",
+    pins: [] as string[],
+    stars: [] as string[],
     motion: options.appearance?.animations !== false,
   };
   const remember = options.panel?.rememberLayout;
@@ -49,6 +51,12 @@ export function useLayout(options: DevtoolsConfig) {
         const saved = JSON.parse(localStorage.getItem(key) ?? "null");
         if (
           saved &&
+          [saved.pins, saved.stars].every(
+            (items) =>
+              items === undefined ||
+              (Array.isArray(items) &&
+                items.every((v) => typeof v === "string")),
+          ) &&
           themes.includes(saved.theme) &&
           typeof saved.height === "string" &&
           ["bottom-center", "bottom-left", "bottom-right"].includes(

@@ -54,3 +54,42 @@ it("respects configured tabs, custom shortcuts and restores host layout", async 
   }
   expect(document.body.style.paddingBottom).toBe("");
 });
+it("remembers pins across remounts only when enabled", async () => {
+  const target = document.createElement("div");
+  document.body.append(target);
+  const config = { target, panel: { rememberLayout: true, open: true } };
+  const { policies } = await import("../examples/checkout");
+  let tools = createDevtools(config);
+  const ui = () =>
+    within(target.firstElementChild!.shadowRoot as unknown as HTMLElement);
+  const register = async () => {
+    tools.register(policies[0].rule, { id: "shipping" });
+    await tools.ready;
+    await waitFor(() => expect(ui().getByTitle("Pin shipping")).toBeTruthy());
+  };
+  try {
+    await register();
+    fireEvent.click(ui().getByTitle("Pin shipping"));
+    await waitFor(() =>
+      expect(ui().getByTitle("Pin shipping").getAttribute("aria-pressed")).toBe(
+        "true",
+      ),
+    );
+    tools.destroy();
+    tools = createDevtools(config);
+    await register();
+    expect(ui().getByTitle("Pin shipping").getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    tools.destroy();
+    tools = createDevtools({ target, panel: { open: true } });
+    await register();
+    expect(ui().getByTitle("Pin shipping").getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+  } finally {
+    tools.destroy();
+    localStorage.removeItem("usex.rules.layout.v1");
+    target.remove();
+  }
+});

@@ -113,7 +113,7 @@ const config = defineDevtoolsConfig({
 });
 ```
 
-Choose floating or overlay for the bottom sheet, push for body padding, sidebar, fullscreen, standalone, embedded with a target, popup on launcher click or headless. Popup blockers fall back to the panel. Settings optionally saves only height, position, density, theme and motion in local storage. Theme options include midnight, obsidian, graphite, aurora, glass, light, daylight, dark, auto and custom with appearance.tokens. Override translated navigation labels in locale.messages and direction in locale.dir. The system reduced-motion preference always wins.
+Choose floating or overlay for the bottom sheet, push for body padding, sidebar, fullscreen, standalone, embedded with a target, popup on launcher click or headless. Popup blockers fall back to the panel. Settings optionally saves height, position, density, theme, pinned and favorite IDs and motion in local storage. Theme options include midnight, obsidian, graphite, aurora, glass, light, daylight, dark, auto and custom with appearance.tokens. Override translated navigation labels in locale.messages and direction in locale.dir. The system reduced-motion preference always wins.
 
 ### Rule explorer
 

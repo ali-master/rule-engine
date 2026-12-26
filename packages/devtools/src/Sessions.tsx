@@ -3,18 +3,22 @@ import type { Run, Recorder } from "./runtime";
 import { maxBytes, importSession, exportSession } from "./session";
 import { Outcome } from "./Explorer";
 export function Sessions({
+  marks,
+  setMarks,
   recorder,
   runs,
   inspect,
 }: {
+  marks: string[];
+  setMarks: (values: string[]) => void;
   recorder: Recorder;
   runs: readonly Run[];
   inspect: (key: string) => void;
 }) {
-  const file = useRef<HTMLInputElement>(null);
-  const [marks, set] = useState<string[]>([]);
-  const [message, notify] = useState("");
-  const [filter, search] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [message, setMessage] = useState("");
+  const [filter, setFilter] = useState("");
   const filtered = runs.filter((r) =>
     [r.name, r.environment, r.key].some((v) =>
       v.toLowerCase().includes(filter.toLowerCase()),
@@ -30,9 +34,9 @@ export function Sessions({
       a.download = `rule-session-${Date.now()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      notify(`Exported ${data.length} executions`);
+      setMessage(`Exported ${data.length} executions`);
     } catch (e) {
-      notify(String(e));
+      setMessage(String(e));
     }
   }
   return (
@@ -46,10 +50,10 @@ export function Sessions({
         <button disabled={!marked.length} onClick={() => download(marked)}>
           Export bookmarks · {marked.length}
         </button>
-        <button onClick={() => file.current?.click()}>Import JSON</button>
+        <button onClick={() => fileRef.current?.click()}>Import JSON</button>
         <input
           hidden
-          ref={file}
+          ref={fileRef}
           type="file"
           accept=".json"
           onChange={async (e) => {
@@ -59,9 +63,9 @@ export function Sessions({
             try {
               if (f.size > maxBytes) throw new Error("Session exceeds 8 MiB");
               importSession(recorder, await f.text());
-              notify("Imported session");
+              setMessage("Imported session");
             } catch (error) {
-              notify(String(error));
+              setMessage(String(error));
             }
           }}
         />
@@ -70,7 +74,7 @@ export function Sessions({
             aria-label="Filter sessions"
             placeholder="Environment, rule or #…"
             value={filter}
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => setFilter(e.target.value)}
           />
         </label>
       </div>
@@ -83,7 +87,7 @@ export function Sessions({
             <button
               aria-pressed={marks.includes(r.key)}
               onClick={() =>
-                set(
+                setMarks(
                   marks.includes(r.key)
                     ? marks.filter((k) => r.key !== k)
                     : [...marks, r.key],
