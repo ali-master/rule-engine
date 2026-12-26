@@ -1,4 +1,11 @@
-import { ruleIndex, rete, parallel, distributed, compiledCache } from "../src";
+import {
+  ruleIndex,
+  rete,
+  parallel,
+  distributed,
+  compiledCache,
+  adaptive,
+} from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -83,4 +90,10 @@ it("versions compiled functions with bounded eviction", () => {
   expect(get("a", "1", rule)).toBe(a);
   expect(get("a", "2", rule)).not.toBe(a);
   expect(get("a", "1", rule)).not.toBe(a);
+});
+it("moves cheap rejecting predicates first without changing the rule", async () => {
+  const run = adaptive(both);
+  await run({ x: 1, y: 0 });
+  expect((await run({ x: 1, y: 1 })).steps[0].field).toBe("y");
+  expect(both.conditions.and[0]).toEqual(x);
 });

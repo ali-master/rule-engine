@@ -46,3 +46,10 @@ reject. Connection lifecycle, authorization and eviction belong to the applicati
 and serialized JSON rule. Call get(id, version, rule)(input). Access refreshes
 recency and insertion evicts the least recently used plan. Change version when
 operator semantics change. Decisions themselves are never stored.
+
+## Adaptive planning
+
+`const run = adaptive(rule)` accepts the RETE subset. Await run(input) to get
+a trace. Each call orders checks by observed failures divided by cumulative
+milliseconds plus one. Only reached terms train the next plan. Pure independent
+terms preserve pass and value. Trace order and first failure can change.

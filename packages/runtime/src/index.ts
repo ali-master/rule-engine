@@ -182,3 +182,29 @@ export function compiledCache(capacity = 100) {
     return run;
   };
 }
+
+export function adaptive(rule: RuleType) {
+  const snapshot = structuredClone(rule);
+  const terms = flat(snapshot).map((term) => ({ term, misses: 0, cost: 0 }));
+  return async (input: CriteriaObject) => {
+    const order = [...terms].sort(
+      (a, b) => b.misses / (1 + b.cost) - a.misses / (1 + a.cost),
+    );
+    const plan = {
+      ...snapshot,
+      conditions: {
+        ...(snapshot.conditions as import("@usex/rule-engine").Condition),
+        and: order.map((t) => t.term),
+      },
+    };
+    const trace = await engine.trace(plan, input);
+    let i = 0;
+    for (const step of trace.steps)
+      if (step.kind === "constraint") {
+        const record = order[i++];
+        record.cost += step.durationMs;
+        if (!step.isPassed) record.misses++;
+      }
+    return trace;
+  };
+}
