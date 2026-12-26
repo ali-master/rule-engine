@@ -13,3 +13,9 @@ Verify with `bun run test:unit test/plan01.test.tsx`.
 Playground → **Fix input**. Choose a fallback, then press Fix draft to replace the draft input with a verified candidate. The original captured row is unchanged. Review the diff, edit the draft and run again, or reset to the original.
 
 Verify with `bun run test:unit test/plan02.test.tsx`.
+
+### 3. Reverse debugging
+
+Debugger → **Reverse debugging**. Start at the final decision. Backtrack shows the preceding recorded comparison or group with its operands. Return to outcome resets the cursor. Skipped checks, expired runs and unrecorded operands cannot be recovered.
+
+Verify with `bun run test:unit test/plan03.test.tsx`.
