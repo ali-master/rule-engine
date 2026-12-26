@@ -178,7 +178,7 @@ export class RuleEngine {
     const mutatedCriteria = await this.mutator.mutate(criteria);
 
     // Evaluate the rule
-    const result = this.evaluator.evaluate(rule, mutatedCriteria);
+    const result = await this.evaluator.evaluateAsync(rule, mutatedCriteria);
 
     // Cache result if enabled
     if (this.config.enableCaching && this.cache) {

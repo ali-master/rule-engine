@@ -140,6 +140,7 @@ export interface OperatorStrategy<TField = any, TValue = any> {
    * @returns Boolean result of the evaluation
    */
   evaluate(context: OperatorContext): boolean;
+  evaluateAsync?(context: OperatorContext): Promise<boolean>;
 
   /**
    * Type guard for field value
@@ -244,3 +245,15 @@ export type OperatorFactory = () => OperatorStrategy;
  * Type for operator constructor
  */
 export type OperatorConstructor = new () => OperatorStrategy;
+
+export abstract class AsyncOperatorStrategy<
+  TField = unknown,
+  TValue = unknown,
+> extends BaseOperatorStrategy<TField, TValue> {
+  abstract evaluateAsync(context: OperatorContext): Promise<boolean>;
+  evaluate(_context: OperatorContext): never {
+    throw new TypeError(
+      "Async operators require RuleEngine.evaluate or Evaluator.evaluateAsync",
+    );
+  }
+}

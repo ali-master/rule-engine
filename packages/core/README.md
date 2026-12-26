@@ -875,3 +875,37 @@ Call `detectConflicts(rule)` from @usex/rule-engine after validating the rule. F
 A contradiction has no possible matching input. A shadowed route is contained in an earlier route. Overlap means a pair can match together, even when both return the same payload. Inspect results before changing order. Unsupported marks an unanalyzed route. An empty list is not proof of completeness.
 
 Use flat AND routes, independent field names with consistent spelling, finite numeric bounds on numeric fields and literal number, boolean or string equality. Numeric intervals use real-number semantics. Dynamic references, custom predicates, nested groups, OR and NONE are outside this analysis. It compares pairs, not unions of preceding routes. Run `bun run test:unit test/conflicts.spec.ts`.
+
+## Phase 7a — Async operators
+
+Extend AsyncOperatorStrategy and implement evaluateAsync. The registry uses the same metadata and validation as for synchronous operators.
+
+```ts
+import {
+  AsyncOperatorStrategy,
+  OperatorCategory,
+  registerCustomOperator,
+  type OperatorContext,
+  type OperatorMetadata,
+  type OperatorsType,
+} from "@usex/rule-engine";
+
+class Member extends AsyncOperatorStrategy {
+  readonly metadata: OperatorMetadata = {
+    name: "member" as OperatorsType,
+    displayName: "Member",
+    description: "Checks membership",
+    category: OperatorCategory.COMPARISON,
+    acceptedFieldTypes: ["string"],
+    expectedValueType: "void",
+    requiresValue: false,
+    example: "member",
+  };
+  async evaluateAsync({ fieldValue }: OperatorContext) {
+    return members.has(String(fieldValue));
+  }
+}
+registerCustomOperator(Member);
+```
+
+Supply your own members service and register once at startup. Reference the metadata name as the constraint operator. Await RuleEngine.evaluate or trace. Direct Evaluator users can call evaluateAsync. Synchronous evaluation throws before starting asynchronous work. Only visited checks run, sequentially in input order. Return a boolean. Rejections propagate and stop the batch. Set timeouts in your service, keep credentials outside rules and disable result caching for changing external data. Run `bun run test:unit test/async.spec.ts`.

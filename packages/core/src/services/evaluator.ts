@@ -35,6 +35,27 @@ interface Recorder {
   indexed: boolean;
 }
 
+// A single traversal supports synchronous callers and pauses only for asynchronous work.
+type Traversal<T> = Generator<
+  () => Promise<unknown>,
+  EvaluationResult<T>,
+  unknown
+>;
+function syncResult<T>(run: Traversal<T>) {
+  const step = run.next();
+  if (!step.done)
+    throw new TypeError(
+      "Async operators require RuleEngine.evaluate or Evaluator.evaluateAsync",
+    );
+  return step.value;
+}
+
+async function asyncResult<T>(run: Traversal<T>) {
+  let step = run.next();
+  while (!step.done) step = run.next(await step.value());
+  return step.value;
+}
+
 export class Evaluator<T = any> {
   private readonly discovery = new ObjectDiscovery<T>();
 
@@ -76,30 +97,44 @@ export class Evaluator<T = any> {
     if (Array.isArray(criteria)) {
       const result: Array<EvaluationResult<T>> = [];
       for (const $criteria of criteria) {
-        result.push(this.evaluateRule(conditions, $criteria, rule?.default));
+        result.push(
+          syncResult(this.evaluateRule(conditions, $criteria, rule?.default)),
+        );
       }
 
       return result;
     }
 
-    return this.evaluateRule(conditions, criteria, rule?.default);
+    return syncResult(this.evaluateRule(conditions, criteria, rule?.default));
   }
 
-  trace(
+  async evaluateAsync(rule: RuleType, criteria: Criteria) {
+    const conditions = this.discovery.getConditions(rule);
+    const run = (input: CriteriaObject) =>
+      asyncResult(this.evaluateRule(conditions, input, rule.default));
+    if (!Array.isArray(criteria)) return run(criteria);
+    const results = [];
+    for (const input of criteria) results.push(await run(input));
+    return results;
+  }
+
+  async trace(
     rule: RuleType,
     criteria: CriteriaObject,
     includeValues = false,
-  ): ExecutionTrace<T> {
+  ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
-    const result = this.evaluateRule(
-      this.discovery.getConditions(rule),
-      criteria,
-      rule.default,
-      {
-        steps,
-        includeValues,
-        indexed: Array.isArray(rule.conditions),
-      },
+    const result = await asyncResult(
+      this.evaluateRule(
+        this.discovery.getConditions(rule),
+        criteria,
+        rule.default,
+        {
+          steps,
+          includeValues,
+          indexed: Array.isArray(rule.conditions),
+        },
+      ),
     );
     return { result, steps };
   }
@@ -114,12 +149,12 @@ export class Evaluator<T = any> {
    * @param defaultResult The default result to return if no conditions pass.
    * @returns {EvaluationResult} The result of the rule evaluation.
    */
-  private evaluateRule(
+  private *evaluateRule(
     conditions: Array<Condition<T>>,
     criteria: Criteria,
     defaultResult?: EngineResult<T>,
     trace?: Recorder,
-  ): EvaluationResult<T> {
+  ): Traversal<T> {
     // We should evaluate all conditions and return the result
     // of the first condition that passes.
     let lastErrorMessage: string | undefined;
@@ -127,7 +162,7 @@ export class Evaluator<T = any> {
     let index = 0;
     for (const condition of conditions) {
       const path = trace?.indexed ? `$.conditions[${index++}]` : "$.conditions";
-      const evaluationResult = this.evaluateCondition(
+      const evaluationResult = yield* this.evaluateCondition(
         condition,
         criteria,
         trace,
@@ -179,12 +214,12 @@ export class Evaluator<T = any> {
    * @param condition The condition to evaluate.
    * @param criteria The criteria to evaluate the condition against.
    */
-  private evaluateCondition(
+  private *evaluateCondition(
     condition: Condition<T>,
     criteria: Criteria,
     trace: Recorder | undefined,
     path: string,
-  ): EvaluationResult<T> {
+  ): Traversal<T> {
     const start = trace ? performance.now() : 0;
     // The condition must have an 'any' or 'all' property.
     const conditionType = this.discovery.conditionType(condition);
@@ -225,7 +260,7 @@ export class Evaluator<T = any> {
         // If the condition type is 'or', we should return true if any of the conditions pass.
         case ConditionTypes.OR: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(
+            const evaluation = yield* this.evaluateCondition(
               node,
               criteria,
               trace,
@@ -234,7 +269,7 @@ export class Evaluator<T = any> {
             isPassed ||= evaluation.isPassed;
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(
+            const evaluation = yield* this.evaluateConstraint(
               node,
               criteria,
               trace,
@@ -253,7 +288,7 @@ export class Evaluator<T = any> {
         // If the condition type is 'and', we should return true if all the conditions pass.
         case ConditionTypes.AND: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(
+            const evaluation = yield* this.evaluateCondition(
               node,
               criteria,
               trace,
@@ -268,7 +303,7 @@ export class Evaluator<T = any> {
             }
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(
+            const evaluation = yield* this.evaluateConstraint(
               node,
               criteria,
               trace,
@@ -287,7 +322,7 @@ export class Evaluator<T = any> {
         // If the condition type is 'none', we should return true if none of the conditions pass.
         case ConditionTypes.NONE: {
           if (isCondition) {
-            const evaluation = this.evaluateCondition(
+            const evaluation = yield* this.evaluateCondition(
               node,
               criteria,
               trace,
@@ -296,7 +331,7 @@ export class Evaluator<T = any> {
             isPassed &&= !evaluation.isPassed;
           }
           if (isConstraint) {
-            const evaluation = this.evaluateConstraint(
+            const evaluation = yield* this.evaluateConstraint(
               node,
               criteria,
               trace,
@@ -334,12 +369,12 @@ export class Evaluator<T = any> {
    * @param constraint The constraint to evaluate.
    * @param criteria The criteria to evaluate the constraint with.
    */
-  private evaluateConstraint(
+  private *evaluateConstraint(
     constraint: Constraint,
     criteria: Criteria,
     trace: Recorder | undefined,
     path: string,
-  ): EvaluationResult<T> {
+  ): Traversal<T> {
     const start = trace ? performance.now() : 0;
     // Resolve field value
     const fieldValue = this.discovery.resolveProperty(
@@ -353,7 +388,7 @@ export class Evaluator<T = any> {
       criteria,
     );
 
-    const result = this.runOperator(
+    const result = yield* this.runOperator(
       constraint,
       criteria,
       fieldValue,
@@ -373,12 +408,12 @@ export class Evaluator<T = any> {
     return result;
   }
 
-  private runOperator(
+  private *runOperator(
     constraint: Constraint,
     criteria: Criteria,
     fieldValue: OperatorContext["fieldValue"],
     constraintValue: OperatorContext["constraintValue"],
-  ): EvaluationResult<T> {
+  ): Traversal<T> {
     // Get operator strategy from registry
     const operatorStrategy = operatorRegistry.get(constraint.operator);
     if (!operatorStrategy) {
@@ -410,7 +445,11 @@ export class Evaluator<T = any> {
     }
 
     // Evaluate operator
-    const isPassed = operatorStrategy.evaluate(context);
+    const isPassed = operatorStrategy.evaluateAsync
+      ? yield () => operatorStrategy.evaluateAsync!(context)
+      : operatorStrategy.evaluate(context);
+    if (typeof isPassed !== "boolean")
+      throw new TypeError("Expected a boolean operator result");
     const value = isPassed as T;
 
     // Format message if provided

@@ -17,6 +17,7 @@ export {
   type ValidationResult as OperatorValidationResult,
   type ValueType,
 } from "@root/operators/base";
+export { AsyncOperatorStrategy } from "@root/operators/base";
 // Operator System
 export {
   initializeOperators,
@@ -24,6 +25,7 @@ export {
   registerCustomOperator,
   registerCustomOperators,
 } from "@root/operators/factory";
+
 // Operator implementations
 export {
   // Comparison operators
@@ -50,11 +52,10 @@ export {
 } from "@root/operators/implementations";
 
 export { OperatorRegistry, operatorRegistry } from "@root/operators/registry";
-
 // Services
 export { ObjectDiscovery } from "@root/services";
-export { detectConflicts, type RuleConflict } from "@root/services/conflicts";
 
+export { detectConflicts, type RuleConflict } from "@root/services/conflicts";
 export { Evaluator } from "@root/services/evaluator";
 export type { ExecutionTrace, TraceStep } from "@root/services/evaluator";
 export { Introspector } from "@root/services/introspector";
