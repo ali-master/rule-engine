@@ -24,3 +24,7 @@ After saving a revision, read `await store.stage(id, version)`. Use `await store
 ## Phase 20B — Audit history
 
 Supply the authenticated actor as the fourth argument of save and rollback. Calls without it record "system". Use `await store.audit(id)` for chronological events within each numbered revision. Draft and rollback entries are committed alongside the JSON snapshot, transitions alongside their stage. Legacy bare JSON snapshots remain readable but have no creation event. Filesystem administrators can modify the log. This is not a tamper-proof ledger.
+
+## Phase 20C — Role access
+
+Wrap the store with `authorized(store, authenticatedId, roles)` inside a trusted request handler. Viewer reads snapshots and history, editor saves, rolls back and submits for review, reviewer audits and approves, publisher publishes. Roles are independent. Missing grants throw synchronously. Never pass the underlying store or choose roles from a client payload. Authentication and role assignment belong to your application.

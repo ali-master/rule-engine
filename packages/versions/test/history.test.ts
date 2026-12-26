@@ -4,7 +4,7 @@ import { rm, mkdtemp } from "node:fs/promises";
 import { Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
 import type { AuditEntry } from "../src";
-import { stageNames, RuleVersions } from "../src";
+import { stageNames, RuleVersions, authorized } from "../src";
 
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
   const root = await mkdtemp(join(tmpdir(), "versions-"));
@@ -73,4 +73,14 @@ it("ties actor, transition and rollback records to snapshots", () =>
       ["rollback", "chris", 1],
     ]);
     expect(await store.read("policy", 2)).toEqual(policy);
+  }));
+it("checks independent grants before reads, edits and publication", () =>
+  temporary(async (store) => {
+    const editor = authorized(store, "alice", ["editor"]);
+    await editor.save("policy", policy, 0);
+    expect(() => editor.read("policy", 1)).toThrow("Forbidden");
+    expect(() => editor.advance("policy", 1, "published")).toThrow("Forbidden");
+    expect(
+      await authorized(store, "bob", ["viewer"]).read("policy", 1),
+    ).toEqual(policy);
   }));

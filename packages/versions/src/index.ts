@@ -164,3 +164,48 @@ export interface AuditEntry {
   at: string;
   from?: number;
 }
+
+export type Role = "viewer" | "editor" | "reviewer" | "publisher";
+export function authorized(
+  store: RuleVersions,
+  actor: string,
+  roles: readonly Role[],
+) {
+  if (!actor.trim()) throw new Error("Missing actor");
+  const grants = new Set(roles);
+  const requireRole = (role: Role) => {
+    if (!grants.has(role)) throw new Error("Forbidden");
+  };
+  return {
+    read(id: string, version: number) {
+      requireRole("viewer");
+      return store.read(id, version);
+    },
+    history(id: string) {
+      requireRole("viewer");
+      return store.history(id);
+    },
+    audit(id: string) {
+      requireRole("reviewer");
+      return store.audit(id);
+    },
+    save(id: string, rule: RuleType, expected: number) {
+      requireRole("editor");
+      return store.save(id, rule, expected, actor);
+    },
+    rollback(id: string, target: number, expected: number) {
+      requireRole("editor");
+      return store.rollback(id, target, expected, actor);
+    },
+    advance(id: string, version: number, stage: Stage) {
+      requireRole(
+        stage === "published"
+          ? "publisher"
+          : stage === "approved"
+            ? "reviewer"
+            : "editor",
+      );
+      return store.advance(id, version, stage, actor);
+    },
+  };
+}
