@@ -22,3 +22,11 @@ normally to check remaining predicates and apply your own priority order.
 Node ESM threads and returns decisions in original order. Use cloneable records
 and built-ins. Parent operator registrations and fact providers are isolated.
 Worker errors reject the batch. Prefer large batches to amortize startup.
+
+## Browser workers
+
+In a dedicated module worker import serveWorker from
+`@usex/rule-engine-runtime/browser` and call serveWorker(self).
+From the same subpath use `await workerDecision(new Worker(url,{type:"module"}),rule,input)`.
+Each request owns a fresh worker, terminated on completion or error.
+Use trusted worker URLs and cloneable built-in rules. Validation failures reject.

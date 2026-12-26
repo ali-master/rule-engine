@@ -2,6 +2,8 @@ import { ruleIndex, rete, parallel } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
+import { workerDecision, serveWorker } from "../src/browser";
+
 const x = { field: "x", operator: Operators.Equals, value: 1 };
 const y = { ...x, field: "y" };
 const rule = { conditions: { and: [x] } };
@@ -30,4 +32,26 @@ it("runs workers and preserves input order", async () => {
     ),
   ).toEqual([true, false, true]);
   await expect(parallel(rule, [], 0)).rejects.toThrow();
+});
+it("communicates with a dedicated worker and terminates", async () => {
+  let stopped = false;
+  let worker: Worker;
+  const scope = {
+    postMessage: (data: unknown) =>
+      worker.onmessage?.({ data } as MessageEvent),
+  } as Parameters<typeof serveWorker>[0];
+  worker = {
+    terminate() {
+      stopped = true;
+    },
+    postMessage(data: unknown) {
+      scope.onmessage?.({ data } as MessageEvent);
+    },
+  } as unknown as Worker;
+  serveWorker(scope);
+  expect((await workerDecision(worker, rule, { x: 1 })).isPassed).toBe(true);
+  expect(stopped).toBe(true);
+  await expect(
+    workerDecision(worker, { conditions: {} }, {}),
+  ).rejects.toThrow();
 });
