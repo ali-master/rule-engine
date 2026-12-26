@@ -4,6 +4,7 @@ import {
   slidingWindow,
   sequence,
   pattern,
+  deduplicate,
   correlate,
   absence,
 } from "../src";
@@ -91,4 +92,13 @@ it("evaluates in order and propagates abort", async () => {
   });
   controller.abort();
   await expect(out.next()).rejects.toThrow();
+});
+it("accepts ids once per fixed interval", () => {
+  const accept = deduplicate(1);
+  expect([1, 2, 3].map((at) => accept({ ...a, at, id: "same" }))).toEqual([
+    true,
+    false,
+    true,
+  ]);
+  expect(() => accept(b)).toThrow();
 });

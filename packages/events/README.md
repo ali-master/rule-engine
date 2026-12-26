@@ -48,3 +48,10 @@ Use `for await (const row of stream(source, rule, signal))` to consume
 event and decision pairs in order. The event is the rule input. The consumer
 controls demand. Errors propagate and abort is checked between events.
 Pass the same signal to the producer to interrupt blocked reads.
+
+## Deduplication
+
+Use `const accept = deduplicate(30000)` as a predicate before processing.
+The first occurrence of a nonempty id wins. Repeats through the inclusive
+deadline return false without extending it. Entries expire on later arrivals.
+Restarting the instance resets the history.

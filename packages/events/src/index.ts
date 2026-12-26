@@ -132,3 +132,21 @@ export async function* stream(
     yield { event, decision: await run(event) };
   }
 }
+
+export function deduplicate(ms: number) {
+  duration(ms);
+  const seen = new Map<string, number>();
+  let last = -Infinity;
+  return ({ id, at }: EventData) => {
+    checkTime(at, last);
+    if (!id) throw new TypeError("Missing event id");
+    last = at;
+    for (const [key, time] of seen) {
+      if (at - time <= ms) break;
+      seen.delete(key);
+    }
+    if (seen.has(id)) return false;
+    seen.set(id, at);
+    return true;
+  };
+}
