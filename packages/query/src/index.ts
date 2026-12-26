@@ -155,3 +155,29 @@ export function elastic(rule: RuleType) {
     }),
   );
 }
+
+export function graphql(
+  rule: RuleType,
+  schema: {
+    fields: Record<string, string>;
+    operators: Record<string, string>;
+    and: string;
+    or: string;
+    not: string;
+  },
+) {
+  return convert<Filter>(
+    rule,
+    (k, i, v) => {
+      if (!Object.hasOwn(schema.fields, k) || !schema.operators[names[i]])
+        throw new Error("Missing schema mapping");
+      return {
+        [safe(schema.fields[k])]: { [safe(schema.operators[names[i]])]: v },
+      };
+    },
+    (g, parts) => {
+      const group = { [safe(g === "and" ? schema.and : schema.or)]: parts };
+      return g === "none" ? { [safe(schema.not)]: group } : group;
+    },
+  );
+}

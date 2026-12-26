@@ -1,4 +1,4 @@
-import { typeorm, sql, prisma, mongo, elastic, drizzle } from "../src";
+import { typeorm, sql, prisma, mongo, graphql, elastic, drizzle } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -68,4 +68,20 @@ it("requires a matching Elasticsearch should clause", () => {
       ],
     },
   });
+});
+it("maps GraphQL field and operator names explicitly", () => {
+  const schema = {
+    fields: { age: "years", name: "name" },
+    operators: { eq: "_eq", gt: "_gt" },
+    and: "_and",
+    or: "_or",
+    not: "_not",
+  };
+  expect(graphql(rule, schema)).toEqual({
+    _and: [
+      { years: { _gt: 18 } },
+      { _not: { _or: [{ name: { _eq: y.value } }] } },
+    ],
+  });
+  expect(() => graphql(rule, { ...schema, fields: {} })).toThrow();
 });

@@ -46,3 +46,10 @@ Use `client.search({index,query:elastic(rule)})`. Map strings to exact keyword
 fields, and order only numeric fields. The DSL uses filter, must_not and
 should with minimum_should_match set to one. Restrict mappings to required
 single-value fields.
+
+## GraphQL
+
+`graphql(rule,{fields:{age:"years"},operators:{gt:"_gt"},and:"_and",or:"_or",not:"_not"})`
+returns a filter variable. Map each used field and operator (eq, ne, gt, gte,
+lt, lte). Supply list-valued AND/OR and object-valued NOT names from your
+schema. Missing mappings reject. Send the object as a variable.
