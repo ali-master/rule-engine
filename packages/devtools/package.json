@@ -26,7 +26,8 @@
     "lucide-react": "^1.66.0",
     "zod": "^4.1.8",
     "csv-parse": "^7.0.3",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "@jridgewell/trace-mapping": "^0.3.31"
   },
   "peerDependencies": {
     "react": "^19.3.1",

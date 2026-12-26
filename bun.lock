@@ -204,6 +204,7 @@
       "name": "@usex/rule-engine-devtools",
       "version": "0.0.1",
       "dependencies": {
+        "@jridgewell/trace-mapping": "^0.3.31",
         "@usex/rule-engine": "workspace:*",
         "@usex/rule-engine-builder": "workspace:*",
         "@usex/rule-engine-testing": "workspace:*",

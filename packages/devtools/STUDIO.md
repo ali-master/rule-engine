@@ -367,3 +367,9 @@ Verify with `bun run test:unit test/plan60.test.tsx`.
 Rules → **Open in IDE**. Register a trusted source such as src/cart.ts:14:2 and set ide.root to the absolute project directory, for example /work/shop. Paths starting in / are project-relative unless already under that root. Click a link for VS Code, Cursor or WebStorm. The OS needs the matching protocol handler. Parent traversal, remote schemes and malformed paths are refused. Use openEditor for a custom integration. Imported recordings omit source.
 
 Verify with `bun run test:unit test/plan61.test.tsx`.
+
+### 62. Source mapping
+
+Rules → **Source mapping**. Set discovery.captureSource to true and supply sourceMaps keyed by the generated URL or pathname, e.g. sourceMaps: { "/app.js": mapJSON }. Maps may be JSON strings or parsed source maps. Stack frames are translated automatically using one-based display positions. A registered file (including Vite JSON globs) appears as the definition. Use openEditor to open trusted mapped locations. Maps remain local. Missing or invalid maps leave the raw frame visible. Avoid embedding production source maps.
+
+Verify with `bun run test:unit test/plan62.test.tsx`.
