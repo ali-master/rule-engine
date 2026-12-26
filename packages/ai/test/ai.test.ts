@@ -1,5 +1,10 @@
 import { it, expect } from "vitest";
-import { draftRule, describeRule, assistRule } from "../src";
+import {
+  suggestSimplification,
+  draftRule,
+  describeRule,
+  assistRule,
+} from "../src";
 import { rule, modelReturning } from "./model";
 
 it("validates bilingual drafts and refuses unknown operators", async () => {
@@ -30,4 +35,15 @@ it("validates optional editor proposals", async () => {
   await expect(
     assistRule(modelReturning('{"answer":"ok","draft":{}}'), rule, "edit"),
   ).rejects.toThrow();
+});
+it("proposes a separate validated simplification", async () => {
+  const original = {
+    conditions: { and: [...rule.conditions.and, ...rule.conditions.and] },
+  };
+  const candidate = await suggestSimplification(
+    modelReturning(JSON.stringify(rule)),
+    original,
+  );
+  expect(candidate.conditions).toEqual(rule.conditions);
+  expect(original.conditions.and).toHaveLength(2);
 });

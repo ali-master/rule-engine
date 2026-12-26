@@ -66,3 +66,16 @@ export async function assistRule(
     draft: output.draft == null ? undefined : validateDraft(output.draft),
   };
 }
+
+export async function suggestSimplification(
+  model: LanguageModel,
+  rule: RuleType,
+) {
+  const { output } = await generateText({
+    model,
+    system: `Simplify this policy by removing redundant checks. Preserve first-match order, messages, boundaries and returned values. If unsure return the original. ${format}`,
+    prompt: JSON.stringify(validateDraft(rule)),
+    output: Output.json(),
+  });
+  return validateDraft(output);
+}

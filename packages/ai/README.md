@@ -18,3 +18,7 @@ Call `await describeRule(model, rule, "Persian")` for a prose description of the
 ## C. Builder assistant
 
 On your authenticated server, call `await assistRule(model, rule, question)`. Return its answer and optional validated draft to the RuleAssistant component. Each request includes the current policy and question. Supply access controls, request limits and provider credentials on the server. No conversation or policy is persisted.
+
+## D. Simplification proposals
+
+Call `await suggestSimplification(model, rule)` for a separate, validated candidate. This is a suggestion, not an equivalence check. Compare messages, payloads and route choices using your scenario suite before applying any changes.
