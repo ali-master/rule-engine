@@ -1,0 +1,116 @@
+import { useState, useRef, useEffect } from "react";
+import { RuleEngine } from "@usex/rule-engine";
+import type { TraceStep, RuleType, CriteriaObject } from "@usex/rule-engine";
+
+export function RuleDebugger({
+  rule,
+  input,
+}: {
+  rule: RuleType;
+  input: CriteriaObject;
+}) {
+  const [steps, setSteps] = useState<Readonly<TraceStep>[]>([]);
+  const [cursor, setCursor] = useState(-1);
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const resume = useRef<((all: boolean) => void) | undefined>(undefined);
+  const session = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      session.current?.abort();
+      session.current = null;
+    },
+    [],
+  );
+  async function start() {
+    const controller = new AbortController();
+    session.current = controller;
+    setSteps([]);
+    setPending(true);
+    setCursor(-1);
+    setMessage("Running");
+    let continuing = false;
+    const history: Readonly<TraceStep>[] = [];
+    try {
+      const trace = await RuleEngine.getInstance().trace(rule, input, {
+        onStep: async (step) => {
+          controller.signal.throwIfAborted();
+          history.push(step);
+          if (continuing) return;
+          setSteps([...history]);
+          setCursor(history.length - 1);
+          setMessage("Paused");
+          await new Promise<void>((resolve, reject) => {
+            const abort = () => reject(new Error("Stopped"));
+            controller.signal.addEventListener("abort", abort, { once: true });
+            resume.current = (all) => {
+              controller.signal.removeEventListener("abort", abort);
+              continuing = all;
+              resolve();
+            };
+          });
+        },
+      });
+      if (session.current === controller) {
+        setSteps(trace.steps);
+        setCursor(trace.steps.length - 1);
+        setMessage(JSON.stringify(trace.result));
+      }
+    } catch (e) {
+      if (session.current === controller)
+        setMessage(e instanceof Error ? e.message : "Evaluation failed");
+    } finally {
+      if (session.current === controller) {
+        resume.current = undefined;
+        setPending(false);
+      }
+    }
+  }
+  function proceed(all: boolean) {
+    if (!all && cursor < steps.length - 1) {
+      setCursor(cursor + 1);
+      return;
+    }
+    const next = resume.current;
+    resume.current = undefined;
+    setMessage("Running");
+    next?.(all);
+  }
+  return (
+    <section aria-label="Rule debugger">
+      <button type="button" disabled={pending} onClick={start}>
+        Start
+      </button>
+      <button
+        type="button"
+        disabled={cursor < 1}
+        onClick={() => setCursor(cursor - 1)}
+      >
+        Back
+      </button>
+      <button
+        type="button"
+        disabled={cursor >= steps.length - 1 && message !== "Paused"}
+        onClick={() => proceed(false)}
+      >
+        Next
+      </button>
+      <button
+        type="button"
+        disabled={message !== "Paused"}
+        onClick={() => proceed(true)}
+      >
+        Continue
+      </button>
+      <button
+        type="button"
+        disabled={!pending}
+        onClick={() => session.current?.abort()}
+      >
+        Stop
+      </button>
+      <output>{message}</output>
+      <pre>{JSON.stringify(steps[cursor], null, 2)}</pre>
+    </section>
+  );
+}

@@ -983,3 +983,5 @@ Call `await engine.truth(rule, input)` to ask whether any route matches. True an
 ## Phase 16I — Activation schedule
 
 Call `await evaluateScheduled(rule, input, { enabled: true, start, end }, now)` with epoch milliseconds. The optional clock defaults to Date.now(). Start is inclusive, end exclusive and absent bounds are open. Invalid bounds throw synchronously. A disabled or inactive rule resolves to null without loading facts. Active rules return a trace including any fallback. This gates calls, it does not schedule background jobs.
+
+For interactive debugging pass an async onStep callback to trace. Execution waits for it after each recorded step. Reject to stop before further checks. Parent group durations include waiting time. Run the trace tests to verify pause and cancellation.

@@ -1,4 +1,8 @@
-import type { FactProviders, ExecutionTrace } from "@root/services/evaluator";
+import type {
+  StepHandler,
+  FactProviders,
+  ExecutionTrace,
+} from "@root/services/evaluator";
 import { Validator } from "@root/services/validator";
 import { Evaluator } from "@root/services/evaluator";
 import { Mutator } from "@root/services/mutator";
@@ -158,7 +162,7 @@ export class RuleEngine {
   async trace<T = unknown>(
     rule: RuleType,
     criteria: CriteriaObject,
-    options: { includeValues?: boolean } = {},
+    options: { includeValues?: boolean; onStep?: StepHandler } = {},
   ): Promise<ExecutionTrace<T>> {
     if (Array.isArray(criteria))
       throw new TypeError("Trace accepts a single input");
@@ -168,6 +172,7 @@ export class RuleEngine {
       await this.mutator.mutate(criteria),
       options.includeValues,
       this.config.facts,
+      options.onStep,
     );
   }
 

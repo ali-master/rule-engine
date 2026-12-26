@@ -29,7 +29,9 @@ export interface ExecutionTrace<T = unknown> {
   steps: TraceStep[];
 }
 
+export type StepHandler = (step: Readonly<TraceStep>) => Promise<void>;
 interface Recorder {
+  onStep?: StepHandler;
   steps: TraceStep[];
   includeValues: boolean;
   indexed: boolean;
@@ -253,6 +255,7 @@ export class Evaluator<T = any> {
     criteria: CriteriaObject,
     includeValues = false,
     facts?: FactProviders,
+    onStep?: StepHandler,
   ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
     const result = await asyncResult(
@@ -263,6 +266,7 @@ export class Evaluator<T = any> {
         {
           steps,
           includeValues,
+          onStep,
           indexed: Array.isArray(rule.conditions),
         },
       ),
@@ -330,6 +334,7 @@ export class Evaluator<T = any> {
       isPassed: false,
       durationMs: 0,
     });
+    if (trace?.onStep) yield () => trace.onStep!(trace.steps.at(-1)!);
     const message =
       lastErrorMessage || (defaultResult as EvaluationResult)?.message;
     // If no conditions pass, we should return the default result of
@@ -495,6 +500,7 @@ export class Evaluator<T = any> {
       isPassed,
       durationMs: performance.now() - start,
     });
+    if (trace?.onStep) yield () => trace.onStep!(trace.steps.at(-1)!);
     return {
       message,
       value,
@@ -544,6 +550,7 @@ export class Evaluator<T = any> {
         ? { actual: fieldValue, expected: constraintValue }
         : {}),
     });
+    if (trace?.onStep) yield () => trace.onStep!(trace.steps.at(-1)!);
     return result;
   }
 

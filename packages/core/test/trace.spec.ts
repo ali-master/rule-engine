@@ -71,3 +71,42 @@ it("validates and traces values after mutations", async () => {
     engine.clearMutations();
   }
 });
+it("waits at a step before running subsequent checks and allows cancellation", async () => {
+  const paths: string[] = [];
+  let resume!: () => void;
+  const pause = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  let ready!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    ready = resolve;
+  });
+  const run = engine.trace(
+    rule,
+    { score: 20, limit: 10 },
+    {
+      onStep: async (step) => {
+        paths.push(step.path);
+        if (paths.length === 1) {
+          ready();
+          await pause;
+        }
+      },
+    },
+  );
+  await waiting;
+  expect(paths).toHaveLength(1);
+  resume();
+  expect((await run).steps.map((step) => step.path)).toEqual(paths);
+  await expect(
+    engine.trace(
+      rule,
+      { score: 1, limit: 10 },
+      {
+        onStep: async () => {
+          throw new Error("cancel");
+        },
+      },
+    ),
+  ).rejects.toThrow("cancel");
+});

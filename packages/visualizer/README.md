@@ -141,3 +141,7 @@ import { FlowEditor } from "@usex/rule-engine-visualizer";
 Start with a valid JSON policy. Select a check to edit its JSON, replace the node or move a list item earlier or later. To append, choose Edit routes or select a group array in JSON structure. Replace the text with one child object and click Append JSON as child. Remove deletes one selected list element. Cancel leaves the policy alone. Changes reset the graph view. Removing a check or reordering routes can change outcomes. Retest before saving.
 
 The controlled editor emits a new validated rule. It has no persistence. Use `editNode(rule, "$.conditions.and[0]", "replace", comparison)` for the same operation outside React. Valid actions are replace, append, remove, earlier and later. Invalid paths or structures throw. Use the read-only RuleVisualizer for viewing only. Run `bun run test:unit tests/editor.test.ts`.
+
+## Phase 17A — Step debugger
+
+Render `<RuleDebugger rule={rule} input={input} />` with a stable JSON snapshot. Start runs one input. Each completed check, group and fallback pauses execution. Next advances, Back inspects history without undoing effects, Continue skips remaining pauses and Stop requests cancellation at the next step. In-flight external work cannot be undone. Unmounting releases a paused run. Output is visible to the viewer. Use uninterrupted traces for timing measurements. The pause, resume and rejection tests are in core/test/trace.spec.ts.
