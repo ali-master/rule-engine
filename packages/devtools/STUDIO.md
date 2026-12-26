@@ -379,3 +379,9 @@ Verify with `bun run test:unit test/plan62.test.tsx`.
 Debugger → **Rule console**. Type rules.list(), rules.inspect("id"), rules.explain("id"), rules.profile("id") or rules.compare("revisionA","revisionB"). Use a suggestion or Tab to complete a prefix, Enter to submit and Up/Down to revisit the last 30 local commands. Compare uses the latest buffered run for each revision. Profile aggregates retained calls. The parser accepts JSON strings and read-only commands only.
 
 Verify with `bun run test:unit test/plan63.test.tsx`.
+
+### 64. Decision query
+
+Timeline → **Decision query**. Use duration > 5ms AND status = failed or combine clauses with spaces. Supported keys are id, name, environment, group, cache, field, operator, status (passed, failed, error), has:error and duration. Quote names containing spaces. Use : for case-insensitive substring matching, = or != for exact comparisons and numeric operators for milliseconds. Click one of the newest 200 hits to inspect it.
+
+Verify with `bun run test:unit test/plan64.test.tsx`.
