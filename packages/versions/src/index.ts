@@ -16,6 +16,8 @@ import type { KeyObject } from "node:crypto";
 import { trace, SpanStatusCode } from "@opentelemetry/api";
 import type { Tracer } from "@opentelemetry/api";
 
+import type { Octokit } from "@octokit/rest";
+
 function revision(value: number) {
   if (!Number.isSafeInteger(value) || value < 1)
     throw new RangeError("Invalid version");
@@ -321,4 +323,52 @@ export function redactTrace(run: ExecutionTrace) {
       durationMs,
     })),
   };
+}
+export async function proposePolicy(
+  client: Pick<Octokit, "rest">,
+  config: {
+    owner: string;
+    repo: string;
+    base: string;
+    id: string;
+    version: number;
+  },
+  rule: RuleType,
+) {
+  const { owner, repo, base, id, version } = config;
+  if (!/^[\w-]{1,100}$/.test(id)) throw new Error("Invalid policy id");
+  const path = `policies/${id}/v${revision(version)}.rule.json`;
+  const content = Buffer.from(
+    `${JSON.stringify(checked(rule), null, 2)}\n`,
+  ).toString("base64");
+  const branch = `policy/${id}-${version}-${randomUUID()}`;
+  const title = `feat(policy): propose ${id} v${version}`;
+  const ref = await client.rest.git.getRef({
+    owner,
+    repo,
+    ref: `heads/${base}`,
+  });
+  await client.rest.git.createRef({
+    owner,
+    repo,
+    ref: `refs/heads/${branch}`,
+    sha: ref.data.object.sha,
+  });
+  await client.rest.repos.createOrUpdateFileContents({
+    owner,
+    repo,
+    path,
+    branch,
+    content,
+    message: title,
+  });
+  const pr = await client.rest.pulls.create({
+    owner,
+    repo,
+    head: branch,
+    base,
+    title,
+    draft: true,
+  });
+  return pr.data.html_url;
 }

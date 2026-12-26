@@ -12,6 +12,7 @@ import {
   RuleVersions,
   rollout,
   redactTrace,
+  proposePolicy,
   observeDecision,
   experiment,
   environmentStore,
@@ -182,4 +183,35 @@ it("drops sensitive messages, field names, payloads and values", async () => {
   );
   expect(JSON.stringify(redactTrace(run))).not.toContain("secret");
   expect(run.result.value).toBe("secret");
+});
+it("proposes validated immutable revisions via a draft pull request", async () => {
+  const git = {
+    getRef: vi.fn(async () => ({ data: { object: { sha: "base" } } })),
+    createRef: vi.fn(),
+  };
+  const repos = { createOrUpdateFileContents: vi.fn() };
+  const pulls = {
+    create: vi.fn(async () => ({ data: { html_url: "draft" } })),
+  };
+  const client = { rest: { git, repos, pulls } } as unknown as Parameters<
+    typeof proposePolicy
+  >[0];
+  const config = { owner: "o", repo: "r", base: "main", id: "age", version: 1 };
+  await expect(
+    proposePolicy(client, config, { conditions: {} }),
+  ).rejects.toThrow();
+  expect(git.getRef).not.toHaveBeenCalled();
+  expect(
+    await proposePolicy(client, config, {
+      conditions: {
+        and: [{ field: "x", operator: Operators.Equals, value: 1 }],
+      },
+    }),
+  ).toBe("draft");
+  expect(repos.createOrUpdateFileContents).toHaveBeenCalledWith(
+    expect.objectContaining({ path: "policies/age/v1.rule.json" }),
+  );
+  expect(pulls.create).toHaveBeenCalledWith(
+    expect.objectContaining({ draft: true, base: "main" }),
+  );
 });

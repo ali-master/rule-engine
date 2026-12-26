@@ -56,3 +56,12 @@ Configure an OpenTelemetry provider in your host and call `await observeDecision
 ## Phase 20J — Trace redaction
 
 Pass genuine core traces through `redactTrace(run)` before sending to diagnostic logs. The returned object retains only the match flag and step kind, structural path, pass flag and duration. It drops fields, operators, actual and expected values, messages and output payloads. Treat decisions and timing as potentially sensitive metadata. Never log the original alongside it.
+
+## GitOps proposals
+
+`await proposePolicy(octokit,{owner,repo,base:"main",id:"access",version:2},rule)`
+validates the rule, branches from the selected head, creates an immutable
+policies/access/v2.rule.json and opens a draft GitHub PR. Returns its URL.
+Use a trusted repository configuration, an authenticated Octokit client and
+explicit write authorization. It never merges. Existing paths conflict.
+API failures propagate and may leave a branch to inspect before retrying.
