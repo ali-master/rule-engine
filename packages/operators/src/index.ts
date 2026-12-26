@@ -130,3 +130,11 @@ export const isHoliday = define(
   z.array(day),
   (date, holidays) => holidays.includes(date),
 );
+
+export const withinLast = define(
+  "within-last",
+  "Check a timestamp in epoch milliseconds within (now − duration, now].",
+  z.number(),
+  z.object({ now: z.number(), duration: z.number().positive() }),
+  (t, v) => t > v.now - v.duration && t <= v.now,
+);
