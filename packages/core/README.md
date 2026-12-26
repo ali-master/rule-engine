@@ -1010,3 +1010,7 @@ marks reused comparisons with `reused: true`. Both resolved operands must match.
 Only built-in scalar equality and ordering checks without custom messages qualify.
 Facts, mutations and other operators still run when reached. Each session retains the
 latest eligible operand pair per visited path. Discard it to release data or change policy.
+
+### Evaluation diagnostics
+
+Use `const stop = observeEvaluations(event => { /* handle synchronously */ })` during development and call `stop()` on teardown. Start, complete and error events share an ID. The callback has trusted access to the original objects, including inputs, rules and outputs. Treat them as read-only, sanitize before retaining, and avoid reentering the engine. A cache hit has no steps. A batch has one steps array per evaluated input. Compiled plans, trace, capture, incremental, truth and matches are observed without rerunning operators. Truth uses three-valued logic and reports the result without a condition trace. No UI dependency is required. Run `bun run test:unit test/diagnostics.spec.ts`.

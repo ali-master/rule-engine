@@ -1,3 +1,8 @@
+export {
+  type EvaluationEvent,
+  type EvaluationMode,
+  observeEvaluations,
+} from "./services/diagnostics";
 // Enums
 export * from "@root/enums";
 // Explicit re-export for better TypeScript support
@@ -18,6 +23,7 @@ export {
   type ValueType,
 } from "@root/operators/base";
 export { AsyncOperatorStrategy } from "@root/operators/base";
+
 // Operator System
 export {
   initializeOperators,
@@ -50,11 +56,10 @@ export {
   StartsWithOperator,
   StringLengthOperator,
 } from "@root/operators/implementations";
-
 export { OperatorRegistry, operatorRegistry } from "@root/operators/registry";
+
 // Services
 export { ObjectDiscovery } from "@root/services";
-
 export { detectConflicts, type RuleConflict } from "@root/services/conflicts";
 export { Evaluator } from "@root/services/evaluator";
 export type { ExecutionTrace, TraceStep } from "@root/services/evaluator";

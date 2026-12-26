@@ -1,3 +1,4 @@
+import type { Observation } from "./diagnostics";
 import { isComparison } from "./comparable";
 import { ObjectDiscovery } from "@root/services/object-discovery";
 import { operatorRegistry } from "@root/operators/registry";
@@ -82,6 +83,7 @@ async function asyncResult<T, R>(
   run: Traversal<T, R>,
   input: CriteriaObject,
   facts?: FactProviders,
+  observation?: Observation,
 ) {
   let values: Map<string, unknown> | undefined;
   let step = run.next();
@@ -95,8 +97,18 @@ async function asyncResult<T, R>(
       )
         throw new Error(`Unknown fact: ${request}`);
       values ??= new Map();
-      if (!values.has(request))
-        values.set(request, await facts[request](input));
+      if (!values.has(request)) {
+        const started = observation ? performance.now() : 0;
+        try {
+          values.set(request, await facts[request](input));
+        } finally {
+          observation?.event.facts.push({
+            name: request,
+            durationMs: performance.now() - started,
+            index: Math.max(0, observation.event.steps.length - 1),
+          });
+        }
+      }
       step = run.next(values.get(request));
     } else step = run.next(await request());
   }
@@ -124,11 +136,17 @@ export class Evaluator<T = any> {
     conditions.forEach(visit);
     const evaluator = new Evaluator<T>();
     evaluator.plan = plan;
-    return (input: CriteriaObject) =>
+    return (input: CriteriaObject, observation?: Observation) =>
       asyncResult(
-        evaluator.evaluateRule(conditions, input, rule.default),
+        evaluator.evaluateRule(
+          conditions,
+          input,
+          rule.default,
+          observation?.record(rule),
+        ),
         input,
         facts,
+        observation,
       );
   }
 
@@ -199,13 +217,20 @@ export class Evaluator<T = any> {
     rule: RuleType,
     criteria: Criteria,
     facts?: FactProviders,
+    observation?: Observation,
   ) {
     const conditions = this.discovery.getConditions(rule);
     const run = (input: CriteriaObject) =>
       asyncResult(
-        this.evaluateRule(conditions, input, rule.default),
+        this.evaluateRule(
+          conditions,
+          input,
+          rule.default,
+          observation?.record(rule),
+        ),
         input,
         facts,
+        observation,
       );
     if (!Array.isArray(criteria)) return run(criteria);
     const results = [];
@@ -213,11 +238,17 @@ export class Evaluator<T = any> {
     return results;
   }
 
-  truth(rule: RuleType, input: CriteriaObject, facts?: FactProviders) {
+  truth(
+    rule: RuleType,
+    input: CriteriaObject,
+    facts?: FactProviders,
+    observation?: Observation,
+  ) {
     return asyncResult(
       this.truthNode({ or: this.discovery.getConditions(rule) }, input),
       input,
       facts,
+      observation,
     );
   }
 
@@ -257,6 +288,7 @@ export class Evaluator<T = any> {
     rule: RuleType,
     criteria: CriteriaObject,
     facts?: FactProviders,
+    observation?: Observation,
   ) {
     const matches: EvaluationResult<T>[] = [];
     const fallback = await asyncResult(
@@ -264,11 +296,12 @@ export class Evaluator<T = any> {
         this.discovery.getConditions(rule),
         criteria,
         rule.default,
-        undefined,
+        observation?.record(rule),
         matches,
       ),
       criteria,
       facts,
+      observation,
     );
     return { matches, fallback };
   }
@@ -302,8 +335,10 @@ export class Evaluator<T = any> {
     onStep?: StepHandler,
     capture?: RecordedCheck[],
     memo?: ComparisonMemo,
+    observation?: Observation,
   ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
+    observation?.record(rule, steps);
     const result = await asyncResult(
       this.evaluateRule(
         this.discovery.getConditions(rule),
@@ -320,6 +355,7 @@ export class Evaluator<T = any> {
       ),
       criteria,
       facts,
+      observation,
     );
     return { result, steps };
   }

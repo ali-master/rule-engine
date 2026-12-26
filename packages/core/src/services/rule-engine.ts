@@ -1,3 +1,5 @@
+import { beginEvaluation } from "./diagnostics";
+import type { Observation } from "./diagnostics";
 import type {
   StepHandler,
   FactProviders,
@@ -121,27 +123,62 @@ export class RuleEngine {
     }
   }
 
+  private async resolveInput<I extends Criteria>(input: I, obs: Observation) {
+    const start = performance.now();
+    try {
+      const resolved = await this.mutator.mutate(input);
+      obs.event.resolved = resolved;
+      return resolved as I;
+    } finally {
+      obs.event.mutationMs = performance.now() - start;
+    }
+  }
+
   compile<T = unknown>(rule: RuleType<T>) {
     const snapshot = structuredClone(rule);
     const validation = this.validator.validate(snapshot);
     if (!validation.isValid) throw validation;
     const run = this.evaluator.compile(snapshot, this.config.facts);
     return async (input: CriteriaObject): Promise<EvaluationResult<T>> => {
-      if (Array.isArray(input))
-        throw new TypeError("Compiled rules accept a single input");
-      const result = await run(await this.mutator.mutate(input));
-      return structuredClone(result);
+      const obs = beginEvaluation(this, "compiled", snapshot, input);
+      try {
+        if (Array.isArray(input))
+          throw new TypeError("Compiled rules accept a single input");
+        const result = await run(
+          await (obs
+            ? this.resolveInput(input, obs)
+            : this.mutator.mutate(input)),
+          obs,
+        );
+        const output = structuredClone(result);
+        obs?.finish(output);
+        return output;
+      } catch (error) {
+        obs?.fail(error);
+        throw error;
+      }
     };
   }
 
   async truth(rule: RuleType, input: CriteriaObject): Promise<boolean | null> {
-    if (Array.isArray(input)) throw new TypeError("Expected one input");
-    this.assertValid(rule);
-    return this.evaluator.truth(
-      rule,
-      await this.mutator.mutate(input),
-      this.config.facts,
-    );
+    const obs = beginEvaluation(this, "truth", rule, input);
+    try {
+      if (Array.isArray(input)) throw new TypeError("Expected one input");
+      this.assertValid(rule);
+      const outcome = await this.evaluator.truth(
+        rule,
+        await (obs
+          ? this.resolveInput(input, obs)
+          : this.mutator.mutate(input)),
+        this.config.facts,
+        obs,
+      );
+      obs?.finish(outcome);
+      return outcome;
+    } catch (error) {
+      obs?.fail(error);
+      throw error;
+    }
   }
 
   async matches<T>(
@@ -151,34 +188,63 @@ export class RuleEngine {
     matches: EvaluationResult<T>[];
     fallback: EvaluationResult<T>;
   }> {
-    if (Array.isArray(input)) throw new TypeError("Expected one input");
-    this.assertValid(rule);
-    return this.evaluator.matches(
-      rule,
-      await this.mutator.mutate(input),
-      this.config.facts,
-    );
+    const obs = beginEvaluation(this, "matches", rule, input);
+    try {
+      if (Array.isArray(input)) throw new TypeError("Expected one input");
+      this.assertValid(rule);
+      const outcome = await this.evaluator.matches(
+        rule,
+        await (obs
+          ? this.resolveInput(input, obs)
+          : this.mutator.mutate(input)),
+        this.config.facts,
+        obs,
+      );
+      obs?.finish(outcome);
+      return outcome;
+    } catch (error) {
+      obs?.fail(error);
+      throw error;
+    }
   }
 
   async capture(
     rule: RuleType,
     input: CriteriaObject,
   ): Promise<DecisionRecord> {
-    if (Array.isArray(input)) throw new TypeError("Expected one input");
-    this.assertValid(rule);
-    const snapshot = structuredClone({ rule, input });
-    const at = Date.now();
-    const resolved = await this.mutator.mutate(structuredClone(input));
-    const checks: DecisionRecord["checks"] = [];
-    const trace = await this.evaluator.trace(
-      snapshot.rule,
-      resolved,
-      true,
-      this.config.facts,
-      undefined,
-      checks,
-    );
-    return structuredClone({ ...snapshot, at, resolved, checks, trace });
+    const obs = beginEvaluation(this, "capture", rule, input);
+    try {
+      if (Array.isArray(input)) throw new TypeError("Expected one input");
+      this.assertValid(rule);
+      const snapshot = structuredClone({ rule, input });
+      const at = Date.now();
+      const resolved = await (obs
+        ? this.resolveInput(structuredClone(input), obs)
+        : this.mutator.mutate(structuredClone(input)));
+      const checks: DecisionRecord["checks"] = [];
+      const trace = await this.evaluator.trace(
+        snapshot.rule,
+        resolved,
+        true,
+        this.config.facts,
+        undefined,
+        checks,
+        undefined,
+        obs,
+      );
+      const output = structuredClone({
+        ...snapshot,
+        at,
+        resolved,
+        checks,
+        trace,
+      });
+      obs?.finish(output);
+      return output;
+    } catch (error) {
+      obs?.fail(error);
+      throw error;
+    }
   }
   reconstruct(record: DecisionRecord) {
     this.assertValid(record.rule);
@@ -190,16 +256,27 @@ export class RuleEngine {
     const snapshot = structuredClone(rule);
     const memo: import("./evaluator").ComparisonMemo = new Map();
     return async (input: CriteriaObject) => {
-      if (Array.isArray(input)) throw new TypeError("Expected one input");
-      return this.evaluator.trace(
-        snapshot,
-        await this.mutator.mutate(input),
-        false,
-        this.config.facts,
-        undefined,
-        undefined,
-        memo,
-      );
+      const obs = beginEvaluation(this, "incremental", snapshot, input);
+      try {
+        if (Array.isArray(input)) throw new TypeError("Expected one input");
+        const outcome = await this.evaluator.trace(
+          snapshot,
+          await (obs
+            ? this.resolveInput(input, obs)
+            : this.mutator.mutate(input)),
+          false,
+          this.config.facts,
+          undefined,
+          undefined,
+          memo,
+          obs,
+        );
+        obs?.finish(outcome);
+        return outcome;
+      } catch (error) {
+        obs?.fail(error);
+        throw error;
+      }
     };
   }
   async trace<T = unknown>(
@@ -207,16 +284,29 @@ export class RuleEngine {
     criteria: CriteriaObject,
     options: { includeValues?: boolean; onStep?: StepHandler } = {},
   ): Promise<ExecutionTrace<T>> {
-    if (Array.isArray(criteria))
-      throw new TypeError("Trace accepts a single input");
-    this.assertValid(rule);
-    return this.evaluator.trace(
-      rule,
-      await this.mutator.mutate(criteria),
-      options.includeValues,
-      this.config.facts,
-      options.onStep,
-    );
+    const obs = beginEvaluation(this, "trace", rule, criteria);
+    try {
+      if (Array.isArray(criteria))
+        throw new TypeError("Trace accepts a single input");
+      this.assertValid(rule);
+      const outcome = await this.evaluator.trace(
+        rule,
+        await (obs
+          ? this.resolveInput(criteria, obs)
+          : this.mutator.mutate(criteria)),
+        options.includeValues,
+        this.config.facts,
+        options.onStep,
+        undefined,
+        undefined,
+        obs,
+      );
+      obs?.finish(outcome);
+      return outcome;
+    } catch (error) {
+      obs?.fail(error);
+      throw error;
+    }
   }
 
   /**
@@ -254,41 +344,55 @@ export class RuleEngine {
     criteria: Criteria,
     trustRule?: boolean,
   ): Promise<EvaluationResult<T> | Array<EvaluationResult<T>>> {
-    this.assertValid(rule, trustRule);
-    // Check cache if enabled
-    if (!this.config.facts && this.config.enableCaching && this.cache) {
-      const cacheKey = this.getCacheKey(rule, criteria);
-      if (this.cache.has(cacheKey)) {
-        return this.cache.get(cacheKey);
+    const obs = beginEvaluation(this, "evaluate", rule, criteria);
+    try {
+      this.assertValid(rule, trustRule);
+      // Check cache if enabled
+      if (!this.config.facts && this.config.enableCaching && this.cache) {
+        const cacheKey = this.getCacheKey(rule, criteria);
+        if (obs) obs.event.cache = "miss";
+        if (this.cache.has(cacheKey)) {
+          if (obs) obs.event.cache = "hit";
+          const cached = this.cache.get(cacheKey);
+          obs?.finish(cached);
+          return cached;
+        }
       }
-    }
 
-    // Apply mutations if any
-    const mutatedCriteria = await this.mutator.mutate(criteria);
+      // Apply mutations if any
+      const mutatedCriteria = await (obs
+        ? this.resolveInput(criteria, obs)
+        : this.mutator.mutate(criteria));
 
-    // Evaluate the rule
-    const result = await this.evaluator.evaluateAsync(
-      rule,
-      mutatedCriteria,
-      this.config.facts,
-    );
+      // Evaluate the rule
+      const result = await this.evaluator.evaluateAsync(
+        rule,
+        mutatedCriteria,
+        this.config.facts,
+        obs,
+      );
 
-    // Cache result if enabled
-    if (!this.config.facts && this.config.enableCaching && this.cache) {
-      const cacheKey = this.getCacheKey(rule, criteria);
-      this.cache.set(cacheKey, result);
+      // Cache result if enabled
+      if (!this.config.facts && this.config.enableCaching && this.cache) {
+        const cacheKey = this.getCacheKey(rule, criteria);
+        this.cache.set(cacheKey, result);
 
-      // Manage cache size
-      if (
-        this.config.maxCacheSize &&
-        this.cache.size > this.config.maxCacheSize
-      ) {
-        const firstKey = this.cache.keys().next().value;
-        this.cache.delete(firstKey!);
+        // Manage cache size
+        if (
+          this.config.maxCacheSize &&
+          this.cache.size > this.config.maxCacheSize
+        ) {
+          const firstKey = this.cache.keys().next().value;
+          this.cache.delete(firstKey!);
+        }
       }
-    }
 
-    return result;
+      obs?.finish(result);
+      return result;
+    } catch (error) {
+      obs?.fail(error);
+      throw error;
+    }
   }
 
   /**
