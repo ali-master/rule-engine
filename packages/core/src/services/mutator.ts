@@ -1,6 +1,6 @@
+import { sha256 } from "js-sha256";
 // Utilities
 import { clone } from "@root/utils";
-import { createHash } from "node:crypto";
 import { EventEmitter } from "eventemitter3";
 import { Logger } from "@root/services/logger";
 import { ObjectDiscovery } from "@root/services/object-discovery";
@@ -230,7 +230,7 @@ export class Mutator {
     const value = this.discovery.resolveProperty(mutationKey, criteria);
 
     // Create a cache key
-    const cacheKey = `${mutationKey}${createHash("sha256").update(value.toString()).digest("hex")}`;
+    const cacheKey = mutationKey + sha256(value.toString());
 
     // If the mutation has already been executed, return the cached result.
     if (this.cache.has(cacheKey)) {
