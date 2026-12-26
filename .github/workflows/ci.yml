@@ -29,6 +29,9 @@ jobs:
       - name: 🛠 Build project
         run: bun run build
 
+      - name: Validate policy files
+        run: bun packages/policy/src/check.ts
+
       - name: Check formatting
         run: bun run format:check
 
