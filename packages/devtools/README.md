@@ -71,3 +71,9 @@ The library build writes JavaScript, declarations and styles to dist. The standa
 ### Keyboard selection
 
 Use Tab to reach the selected view and the arrow keys to switch between Timeline and Graph. The separate graph mode group controls Timing, Statistics and Coverage. The history filter keeps its native select behavior and uses an animated picker on supporting browsers. The operating system's reduced motion preference disables movement in these controls.
+
+## Automatic discovery
+
+Call `const recorder = createRecorder()` once before the first application evaluation, then subscribe with `recorder.subscribe(() => render(recorder.getSnapshot()))`. Call the returned unsubscribe function and `recorder.destroy()` at teardown. Use `recorder.register(rule, {id: "checkout", name: "Checkout", group: "Store"})` for named, unexecuted rules. Reusing the same registered object preserves its ID across revisions. Unnamed rules group by content fingerprint. Use one shared copy of core. Cache hits have no fictional steps. Each batch row carries the total call duration and a batch index.
+
+Inputs and returned values are off by default. Rule definitions still contain literals. Configure `privacy.redact` with sensitive field names or dot paths. Use synthetic data when enabling `recording.captureInputs`, `recording.captureOutputs` or `discovery.captureSource`. Bound history with `recording.maxExecutions` and sample with `recording.sampleRate` (0–1). Pause drops in-flight records. Clear removes runs. Run `bun run test:unit test/runtime.test.ts` after rebuilding core.

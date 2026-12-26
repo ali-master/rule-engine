@@ -1,0 +1,364 @@
+import { observeEvaluations } from "@usex/rule-engine";
+import type {
+  TraceStep,
+  RuleType,
+  ExecutionTrace,
+  EvaluationResult,
+  EvaluationEvent,
+  CriteriaObject,
+} from "@usex/rule-engine";
+
+export interface RecordingOptions {
+  enabled?: boolean;
+  environment?: string;
+  discovery?: {
+    automatic?: boolean;
+    includeCompiled?: boolean;
+    includeFacts?: boolean;
+    includeMutations?: boolean;
+    captureSource?: boolean;
+  };
+  recording?: {
+    enabled?: boolean;
+    maxExecutions?: number;
+    captureInputs?: boolean;
+    captureOutputs?: boolean;
+    sampleRate?: number;
+  };
+  privacy?: { redact?: readonly string[] };
+}
+export interface Policy {
+  id: string;
+  name: string;
+  group: string;
+  revision: string;
+  rule: RuleType;
+}
+export interface Run extends Policy {
+  key: string;
+  at: number;
+  mode: EvaluationEvent["mode"];
+  instance: number;
+  environment: string;
+  duration: number;
+  mutationMs: number;
+  cache: EvaluationEvent["cache"];
+  facts: EvaluationEvent["facts"];
+  trace: ExecutionTrace;
+  input?: CriteriaObject;
+  resolved?: CriteriaObject;
+  error?: string;
+  source?: string;
+  stack?: string;
+  batch?: { id: number; index: number; size: number };
+}
+export interface Registration {
+  id: string;
+  name?: string;
+  group?: string;
+  source?: string;
+}
+export interface Snapshot {
+  runs: readonly Run[];
+  policies: readonly Policy[];
+  active: number;
+  paused: boolean;
+}
+const defaults = [
+  "password",
+  "token",
+  "authorization",
+  "creditcard",
+  "cookie",
+  "secret",
+  "apikey",
+  "access_token",
+  "set-cookie",
+  "api_key",
+];
+export function sanitize<T>(value: T, redact: readonly string[] = []): T {
+  const keys = new Set(
+    [...defaults, ...redact].map((k) => k.toLowerCase().replace(/^\$\./, "")),
+  );
+  const seen = new WeakSet();
+  function copy(item: unknown, path: string, depth: number): unknown {
+    if (item === null || typeof item !== "object")
+      return typeof item === "bigint"
+        ? String(item)
+        : typeof item === "function" || typeof item === "symbol"
+          ? undefined
+          : item;
+    if (depth > 64 || seen.has(item)) return "[Circular]";
+    seen.add(item);
+    const out = Array.isArray(item)
+      ? item.map((v) => copy(v, path, depth + 1))
+      : Object.fromEntries(
+          Object.keys(item).map((k) => {
+            const key = k.toLowerCase();
+            const full = path ? `${path}.${key}` : key;
+            const field = Object.getOwnPropertyDescriptor(item, "field")?.value;
+            const sensitive =
+              typeof field === "string" &&
+              [field.replace(/^\$\./, ""), field.split(".").pop()!].some((v) =>
+                keys.has(v.toLowerCase()),
+              );
+            const mask =
+              keys.has(key) ||
+              keys.has(full) ||
+              (sensitive && ["value", "actual", "expected"].includes(key));
+            return [
+              k,
+              mask
+                ? "[Redacted]"
+                : copy(
+                    Object.getOwnPropertyDescriptor(item, k)?.value,
+                    full,
+                    depth + 1,
+                  ),
+            ];
+          }),
+        );
+    seen.delete(item);
+    return out;
+  }
+  return copy(value, "", 0) as T;
+}
+export function fingerprint(value: unknown) {
+  const text =
+    JSON.stringify(value, (_, v) => (typeof v === "bigint" ? String(v) : v)) ??
+    "";
+  let a = 2166136261;
+  let b = 5381;
+  for (let i = 0; i < text.length; i++) {
+    a = Math.imul(a ^ text.charCodeAt(i), 16777619);
+    b = Math.imul(b, 33) ^ text.charCodeAt(i);
+  }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+function resultFor(event: EvaluationEvent, index: number): EvaluationResult {
+  const raw = Array.isArray(event.result) ? event.result[index] : event.result;
+  if (event.mode === "truth") return { isPassed: raw === true, value: raw };
+  if (event.mode === "matches") {
+    const all = raw as
+      { matches: EvaluationResult[]; fallback: EvaluationResult } | undefined;
+    return (
+      all?.matches[0] ?? all?.fallback ?? { isPassed: false, value: undefined }
+    );
+  }
+  if (
+    event.mode === "trace" ||
+    event.mode === "capture" ||
+    event.mode === "incremental"
+  ) {
+    const traced = raw as
+      { trace?: ExecutionTrace; result?: EvaluationResult } | undefined;
+    return (
+      traced?.trace?.result ??
+      traced?.result ?? { isPassed: false, value: undefined }
+    );
+  }
+  return (raw as EvaluationResult) ?? { isPassed: false, value: undefined };
+}
+function describe(
+  rule: RuleType,
+  meta: Registration | undefined,
+  revision: string,
+): Policy {
+  const root = Array.isArray(rule?.conditions)
+    ? rule.conditions[0]
+    : rule?.conditions;
+  const first = root?.and?.[0] ?? root?.or?.[0] ?? root?.none?.[0];
+  const field =
+    first &&
+    typeof first === "object" &&
+    "field" in first &&
+    typeof first.field === "string"
+      ? first.field.replace(/^\$\./, "")
+      : undefined;
+  const id = meta?.id ?? revision;
+  return {
+    id,
+    revision,
+    rule,
+    name:
+      meta?.name ?? meta?.id ?? `${field ?? "Rule"} · ${revision.slice(0, 5)}`,
+    group: meta?.group ?? field?.split(".")[0] ?? "Discovered",
+  };
+}
+export function createRecorder(config: RecordingOptions = {}) {
+  const { discovery: d = {}, recording: r = {} } = config;
+  const limit = Math.max(
+    1,
+    Math.min(50000, Math.floor(r.maxExecutions ?? 1000) || 1),
+  );
+  const clean = <T>(v: T) => sanitize(v, config.privacy?.redact);
+  const listeners = new Set<() => void>();
+  const registrations = new Map<string, Policy>();
+  const names = new WeakMap<object, Registration>();
+  const engines = new WeakMap<object, number>();
+  let instances = 0;
+  let serial = 0;
+  const pending = new Map<
+    number,
+    {
+      policy: Policy;
+      inputs?: EvaluationEvent["input"];
+      source?: string;
+      stack?: string;
+    }
+  >();
+  let snapshot: Snapshot = {
+    runs: [],
+    policies: [],
+    active: 0,
+    paused: r.enabled === false,
+  };
+  let disposed = false;
+  function publish(patch: Partial<Snapshot>) {
+    snapshot = {
+      ...snapshot,
+      ...patch,
+      active: pending.size,
+      policies: [...registrations.values()],
+    };
+    for (const fn of listeners) fn();
+  }
+  function remember(policy: Policy) {
+    registrations.set(policy.id, policy);
+    if (registrations.size > Math.max(100, limit))
+      registrations.delete(registrations.keys().next().value!);
+  }
+  function register(rule: RuleType, meta: Registration) {
+    names.set(rule, meta);
+    const policy = describe(clean(rule), meta, fingerprint(rule));
+    remember(policy);
+    publish({});
+    return () => {
+      if (names.get(rule) === meta) names.delete(rule);
+      if (names.get(rule) === undefined) registrations.delete(meta.id);
+      publish({});
+    };
+  }
+  function append(runs: Run[]) {
+    if (!snapshot.paused && !disposed)
+      publish({ runs: [...snapshot.runs, ...runs].slice(-limit) });
+  }
+  function observe(e: Readonly<EvaluationEvent>) {
+    if (snapshot.paused || disposed) return;
+    if (e.phase === "start") {
+      if (e.mode === "compiled" && d.includeCompiled === false) return;
+      const meta = names.get(e.rule);
+      if (!meta && d.automatic === false) return;
+      if (Math.random() >= (r.sampleRate ?? 1)) return;
+      if (!engines.has(e.engine)) engines.set(e.engine, ++instances);
+      const policy = describe(clean(e.rule), meta, fingerprint(e.rule));
+      const stack = d.captureSource
+        ? new Error("Evaluation source").stack
+            ?.split("\n")
+            .slice(1)
+            .filter(
+              (line) =>
+                !/(beginEvaluation|notify|observe |rule-engine\/dist|RuleEngine\.)/.test(
+                  line,
+                ),
+            )
+            .join("\n")
+        : undefined;
+      remember(policy);
+      pending.set(e.id, {
+        policy,
+        source: meta?.source ?? stack?.split("\n")[0]?.trim(),
+        stack,
+        inputs: r.captureInputs ? clean(e.input) : undefined,
+      });
+      publish({});
+      return;
+    }
+    const start = pending.get(e.id);
+    if (!start) return;
+    pending.delete(e.id);
+    const batch = Array.isArray(e.input);
+    const count =
+      e.phase === "error"
+        ? Math.max(1, e.steps.length)
+        : batch
+          ? e.input.length
+          : 1;
+    const runs: Run[] = [];
+    for (let i = Math.max(0, count - limit); i < count; i++) {
+      const failed = e.phase === "error" && i === count - 1;
+      const input = Array.isArray(start.inputs)
+        ? start.inputs[i]
+        : start.inputs;
+      const resolved = Array.isArray(e.resolved) ? e.resolved[i] : e.resolved;
+      const steps = (e.steps[i] ?? []).map(
+        ({ actual, expected, ...step }): TraceStep =>
+          r.captureInputs ? clean({ ...step, actual, expected }) : step,
+      );
+      const result = resultFor(e, i);
+      runs.push({
+        ...start.policy,
+        key: String(++serial),
+        at: e.startedAt,
+        mode: e.mode,
+        environment: config.environment ?? "local",
+        instance: engines.get(e.engine)!,
+        source: start.source,
+        stack: start.stack,
+        batch: batch ? { id: e.id, index: i, size: count } : undefined,
+        duration: e.durationMs,
+        cache: e.cache,
+        mutationMs: d.includeMutations === false ? 0 : e.mutationMs,
+        facts:
+          d.includeFacts === false ? [] : e.facts.filter((f) => f.index === i),
+        trace: {
+          steps,
+          result: r.captureOutputs
+            ? clean(result)
+            : { isPassed: result.isPassed, value: undefined },
+        },
+        error: failed
+          ? e.error instanceof Error
+            ? e.error.name
+            : "Evaluation failed"
+          : undefined,
+        input,
+        resolved:
+          r.captureInputs && d.includeMutations !== false
+            ? clean(resolved)
+            : undefined,
+      });
+    }
+    append(runs);
+  }
+  const off = config.enabled === false ? () => {} : observeEvaluations(observe);
+  return {
+    register,
+    append,
+    limit,
+    getSnapshot: () => snapshot,
+    subscribe(fn: () => void) {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+    pause(paused = true) {
+      if (paused) pending.clear();
+      publish({ paused });
+    },
+    clear() {
+      pending.clear();
+      publish({ runs: [] });
+    },
+    destroy() {
+      disposed = true;
+      off();
+      listeners.clear();
+      pending.clear();
+      registrations.clear();
+      publish({ runs: [], paused: true });
+    },
+  };
+}
+export type Recorder = ReturnType<typeof createRecorder>;

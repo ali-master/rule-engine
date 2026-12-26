@@ -1,0 +1,63 @@
+import { it, expect } from "vitest";
+import { RuleEngine, Operators } from "@usex/rule-engine";
+import { createRecorder } from "../src/runtime";
+export const rule = {
+  conditions: {
+    and: [{ field: "x", operator: Operators.Equals, value: 1 }],
+    result: { value: "welcome" },
+  },
+};
+it("discovers, versions, bounds and pauses without retaining raw inputs", async () => {
+  const recorder = createRecorder({ recording: { maxExecutions: 2 } });
+  const { register, getSnapshot, pause, destroy } = recorder;
+  try {
+    const copy = structuredClone(rule);
+    register(copy, { id: "x", name: "Login" });
+    expect(getSnapshot().policies).toHaveLength(1);
+    await RuleEngine.evaluate(copy, { x: 1, token: "private" });
+    copy.conditions.and[0].value = 2;
+    await RuleEngine.evaluate(copy, { x: 1 });
+    const [a, b] = getSnapshot().runs;
+    expect(a.id).toBe(b.id);
+    expect(a.revision).not.toBe(b.revision);
+    expect(a.trace.result).toEqual({ isPassed: true });
+    expect(JSON.stringify(a)).not.toContain("private");
+    await RuleEngine.evaluate(rule, [{ x: 2 }, { x: 1 }]);
+    expect(getSnapshot().runs.map((r) => r.batch?.index)).toEqual([0, 1]);
+    pause();
+    await RuleEngine.evaluate(rule, {});
+    expect(getSnapshot().runs[1].batch?.index).toBe(1);
+  } finally {
+    destroy();
+  }
+  expect(getSnapshot().runs).toEqual([]);
+});
+it("redacts nested criteria and operator literals, and captures failures", async () => {
+  const r = createRecorder({
+    recording: { captureInputs: true },
+    privacy: { redact: ["profile.email"] },
+  });
+  try {
+    await RuleEngine.evaluate(
+      {
+        conditions: {
+          and: [
+            {
+              field: "$.profile.email",
+              operator: Operators.Equals,
+              value: "hidden",
+            },
+          ],
+        },
+      },
+      { profile: { email: "hidden" }, password: "hidden" },
+    );
+    expect(JSON.stringify(r.getSnapshot())).not.toContain("hidden");
+    await expect(
+      RuleEngine.evaluate({ conditions: {} }, {}),
+    ).rejects.toBeTruthy();
+    expect(r.getSnapshot().runs[1].error).toBeTruthy();
+  } finally {
+    r.destroy();
+  }
+});
