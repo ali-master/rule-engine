@@ -187,3 +187,24 @@ export const isPrivateIp = define(
   z.undefined(),
   (a) => ["private", "uniqueLocal"].includes(ipaddr.parse(a).range()),
 );
+
+const row = z.record(z.string(), z.unknown());
+const rows = z.array(row);
+const where = z
+  .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))
+  .refine((x) => Object.keys(x).length > 0);
+function matches(
+  item: Record<string, unknown>,
+  query: Record<string, unknown>,
+) {
+  return Object.entries(query).every(
+    ([key, v]) => Object.hasOwn(item, key) && item[key] === v,
+  );
+}
+export const some = define(
+  "some",
+  "Match when at least one object contains every supplied scalar property with strict equality.",
+  rows,
+  where,
+  (items, query) => items.some((row) => matches(row, query)),
+);

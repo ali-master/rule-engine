@@ -41,3 +41,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **is-ipv6** — Accept IPv6 address strings. Omit the comparison value.
 
 - **is-private-ip** — Check private IPv4 or unique-local IPv6 ranges. Loopback and link-local are separate categories.
+
+- **some** — Match when at least one object contains every supplied scalar property with strict equality.
