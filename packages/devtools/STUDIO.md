@@ -217,3 +217,9 @@ Verify with `bun run test:unit test/plan35.test.tsx`.
 Rules → **Local history**. Set history to { maxVersions: 50, maxBytes: 2000000 } for automatic IndexedDB snapshots on completed events. Manual Save also works without automatic recording. Only masked definitions are stored per origin. Oldest revisions are evicted first. List, copy or delete all saved definitions here. Private browsing may disable storage.
 
 Verify with `bun run test:unit test/plan36.test.tsx`.
+
+### 37. Visual rule diff
+
+Rules → **Visual rule diff**. Edit the candidate or load a saved revision. Two graphs show removed, added and changed nodes. Matching leaf signatures at different paths are marked Moved. Repeated identical leaves can have ambiguous origins. Invalid candidates stay in the editor.
+
+Verify with `bun run test:unit test/plan37.test.tsx`.
