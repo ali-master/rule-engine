@@ -609,7 +609,7 @@ _Real-world performance data from actual benchmark runs (10,000 iterations each)
 ```typescript
 // String operations
 { field: "name", operator: "equals", value: "John" }
-{ field: "email", operator: "like", value: "*@gmail.com" }
+{ field: "email", operator: "like", value: "%@gmail.com" }
 { field: "description", operator: "matches", value: "^Product.*" }
 
 // Numeric comparisons
