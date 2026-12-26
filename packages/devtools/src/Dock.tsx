@@ -1,3 +1,4 @@
+import { nav } from "./studio/Shortcuts";
 import { Widgets } from "./Widgets";
 import { Island } from "./Island";
 import { xray } from "./xray";
@@ -315,6 +316,36 @@ function Dock({ recorder, options, sdk }: DockProps) {
   }, [height, open, full, panel.mode]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      const action = open && !palette ? nav(e, options.shortcuts) : undefined;
+      if (action) {
+        if (action.tool) {
+          const t = catalog.find(
+            (t) => t.title === action.tool && tabs.includes(t.tab),
+          );
+          if (!t) return;
+          setTab(t.tab);
+          setTool(t.title);
+        } else if (action.move) {
+          if (action.tab && tabs.length) {
+            setTab(
+              tabs[
+                (tabs.indexOf(tab) + action.move + tabs.length) % tabs.length
+              ],
+            );
+            setTool("");
+          } else if (runs.length)
+            setSelected(
+              runs[
+                (runs.findIndex((r) => r.key === selectedRun?.key) +
+                  action.move +
+                  runs.length) %
+                  runs.length
+              ].key,
+            );
+        }
+        e.preventDefault();
+        return;
+      }
       if (matchesKey(e, options.shortcuts?.search ?? "Mod+K")) {
         e.preventDefault();
         setPalette(true);
@@ -333,7 +364,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
     const win = ref.current?.ownerDocument.defaultView ?? window;
     win.addEventListener("keydown", key);
     return () => win.removeEventListener("keydown", key);
-  }, [open, options, recorder]);
+  }, [open, options, recorder, palette, tabs, tab, runs, selectedRun]);
   const live = paused ? "Paused" : active ? `${active} running` : "Live";
   const base = {
     bottom: dock.offset ?? 16,

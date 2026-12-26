@@ -60,6 +60,7 @@ import Editor from "./Editor";
 import Mapping from "./Mapping";
 import Console from "./Console";
 import Query from "./Query";
+import Shortcuts from "./Shortcuts";
 export const catalog: {
   tab: string;
   title: string;
@@ -233,3 +234,8 @@ catalog.push({ title: "Open in IDE", tab: "Rules", component: Editor });
 catalog.push({ title: "Source mapping", tab: "Rules", component: Mapping });
 catalog.push({ title: "Rule console", tab: "Debugger", component: Console });
 catalog.push({ title: "Decision query", tab: "Timeline", component: Query });
+catalog.push({
+  title: "Keyboard shortcuts",
+  tab: "Settings",
+  component: Shortcuts,
+});

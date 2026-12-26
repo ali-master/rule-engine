@@ -38,7 +38,16 @@ export interface DevtoolsConfig extends RecordingOptions {
     slowThreshold?: number;
     highlightSlowRules?: boolean;
   };
-  shortcuts?: { toggle?: string; search?: string; pause?: string };
+  shortcuts?: {
+    previousTab?: string;
+    nextTab?: string;
+    previousRun?: string;
+    nextRun?: string;
+    actions?: Record<string, string>;
+    toggle?: string;
+    search?: string;
+    pause?: string;
+  };
   locale?: { dir?: "ltr" | "rtl"; messages?: Record<string, string> };
   sourceMaps?: Record<
     string,

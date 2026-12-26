@@ -385,3 +385,9 @@ Verify with `bun run test:unit test/plan63.test.tsx`.
 Timeline → **Decision query**. Use duration > 5ms AND status = failed or combine clauses with spaces. Supported keys are id, name, environment, group, cache, field, operator, status (passed, failed, error), has:error and duration. Quote names containing spaces. Use : for case-insensitive substring matching, = or != for exact comparisons and numeric operators for milliseconds. Click one of the newest 200 hits to inspect it.
 
 Verify with `bun run test:unit test/plan64.test.tsx`.
+
+### 65. Keyboard shortcuts
+
+Settings → **Keyboard shortcuts**. With the panel open press Alt+ArrowLeft or Alt+ArrowRight to cycle visible tabs and Alt+ArrowUp or Alt+ArrowDown for runs. Set shortcuts.previousTab, nextTab, previousRun or nextRun to remap. Map keys to studio titles with shortcuts.actions, for example { "Alt+J": "Decision query" }. Use Mod for Ctrl or Command. Navigation and tools ignore editable targets, repeats and hidden tabs. The existing toggle, pause and search chords are also listed here.
+
+Verify with `bun run test:unit test/plan65.test.tsx`.
