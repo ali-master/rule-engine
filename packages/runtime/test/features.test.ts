@@ -1,4 +1,4 @@
-import { ruleIndex, rete, parallel } from "../src";
+import { ruleIndex, rete, parallel, distributed } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -53,5 +53,27 @@ it("communicates with a dedicated worker and terminates", async () => {
   expect(stopped).toBe(true);
   await expect(
     workerDecision(worker, { conditions: {} }, {}),
+  ).rejects.toThrow();
+});
+it("shares results with TTL and isolates tenants", async () => {
+  const map = new Map<string, string>();
+  let writes = 0;
+  const client = {
+    async get(k: string) {
+      return map.get(k) ?? null;
+    },
+    async setEx(k: string, ttl: number, v: string) {
+      expect(ttl).toBe(5);
+      writes++;
+      map.set(k, v);
+    },
+  };
+  for (const tenant of ["a", "a", "b"])
+    expect(
+      (await distributed(client, tenant, rule, 5)({ x: 1 })).isPassed,
+    ).toBe(true);
+  expect(writes).toBe(2);
+  await expect(
+    distributed({ ...client, get: async () => "{}" }, "x", rule, 5)({}),
   ).rejects.toThrow();
 });

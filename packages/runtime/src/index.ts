@@ -7,6 +7,8 @@ import type {
 } from "@usex/rule-engine";
 
 import { Worker as Thread } from "node:worker_threads";
+
+import { createHash } from "node:crypto";
 const engine = RuleEngine.getInstance();
 const comparisons = [
   Operators.Equals,
@@ -133,3 +135,36 @@ for(const row of workerData.rows)parentPort.postMessage(await run(row))`;
 }
 
 export * from "./browser";
+export function distributed(
+  client: {
+    get: (key: string) => Promise<string | null>;
+    setEx: (key: string, seconds: number, value: string) => Promise<unknown>;
+  },
+  namespace: string,
+  rule: RuleType,
+  ttl: number,
+) {
+  if (!namespace || !Number.isSafeInteger(ttl) || ttl < 1)
+    throw new RangeError("Invalid cache policy");
+  const run = engine.compile(rule);
+  const prefix = JSON.stringify([namespace, rule]);
+  return async (input: CriteriaObject): Promise<EvaluationResult> => {
+    const key = `rule:${createHash("sha256")
+      .update(prefix)
+      .update(JSON.stringify(input))
+      .digest("hex")}`;
+    const cached = await client.get(key);
+    if (cached !== null) {
+      const result = JSON.parse(cached);
+      if (
+        typeof result?.isPassed !== "boolean" ||
+        !Object.hasOwn(result, "value")
+      )
+        throw new Error("Invalid cached decision");
+      return result;
+    }
+    const decision = await run(input);
+    await client.setEx(key, ttl, JSON.stringify(decision));
+    return decision;
+  };
+}

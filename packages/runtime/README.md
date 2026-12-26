@@ -30,3 +30,12 @@ In a dedicated module worker import serveWorker from
 From the same subpath use `await workerDecision(new Worker(url,{type:"module"}),rule,input)`.
 Each request owns a fresh worker, terminated on completion or error.
 Use trusted worker URLs and cloneable built-in rules. Validation failures reject.
+
+## Redis and Valkey
+
+Pass a connected node-redis compatible client to
+`distributed(client, "tenant:policy-v3", rule, 60)`. Await the returned function
+with a plain JSON input. Keys digest namespace, rule and input. TTL is in seconds.
+Use versioned namespaces, trusted cache storage, deterministic predicates and
+JSON values only. Responses are stored in plaintext. Invalid hits and client errors
+reject. Connection lifecycle, authorization and eviction belong to the application.
