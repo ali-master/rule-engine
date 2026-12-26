@@ -27,7 +27,7 @@ export function plugins() {
         if (entries.get(id) === plugin) entries.delete(id);
       };
     },
-    builder(props: BuilderProps) {
+    builder(props: BuilderProps): BuilderProps {
       return [...entries.values()].reduce(
         (p, ext) => ext.builder?.(p) ?? p,
         props,
