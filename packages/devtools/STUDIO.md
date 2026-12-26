@@ -151,3 +151,9 @@ Verify with `bun run test:unit test/plan24.test.tsx`.
 Performance → **Benchmark arena**. Run a warmed same-input benchmark in the current browser. Compare evaluator, compiled plan, local memoized result and incremental trace using mean and P95 milliseconds. The local hit includes key serialization. Numbers exclude application I/O, mutations and plan construction. Coarse clocks may report zero.
 
 Verify with `bun run test:unit test/plan25.test.tsx`.
+
+### 26. Dead rules
+
+Insights → **Dead rules**. Edit finite input domains as field paths mapped to nonempty arrays. Scan all registered rules against up to 1,000 combinations. A rule is marked never matched only after every input returned a fallback. Errors are inconclusive. The finding applies only to the supplied domain.
+
+Verify with `bun run test:unit test/plan26.test.tsx`.

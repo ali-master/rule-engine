@@ -24,6 +24,7 @@ import Budgets from "./Budgets";
 import Memory from "./Memory";
 import Optimize from "./Optimize";
 import Arena from "./Arena";
+import Dead from "./Dead";
 export const catalog: {
   tab: string;
   title: string;
@@ -97,3 +98,4 @@ catalog.push({
   tab: "Performance",
   component: Arena,
 });
+catalog.push({ title: "Dead rules", tab: "Insights", component: Dead });
