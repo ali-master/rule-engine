@@ -15,3 +15,16 @@ export class Actions<I, O> {
     return handler(input);
   }
 }
+
+export async function pipeline<T>(
+  stages: readonly (Task<T> | readonly Task<T>[])[],
+) {
+  const results: T[][] = [];
+  for (const stage of stages)
+    results.push(
+      typeof stage === "function"
+        ? [await stage()]
+        : await Promise.all(stage.map((task) => task())),
+    );
+  return results;
+}
