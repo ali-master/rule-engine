@@ -58,6 +58,7 @@ import Issue from "./Issue";
 import Repro from "./Repro";
 import Editor from "./Editor";
 import Mapping from "./Mapping";
+import Console from "./Console";
 export const catalog: {
   tab: string;
   title: string;
@@ -229,3 +230,4 @@ catalog.push({
 });
 catalog.push({ title: "Open in IDE", tab: "Rules", component: Editor });
 catalog.push({ title: "Source mapping", tab: "Rules", component: Mapping });
+catalog.push({ title: "Rule console", tab: "Debugger", component: Console });

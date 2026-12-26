@@ -373,3 +373,9 @@ Verify with `bun run test:unit test/plan61.test.tsx`.
 Rules → **Source mapping**. Set discovery.captureSource to true and supply sourceMaps keyed by the generated URL or pathname, e.g. sourceMaps: { "/app.js": mapJSON }. Maps may be JSON strings or parsed source maps. Stack frames are translated automatically using one-based display positions. A registered file (including Vite JSON globs) appears as the definition. Use openEditor to open trusted mapped locations. Maps remain local. Missing or invalid maps leave the raw frame visible. Avoid embedding production source maps.
 
 Verify with `bun run test:unit test/plan62.test.tsx`.
+
+### 63. Rule console
+
+Debugger → **Rule console**. Type rules.list(), rules.inspect("id"), rules.explain("id"), rules.profile("id") or rules.compare("revisionA","revisionB"). Use a suggestion or Tab to complete a prefix, Enter to submit and Up/Down to revisit the last 30 local commands. Compare uses the latest buffered run for each revision. Profile aggregates retained calls. The parser accepts JSON strings and read-only commands only.
+
+Verify with `bun run test:unit test/plan63.test.tsx`.
