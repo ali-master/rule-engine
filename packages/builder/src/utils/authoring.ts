@@ -2,7 +2,7 @@ import type { FieldConfig } from "../types";
 
 import { getOperatorsForFieldType } from "./operators";
 
-import { RuleEngine, Operators } from "@usex/rule-engine";
+import { RuleEngine, Operators, detectConflicts } from "@usex/rule-engine";
 import type { RuleType, Constraint, Condition } from "@usex/rule-engine";
 
 interface FieldSchema {
@@ -202,4 +202,31 @@ export function previewPolicy(rule: RuleType): string {
     ),
     `Otherwise use ${JSON.stringify(rule.default?.value) ?? "false"}.`,
   ].join("\n");
+}
+export function advisePolicy(rule: RuleType) {
+  const suggestions: string[] = [];
+  const checks = new Map<string, string>();
+  let maxDepth = 0;
+  editChecks(rule, (check, path) => {
+    maxDepth = Math.max(maxDepth, path.split(".").length - 2);
+    const key = JSON.stringify([check.field, check.operator, check.value]);
+    const previous = checks.get(key);
+    if (previous)
+      suggestions.push(`Compare ${previous} and ${path} for a reusable block.`);
+    else checks.set(key, path);
+    return check;
+  });
+  if (maxDepth > 3)
+    suggestions.push(
+      "Review nested groups deeper than three levels for extraction.",
+    );
+  for (const finding of detectConflicts(rule)) {
+    if (finding.kind === "shadowed")
+      suggestions.push(
+        `Check the order of routes ${finding.earlier} and ${finding.route}.`,
+      );
+    if (finding.kind === "contradiction")
+      suggestions.push(`Review incompatible bounds in route ${finding.route}.`);
+  }
+  return { maxDepth, suggestions };
 }

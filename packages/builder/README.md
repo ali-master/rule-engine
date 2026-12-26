@@ -773,3 +773,7 @@ The example translates Field and Equals. The provider covers primary editor labe
 ## Phase 18I — Readable preview
 
 Use `<pre>{previewPolicy(rule)}</pre>` for a deterministic English outline of configured routes, groups, checks, result values and fallback. First match wins. It does not evaluate conditions or resolve dynamic values. Literal values appear in the preview. Restrict its audience accordingly.
+
+## Phase 18J — Complexity advice
+
+Call `advisePolicy(rule)` to read maxDepth and English suggestions for repeated comparisons, more than three nested groups, unreachable routes and contradictions. Depth counts groups above visited leaves. Route indices start at zero. The static analyzer has the same scope as core detectConflicts. Repeated comparisons can be intentional. The helper does not change policy behavior.

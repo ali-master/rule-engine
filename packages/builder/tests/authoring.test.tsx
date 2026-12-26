@@ -7,6 +7,7 @@ import {
   previewPolicy,
   editChecks,
   autocomplete,
+  advisePolicy,
 } from "../src/utils/authoring";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -153,4 +154,12 @@ it("preserves route order, negative groups and falsy defaults in previews", () =
   });
   expect(text).toContain("none of (x equals 0), select false.");
   expect(text).toContain("Otherwise use 0.");
+});
+it("recommends reuse without changing semantics", () => {
+  const check = { field: "x", operator: Operators.Equals, value: "yes" };
+  const report = advisePolicy({
+    conditions: { and: [check, { or: [check] }] },
+  });
+  expect(report.maxDepth).toBe(2);
+  expect(report.suggestions[0]).toContain("reusable");
 });
