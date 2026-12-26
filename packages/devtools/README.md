@@ -220,3 +220,16 @@ Install `@usex/rule-engine-ai` on your server. Import `createAssistant` from `@u
 Automatic IDs use the sanitized rule content. Masked-only changes can share a revision. Register stable IDs before the first evaluation to associate revisions. Compiled and incremental evaluators clone their rules, so a snapshot inherits metadata only when one registration has that revision. Replacing a registration is safe across hot reloads. History is capped at 1,000 runs by default (maximum 50,000). The policy catalog retains at most the greater of 100 or the configured history limit. A failed batch lists attempted rows and retains the original batch size.
 
 Use **Step through** in Playground for a fresh interactive evaluation. Next check advances one step, Continue finishes the traversal and Stop cancels before later checks. Leaving the view also releases a paused evaluator. This never pauses application requests. Use Debugger for recorded inputs whose providers are unavailable.
+
+## Verification checklist
+
+From the repository root run `bun run build`, `bun run test:types` and `bun run test:unit`. From packages/devtools run `bun run lint`, `bun run build:demo` and `bun run preview:demo`. Use a development browser with the local preview.
+
+1. With the default $128 domestic member order, check for a $108.80 total, free delivery and three recorded executions. Switch to International. Delivery becomes $12, protection is included and the total becomes $120.80.
+2. Open the dock, choose Inspect element and click Shipping. Inspect the fallback and expand the comparison. Change destination and confirm the next trace.
+3. In Debugger choose a step, toggle a breakpoint and start playback from an earlier step. Switch to Visualizer. The selected path should change with the slider.
+4. Open Playground using the command palette. Edit the input and step through the evaluation. Verify the live checkout stays unchanged and the sandbox creates no live rows. Open Builder and apply a draft.
+5. Bookmark an execution in Sessions, export it and reimport it. Confirm a fresh key, then compare the two runs in Playground.
+6. In a separate Vite client add only the Vite plugin. Test an unregistered rule and a matching JSON file. Confirm that the production build excludes the injected entry.
+
+The recorder observes work in the current engine module instance. It cannot infer arbitrary UI bindings, recover historical calls made before installation, or reconstruct checks skipped by cache hits. Use explicit bindings for element selection and a bridge for separate processes. Recording adds timing and snapshot work. Reduce sampleRate or disable the recorder on high-volume paths. Pausing discards in-flight records and keeps the observer installed. Destroy removes the observer entirely.

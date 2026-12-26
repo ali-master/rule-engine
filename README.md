@@ -69,7 +69,9 @@ const result = await RuleEngine.evaluate(discountRules, { user, order });
 
 See the [workspace feature and test index](docs/implementation.md) for all implementation phases, optional integrations and local verification commands.
 
-This monorepo contains two powerful packages:
+For live debugging, see [Rule DevTools](./packages/devtools/README.md#quick-start). Open the floating dock with Alt R, inspect a rule on the page, then follow a recorded decision or step through an isolated draft. The [Vite plugin](./packages/devtools/README.md#framework-installation) injects the dock only during development.
+
+Core and Builder packages
 
 | Package                                                                                                                                                                                                   | Description                                                                 | Install                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------- |
