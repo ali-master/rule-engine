@@ -72,7 +72,7 @@ export function useLayout(options: DevtoolsConfig) {
   return {
     layout,
     change: (patch: Partial<typeof defaults>) =>
-      set((old) => ({ ...old, ...patch })),
+      setLayout((old) => ({ ...old, ...patch })),
     reset: () => setLayout(defaults),
   };
 }

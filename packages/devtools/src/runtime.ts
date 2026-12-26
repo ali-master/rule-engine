@@ -47,6 +47,7 @@ export interface Run extends Policy {
   trace: ExecutionTrace;
   input?: CriteriaObject;
   resolved?: CriteriaObject;
+  checking?: EvaluationEvent["checking"];
   error?: string;
   source?: string;
   stack?: string;
@@ -317,6 +318,7 @@ export function createRecorder(config: RecordingOptions = {}) {
             ? clean(result)
             : { isPassed: result.isPassed, value: undefined },
         },
+        checking: failed ? e.checking : undefined,
         error: failed
           ? e.error instanceof Error
             ? e.error.name

@@ -61,3 +61,30 @@ it("redacts nested criteria and operator literals, and captures failures", async
     r.destroy();
   }
 });
+
+it("reports the failing operator without retaining its raw error message", async () => {
+  const recorder = createRecorder();
+  try {
+    await expect(
+      RuleEngine.evaluate(
+        {
+          conditions: {
+            and: [
+              {
+                field: "@fact:missing",
+                operator: Operators.Equals,
+                value: true,
+              },
+            ],
+          },
+        },
+        {},
+      ),
+    ).rejects.toBeTruthy();
+    const [failed] = recorder.getSnapshot().runs;
+    expect(failed.checking?.field).toBe("@fact:missing");
+    expect(failed.error).toBe("Error");
+  } finally {
+    recorder.destroy();
+  }
+});

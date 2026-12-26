@@ -8,6 +8,7 @@ export interface DevtoolsConfig extends RecordingOptions {
   performance?: { slowThreshold?: number; highlightSlowRules?: boolean };
   shortcuts?: { toggle?: string; search?: string; pause?: string };
   locale?: { dir?: "ltr" | "rtl"; messages?: Record<string, string> };
+  openEditor?: (source: string) => void;
   target?: HTMLElement;
   dock?: {
     position?: "bottom-center" | "bottom-left" | "bottom-right";

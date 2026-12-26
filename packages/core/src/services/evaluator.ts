@@ -52,6 +52,7 @@ export type ComparisonMemo = Map<
   { left: unknown; right: unknown; result: EvaluationResult }
 >;
 interface Recorder {
+  observation?: Observation;
   memo?: ComparisonMemo;
   capture?: RecordedCheck[];
   playback?: RecordedCheck[];
@@ -347,6 +348,7 @@ export class Evaluator<T = any> {
         {
           steps,
           includeValues,
+          observation,
           onStep,
           capture,
           memo,
@@ -626,11 +628,20 @@ export class Evaluator<T = any> {
       });
       return check.result;
     }
+    const event = trace?.observation?.event;
+    if (event)
+      event.checking = {
+        path,
+        field: constraint.field,
+        operator: constraint.operator,
+        expectedType: typeof constraint.value,
+      };
     // Resolve field value
     const fieldValue = constraint.field.startsWith("@fact:")
       ? yield constraint.field.slice(6)
       : this.discovery.resolveProperty(constraint.field, criteria as any);
 
+    if (event?.checking) event.checking.actualType = typeof fieldValue;
     // Resolve constraint value (handle self-references)
     const constraintValue = this.resolveConstraintValue(
       constraint.value,
@@ -687,6 +698,7 @@ export class Evaluator<T = any> {
         : {}),
     });
     if (trace?.onStep) yield () => trace.onStep!(trace.steps.at(-1)!);
+    if (event) delete event.checking;
     return result;
   }
 

@@ -543,3 +543,83 @@ footer {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--soft);
 }
+.card,
+.code {
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-width: 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 550;
+}
+aside summary {
+  margin: 14px 5px 5px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.policy-line {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.policy-line .policy {
+  min-width: 0;
+}
+.policy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.policy-line button:not(.policy) {
+  color: var(--muted);
+  padding: 4px;
+}
+.policy-line button:not(.policy) svg {
+  width: 13px;
+  height: 13px;
+}
+.policy-line button:not(.policy)[aria-pressed="true"] {
+  color: var(--amber);
+}
+.checks summary,
+.code summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.checks summary {
+  border-top: 1px solid var(--line);
+  padding: 9px;
+  color: var(--ink);
+}
+.checks summary:hover {
+  background: var(--soft);
+}
+.checks summary code {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.code {
+  margin: 9px 0;
+  position: relative;
+}
+.code button {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 6px;
+}
+.code svg {
+  color: var(--accent);
+}
+@container dock (max-width:760px) {
+  aside summary {
+    margin: 5px;
+  }
+}

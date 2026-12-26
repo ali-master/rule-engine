@@ -25,6 +25,13 @@ export interface EvaluationEvent {
   phase: "start" | "complete" | "error";
   result?: unknown;
   error?: unknown;
+  checking?: {
+    path: string;
+    field: string;
+    operator: string;
+    expectedType: string;
+    actualType?: string;
+  };
 }
 type Listener = (event: Readonly<EvaluationEvent>) => void;
 const listeners = new Set<Listener>();
@@ -80,7 +87,8 @@ export class Observation {
     this.event.steps.push(steps);
     return {
       steps,
-      includeValues: false,
+      observation: this as Observation,
+      includeValues: true,
       indexed: Array.isArray(rule.conditions),
     };
   }

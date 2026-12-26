@@ -102,3 +102,7 @@ const config = defineDevtoolsConfig({
 ```
 
 Choose floating or overlay for the bottom sheet, push for body padding, sidebar, fullscreen, standalone, embedded with a target, popup on launcher click or headless. Popup blockers fall back to the panel. Settings optionally saves only height, position, density, theme and motion in local storage. Theme options include midnight, obsidian, graphite, aurora, glass, light, daylight, dark, auto and custom with appearance.tokens. Override translated navigation labels in locale.messages and direction in locale.dir. The system reduced-motion preference always wins.
+
+### Rule explorer
+
+Search names, group, ID or revision, star frequent policies and pin important ones. Click a policy to follow its current revision. Inspect the ordered checks, errors, explanation, sanitized data flow, JSON and TypeScript. With captureSource enabled you can supply `openEditor(source)` to map a trusted local frame to your editor. Error details show the last active comparison and operand types without logging exception messages. Test with `bun run test:unit test/runtime.test.ts`.

@@ -1,3 +1,4 @@
+import { Outcome, Explorer, Details } from "./Explorer";
 import { useLayout, Settings, matchesKey } from "./settings";
 import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,7 +8,6 @@ import {
   Workflow,
   Trash2,
   Settings2,
-  Search,
   Play,
   Pause,
   PanelBottomOpen,
@@ -24,15 +24,6 @@ import type { Run, Recorder } from "./runtime";
 import { milliseconds } from "./model";
 import sheet from "./dock.css?inline";
 const pages = ["Overview", "Rules", "Timeline", "Settings"];
-function Outcome({ run }: { run: Run }) {
-  return (
-    <span
-      className={run.error ? "bad" : run.trace.result.isPassed ? "ok" : "warn"}
-    >
-      {run.error ? "Error" : run.trace.result.isPassed ? "Matched" : "Fallback"}
-    </span>
-  );
-}
 function Spark({ runs }: { runs: readonly Run[] }) {
   const data = runs.slice(-22);
   const max = Math.max(0.01, ...data.map((r) => r.duration));
@@ -92,9 +83,22 @@ function Dock({ recorder, options }: DockProps) {
   );
 
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [search, setSearch] = useState("");
+  const [policyId, setPolicyId] = useState("");
   const [selected, setSelected] = useState("");
-  const selectedRun = runs.find((r) => r.key === selected) ?? latest;
+  const chosen = policies.find((p) => p.id === policyId);
+  const selectedRun =
+    runs.find((r) => r.key === selected) ??
+    (chosen
+      ? [...runs]
+          .reverse()
+          .find((r) => r.id === chosen.id && r.revision === chosen.revision)
+      : latest);
+  const policy = selectedRun ?? chosen ?? policies[0];
+  function choose(id: string) {
+    setSelected("");
+    setPolicyId(id);
+    setTab("Rules");
+  }
   const ref = useRef<HTMLDivElement>(null);
   const movedRef = useRef(false);
   function detach() {
@@ -310,54 +314,22 @@ function Dock({ recorder, options }: DockProps) {
             </div>
           </header>
           <main>
-            <aside>
-              <label className="search">
-                <Search />
-                <input
-                  placeholder="Find a rule…"
-                  aria-label="Find a rule"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <h4>Detected rules · {policies.length}</h4>
-              {policies
-                .filter((p) =>
-                  p.name.toLowerCase().includes(search.toLowerCase()),
-                )
-                .map((p) => (
-                  <button
-                    className="policy"
-                    key={p.id}
-                    aria-pressed={selectedRun?.id === p.id}
-                    onClick={() => {
-                      setSelected(
-                        [...runs].reverse().find((r) => r.id === p.id)?.key ??
-                          "",
-                      );
-                      setTab("Rules");
-                    }}
-                  >
-                    <Workflow />
-                    {p.name}
-                    <b>{runs.filter((r) => r.id === p.id).length}</b>
-                  </button>
-                ))}
-            </aside>
+            <Explorer state={state} current={policy} choose={choose} />
             <article>
               {tab === "Settings" ? (
                 <Settings {...preferences} />
+              ) : tab === "Rules" && policy ? (
+                <Details
+                  policy={policy}
+                  run={selectedRun}
+                  openEditor={options.openEditor}
+                />
               ) : !runs.length ? (
                 <div className="empty">
                   <Activity />
                   <h2>Listening for rules</h2>Run a rule in your app to inspect
                   it here.
                 </div>
-              ) : tab === "Rules" && selectedRun ? (
-                <>
-                  <h2>{selectedRun.name}</h2>
-                  <pre>{JSON.stringify(selectedRun.trace, null, 2)}</pre>
-                </>
               ) : (
                 <>
                   <h2>
