@@ -36,8 +36,11 @@ interface Recorder {
 }
 
 // A single traversal supports synchronous callers and pauses only for asynchronous work.
+export type FactProviders = Readonly<
+  Record<string, (input: Readonly<CriteriaObject>) => unknown>
+>;
 type Traversal<T> = Generator<
-  () => Promise<unknown>,
+  string | (() => Promise<unknown>),
   EvaluationResult<T>,
   unknown
 >;
@@ -50,9 +53,28 @@ function syncResult<T>(run: Traversal<T>) {
   return step.value;
 }
 
-async function asyncResult<T>(run: Traversal<T>) {
+async function asyncResult<T>(
+  run: Traversal<T>,
+  input: CriteriaObject,
+  facts?: FactProviders,
+) {
+  let values: Map<string, unknown> | undefined;
   let step = run.next();
-  while (!step.done) step = run.next(await step.value());
+  while (!step.done) {
+    const request = step.value;
+    if (typeof request === "string") {
+      if (
+        !facts ||
+        !Object.hasOwn(facts, request) ||
+        typeof facts[request] !== "function"
+      )
+        throw new Error(`Unknown fact: ${request}`);
+      values ??= new Map();
+      if (!values.has(request))
+        values.set(request, await facts[request](input));
+      step = run.next(values.get(request));
+    } else step = run.next(await request());
+  }
   return step.value;
 }
 
@@ -108,10 +130,18 @@ export class Evaluator<T = any> {
     return syncResult(this.evaluateRule(conditions, criteria, rule?.default));
   }
 
-  async evaluateAsync(rule: RuleType, criteria: Criteria) {
+  async evaluateAsync(
+    rule: RuleType,
+    criteria: Criteria,
+    facts?: FactProviders,
+  ) {
     const conditions = this.discovery.getConditions(rule);
     const run = (input: CriteriaObject) =>
-      asyncResult(this.evaluateRule(conditions, input, rule.default));
+      asyncResult(
+        this.evaluateRule(conditions, input, rule.default),
+        input,
+        facts,
+      );
     if (!Array.isArray(criteria)) return run(criteria);
     const results = [];
     for (const input of criteria) results.push(await run(input));
@@ -122,6 +152,7 @@ export class Evaluator<T = any> {
     rule: RuleType,
     criteria: CriteriaObject,
     includeValues = false,
+    facts?: FactProviders,
   ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
     const result = await asyncResult(
@@ -135,6 +166,8 @@ export class Evaluator<T = any> {
           indexed: Array.isArray(rule.conditions),
         },
       ),
+      criteria,
+      facts,
     );
     return { result, steps };
   }
@@ -377,10 +410,9 @@ export class Evaluator<T = any> {
   ): Traversal<T> {
     const start = trace ? performance.now() : 0;
     // Resolve field value
-    const fieldValue = this.discovery.resolveProperty(
-      constraint.field,
-      criteria as any,
-    );
+    const fieldValue = constraint.field.startsWith("@fact:")
+      ? yield constraint.field.slice(6)
+      : this.discovery.resolveProperty(constraint.field, criteria as any);
 
     // Resolve constraint value (handle self-references)
     const constraintValue = this.resolveConstraintValue(

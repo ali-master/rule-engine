@@ -909,3 +909,21 @@ registerCustomOperator(Member);
 ```
 
 Supply your own members service and register once at startup. Reference the metadata name as the constraint operator. Await RuleEngine.evaluate or trace. Direct Evaluator users can call evaluateAsync. Synchronous evaluation throws before starting asynchronous work. Only visited checks run, sequentially in input order. Return a boolean. Rejections propagate and stop the batch. Set timeouts in your service, keep credentials outside rules and disable result caching for changing external data. Run `bun run test:unit test/async.spec.ts`.
+
+## Phase 7b — Dynamic facts
+
+```ts
+const engine = RuleEngine.getInstance({
+  facts: { balance: async ({ accountId }) => ledger.balance(accountId) },
+});
+const rule = {
+  conditions: {
+    and: [
+      { field: "@fact:balance", operator: Operators.GreaterThan, value: 0 },
+    ],
+  },
+};
+await engine.evaluate(rule, { accountId: "A1" });
+```
+
+Register trusted providers at singleton initialization or via configure with your complete configuration. Supply your own ledger service and authorize access inside the provider. The reserved field prefix @fact: names an exact provider. Only a visited comparison loads it. Providers receive the input after mutations and may return values or promises. Each input has its own memoized values, including undefined. Facts do not modify input or populate JSON path references. Unknown providers and service errors reject the run. Configuring facts bypasses result caching. Use trace with includeValues only where authorized. Test with `bun run test:unit test/facts.spec.ts`.

@@ -1,6 +1,6 @@
+import type { FactProviders, ExecutionTrace } from "@root/services/evaluator";
 import { Validator } from "@root/services/validator";
 import { Evaluator } from "@root/services/evaluator";
-import type { ExecutionTrace } from "@root/services/evaluator";
 import { Mutator } from "@root/services/mutator";
 import { Introspector } from "@root/services/introspector";
 import { RuleBuilder } from "@root/services/builder";
@@ -17,6 +17,7 @@ import type { EnhancedIntrospectionResult } from "./introspector";
  * Configuration options for RuleEngineV2
  */
 export interface RuleEngineConfig {
+  facts?: FactProviders;
   /**
    * Whether to skip validation for trusted rules
    */
@@ -127,6 +128,7 @@ export class RuleEngine {
       rule,
       await this.mutator.mutate(criteria),
       options.includeValues,
+      this.config.facts,
     );
   }
 
@@ -167,7 +169,7 @@ export class RuleEngine {
   ): Promise<EvaluationResult<T> | Array<EvaluationResult<T>>> {
     this.assertValid(rule, trustRule);
     // Check cache if enabled
-    if (this.config.enableCaching && this.cache) {
+    if (!this.config.facts && this.config.enableCaching && this.cache) {
       const cacheKey = this.getCacheKey(rule, criteria);
       if (this.cache.has(cacheKey)) {
         return this.cache.get(cacheKey);
@@ -178,10 +180,14 @@ export class RuleEngine {
     const mutatedCriteria = await this.mutator.mutate(criteria);
 
     // Evaluate the rule
-    const result = await this.evaluator.evaluateAsync(rule, mutatedCriteria);
+    const result = await this.evaluator.evaluateAsync(
+      rule,
+      mutatedCriteria,
+      this.config.facts,
+    );
 
     // Cache result if enabled
-    if (this.config.enableCaching && this.cache) {
+    if (!this.config.facts && this.config.enableCaching && this.cache) {
       const cacheKey = this.getCacheKey(rule, criteria);
       this.cache.set(cacheKey, result);
 
