@@ -130,3 +130,33 @@ Coverage uses completed retained traces for the selected ID and revision. Bar le
 ### Sessions
 
 Filter the current buffer by rule, execution key or environment. Star rows to export a subset, or export the whole filter. The list shows the latest 200 matches. Import appends version 1 JSON with fresh keys, validates the complete recording, strips source paths and applies local capture limits and masks. Resume recording before import. Compare runs in Playground. The `/session` entry exposes `exportSession(runs)`, `readSession(text)` and `importSession(recorder, text)`. Only import trusted development recordings with valid rules, at most 8 MiB and 50,000 rows. Exported JSON can contain business logic, literal values and captured data.
+
+### Commands, alerts and extensions
+
+Use Ctrl/⌘ K (override `shortcuts.search`) to find commands, tabs and rules. Arrow keys move the highlight, Enter selects and Escape dismisses. Set `alerts: { slowMs: 20, errors: true, changed: true, ids: ["shipping"] }` to watch selected IDs. Omit ids to watch all. Decisions are compared per environment and rule.
+
+```tsx
+const audit = defineDevtoolsPlugin({
+  id: "audit",
+  setup(ctx) {
+    ctx.tabs.register({
+      title: "Audit",
+      component: ({ state }) => <p>{state.runs.length} events</p>,
+    });
+    ctx.commands.register({
+      title: "Show audit",
+      execute: () => ctx.tabs.open("Audit"),
+    });
+    ctx.add("widget", ({ policy }) => <strong>{policy?.name}</strong>);
+    ctx.onRun((run) => {
+      if (run.error) ctx.notify(run.name + " failed");
+    });
+    return () => {
+      /* release any resources owned by the plugin */
+    };
+  },
+});
+const tools = createDevtools({ plugins: [audit] });
+```
+
+Register synchronously with a unique id and tab title. Slots are widget, toolbar, inspector, visualization, settings and contextMenu (Rule actions). Components and commands receive the current snapshot, optional policy and run, recorder, open and notify. Automatic subscriptions end on destroy. Use only trusted plugins because they run in your application.

@@ -801,3 +801,34 @@ summary {
   flex: 1;
   accent-color: var(--mint);
 }
+.palette {
+  width: min(480px, 95vw);
+  max-height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 12px;
+  box-shadow: 0 24px 80px #0005;
+}
+.palette::backdrop {
+  background: #07071370;
+  backdrop-filter: blur(4px);
+}
+.palette button {
+  padding: 10px;
+  width: 100%;
+  justify-content: start;
+  overflow: hidden;
+}
+.toast {
+  position: fixed;
+  inset: auto 16px 76px auto;
+  z-index: 2147483647;
+  max-width: 90vw;
+  white-space: normal;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 32px #0003;
+  padding: 12px;
+}

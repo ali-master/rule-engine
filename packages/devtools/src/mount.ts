@@ -1,8 +1,13 @@
+import { extensions, alerts } from "./plugins";
+import type { Extensions, DevtoolsPlugin } from "./plugins";
 import type { Appearance } from "./settings";
 import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
+export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
+  plugins?: DevtoolsPlugin[];
+  alerts?: Parameters<typeof alerts>[0];
   appearance?: Appearance;
   tabs?: Record<string, boolean>;
   performance?: { slowThreshold?: number; highlightSlowRules?: boolean };
@@ -41,6 +46,21 @@ export const defineDevtoolsConfig = (options: DevtoolsConfig) => options;
 const mounts = new WeakMap<HTMLElement, () => void>();
 export function createDevtools(options: DevtoolsConfig = {}) {
   const recorder = createRecorder(options);
+  let sdk: Extensions;
+  try {
+    sdk = extensions(
+      recorder,
+      options.enabled === false
+        ? []
+        : [
+            ...(options.plugins ?? []),
+            ...(options.alerts ? [alerts(options.alerts)] : []),
+          ],
+    );
+  } catch (e) {
+    recorder.destroy();
+    throw e;
+  }
   const target =
     options.target ??
     (typeof document !== "undefined" ? document.body : undefined);
@@ -50,6 +70,7 @@ export function createDevtools(options: DevtoolsConfig = {}) {
     if (stopped) return;
     stopped = true;
     unmount?.();
+    sdk.destroy();
     recorder.destroy();
     if (target && mounts.get(target) === cleanup) mounts.delete(target);
   };
@@ -61,12 +82,19 @@ export function createDevtools(options: DevtoolsConfig = {}) {
   }
   const ready = show
     ? import("./Dock").then(({ mount }) => {
-        if (!stopped) unmount = mount(target, recorder, options);
+        if (!stopped) unmount = mount(target, recorder, options, sdk);
       })
     : Promise.resolve();
-  return { ...recorder, ready, destroy: cleanup };
+  return {
+    ...recorder,
+    open: sdk.open,
+    notify: sdk.notify,
+    ready,
+    destroy: cleanup,
+  };
 }
 export interface DockProps {
+  sdk: Extensions;
   recorder: Recorder;
   options: DevtoolsConfig;
 }

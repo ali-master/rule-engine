@@ -1,14 +1,11 @@
-import { Sessions } from "./Sessions";
-import { Insights } from "./Insights";
-import { Profiler } from "./Profiler";
-import { Playground } from "./Playground";
-import { Replay } from "./Replay";
-import { Monitor } from "./Monitor";
-import { Explorer, Details } from "./Explorer";
-import { useLayout, Settings, matchesKey } from "./settings";
-import { useSyncExternalStore, useState, useRef, useEffect } from "react";
-import { createRoot } from "react-dom/client";
-import type { PointerEvent, CSSProperties } from "react";
+import {
+  useSyncExternalStore,
+  useState,
+  useRef,
+  useEffect,
+  createElement,
+} from "react";
+import { Palette, Boundary } from "./Palette";
 import {
   X,
   Workflow,
@@ -25,11 +22,23 @@ import {
   Gauge,
   FlaskConical,
   ExternalLink,
+  Command as CommandIcon,
   Clock3,
   Bug,
   Archive,
   Activity,
 } from "lucide-react";
+import type { Slot, Command } from "./plugins";
+import { Sessions } from "./Sessions";
+import { Insights } from "./Insights";
+import { Profiler } from "./Profiler";
+import { Playground } from "./Playground";
+import { Replay } from "./Replay";
+import { Monitor } from "./Monitor";
+import { Explorer, Details } from "./Explorer";
+import { useLayout, Settings, matchesKey } from "./settings";
+import { createRoot } from "react-dom/client";
+import type { PointerEvent, CSSProperties } from "react";
 import type { DockProps, DevtoolsConfig } from "./mount";
 import type { Run, Recorder } from "./runtime";
 import { milliseconds } from "./model";
@@ -68,12 +77,12 @@ function Spark({ runs }: { runs: readonly Run[] }) {
     </svg>
   );
 }
-function Dock({ recorder, options }: DockProps) {
+function Dock({ recorder, options, sdk }: DockProps) {
   const { dock = {}, panel = {} } = options;
   const preferences = useLayout(options);
   const { layout, change } = preferences;
   const { height, theme } = layout;
-  const tabs = pages.filter(
+  const tabs = [...pages, ...sdk.views.keys()].filter(
     (page) => options.tabs?.[page.toLowerCase()] !== false,
   );
   const t = (key: string) => options.locale?.messages?.[key] ?? key;
@@ -106,6 +115,26 @@ function Dock({ recorder, options }: DockProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [policyId, setPolicyId] = useState("");
   const [selected, setSelected] = useState("");
+  const [palette, show] = useState(false);
+  const [toast, notify] = useState("");
+  useEffect(() => {
+    const listener = (type: string, value: string) => {
+      if (type === "notify") notify(value);
+      else {
+        setOpen(true);
+        setTab(value);
+      }
+    };
+    sdk.listeners.add(listener);
+    return () => {
+      sdk.listeners.delete(listener);
+    };
+  }, [sdk]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(notify, 4500, "");
+    return () => clearTimeout(timer);
+  }, [toast]);
   const chosen = policies.find((p) => p.id === policyId);
   const selectedRun =
     runs.find((r) => r.key === selected) ??
@@ -120,6 +149,41 @@ function Dock({ recorder, options }: DockProps) {
     setPolicyId(id);
     setTab("Rules");
   }
+  const View = sdk.views.get(tab);
+  const context = {
+    state,
+    policy,
+    run: selectedRun,
+    recorder,
+    notify: sdk.notify,
+    open: sdk.open,
+  };
+  const slot = (name: Slot) =>
+    sdk.slots.get(name)?.map((C, i) => (
+      <Boundary key={name + i}>
+        <C {...context} />
+      </Boundary>
+    ));
+  const commands: Command[] = palette
+    ? [
+        ...sdk.commands,
+        {
+          title: paused ? "Resume recording" : "Pause recording",
+          execute: () => recorder.pause(!paused),
+        },
+        ...tabs.map((name) => ({
+          title: `Open ${t(name)}`,
+          execute: () => sdk.open(name),
+        })),
+        ...policies.map((p) => ({
+          title: `${p.group} / ${p.name}`,
+          execute: () => {
+            setOpen(true);
+            choose(p.id);
+          },
+        })),
+      ]
+    : [];
   const ref = useRef<HTMLDivElement>(null);
   const movedRef = useRef(false);
   function detach() {
@@ -134,10 +198,15 @@ function Dock({ recorder, options }: DockProps) {
     }
     popupRef.current = win;
     win.document.title = "Rule DevTools";
-    const remove = mount(win.document.body, recorder, {
-      ...options,
-      panel: { ...panel, mode: "standalone", open: true },
-    });
+    const remove = mount(
+      win.document.body,
+      recorder,
+      {
+        ...options,
+        panel: { ...panel, mode: "standalone", open: true },
+      },
+      sdk,
+    );
     win.addEventListener("pagehide", remove, { once: true });
     setOpen(false);
   }
@@ -186,6 +255,11 @@ function Dock({ recorder, options }: DockProps) {
   }, [height, open, full, panel.mode]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (matchesKey(e, options.shortcuts?.search ?? "Mod+K")) {
+        e.preventDefault();
+        show(true);
+        return;
+      }
       if (matchesKey(e, options.shortcuts?.pause ?? "Alt+P")) {
         e.preventDefault();
         recorder.pause(!recorder.getSnapshot().paused);
@@ -226,6 +300,18 @@ function Dock({ recorder, options }: DockProps) {
         } as CSSProperties
       }
     >
+      {toast && (
+        <button className="toast" role="status" onClick={() => notify("")}>
+          {toast} ×
+        </button>
+      )}
+      {palette && (
+        <Palette
+          context={context}
+          close={() => show(false)}
+          commands={commands}
+        />
+      )}
       {!open ? (
         <button
           aria-label="Open Rule DevTools"
@@ -320,6 +406,10 @@ function Dock({ recorder, options }: DockProps) {
               })}
             </nav>
             <div className="actions">
+              {slot("toolbar")}
+              <button title="Commands" onClick={() => show(true)}>
+                <CommandIcon />
+              </button>
               <button
                 title={paused ? "Resume" : "Pause"}
                 onClick={() => recorder.pause(!paused)}
@@ -345,78 +435,96 @@ function Dock({ recorder, options }: DockProps) {
           <main>
             <Explorer state={state} current={policy} choose={choose} />
             <article>
-              {tab === "Performance" && runs.length ? (
-                <Profiler
-                  runs={runs}
-                  run={selectedRun}
-                  threshold={options.performance?.slowThreshold ?? 10}
-                />
-              ) : tab === "Debugger" ? (
-                selectedRun ? (
-                  <Replay
+              <Boundary key={tab + policy?.revision}>
+                {tab === "Overview" && slot("widget")}
+                {tab === "Settings" && slot("settings")}
+                {tab === "Rules" && (
+                  <>
+                    {slot("inspector")}
+                    {sdk.slots.has("contextMenu") && (
+                      <details>
+                        <summary>Rule actions</summary>
+                        {slot("contextMenu")}
+                      </details>
+                    )}
+                  </>
+                )}
+                {tab === "Debugger" && slot("visualization")}
+                {View ? (
+                  createElement(View, context)
+                ) : tab === "Performance" && runs.length ? (
+                  <Profiler
+                    runs={runs}
                     run={selectedRun}
-                    key={selectedRun.key}
                     threshold={options.performance?.slowThreshold ?? 10}
                   />
-                ) : (
-                  <p>Select a recorded execution</p>
-                )
-              ) : tab === "Playground" ? (
-                policy ? (
-                  <Playground
-                    key={policy.revision}
+                ) : tab === "Debugger" ? (
+                  selectedRun ? (
+                    <Replay
+                      run={selectedRun}
+                      key={selectedRun.key}
+                      threshold={options.performance?.slowThreshold ?? 10}
+                    />
+                  ) : (
+                    <p>Select a recorded execution</p>
+                  )
+                ) : tab === "Playground" ? (
+                  policy ? (
+                    <Playground
+                      key={policy.revision}
+                      policy={policy}
+                      run={selectedRun}
+                      runs={runs}
+                    />
+                  ) : (
+                    <p>Select a rule</p>
+                  )
+                ) : tab === "Insights" ? (
+                  policy ? (
+                    <Insights state={state} policy={policy} run={selectedRun} />
+                  ) : (
+                    <p>Select a rule</p>
+                  )
+                ) : tab === "Sessions" ? (
+                  <Sessions
+                    recorder={recorder}
+                    runs={runs}
+                    inspect={(key) => {
+                      setSelected(key);
+                      setTab("Rules");
+                    }}
+                  />
+                ) : tab === "Settings" ? (
+                  <Settings {...preferences} />
+                ) : tab === "Rules" && policy ? (
+                  <Details
                     policy={policy}
                     run={selectedRun}
-                    runs={runs}
+                    openEditor={options.openEditor}
                   />
+                ) : !runs.length ? (
+                  <div className="empty">
+                    <Activity />
+                    <h2>Listening for rules</h2>Run a rule in your app to
+                    inspect it here.
+                  </div>
                 ) : (
-                  <p>Select a rule</p>
-                )
-              ) : tab === "Insights" ? (
-                policy ? (
-                  <Insights state={state} policy={policy} run={selectedRun} />
-                ) : (
-                  <p>Select a rule</p>
-                )
-              ) : tab === "Sessions" ? (
-                <Sessions
-                  recorder={recorder}
-                  runs={runs}
-                  inspect={(key) => {
-                    setSelected(key);
-                    setTab("Rules");
-                  }}
-                />
-              ) : tab === "Settings" ? (
-                <Settings {...preferences} />
-              ) : tab === "Rules" && policy ? (
-                <Details
-                  policy={policy}
-                  run={selectedRun}
-                  openEditor={options.openEditor}
-                />
-              ) : !runs.length ? (
-                <div className="empty">
-                  <Activity />
-                  <h2>Listening for rules</h2>Run a rule in your app to inspect
-                  it here.
-                </div>
-              ) : (
-                <Monitor
-                  key={tab}
-                  runs={runs}
-                  timeline={tab === "Timeline"}
-                  threshold={
-                    options.performance?.highlightSlowRules === false
-                      ? Infinity
-                      : (options.performance?.slowThreshold ?? 10)
-                  }
-                  inspect={(key) => {
-                    setSelected(key);
-                    setTab("Rules");
-                  }}
-                />
-              )}
+                  <Monitor
+                    key={tab}
+                    runs={runs}
+                    timeline={tab === "Timeline"}
+                    threshold={
+                      options.performance?.highlightSlowRules === false
+                        ? Infinity
+                        : (options.performance?.slowThreshold ?? 10)
+                    }
+                    inspect={(key) => {
+                      setSelected(key);
+                      setTab("Rules");
+                    }}
+                  />
+                )}
+              </Boundary>
             </article>
           </main>
           <footer>
@@ -434,6 +542,7 @@ export function mount(
   target: HTMLElement,
   recorder: Recorder,
   options: DevtoolsConfig,
+  sdk: DockProps["sdk"],
 ) {
   const host = target.ownerDocument.createElement("div");
   host.dataset.ruleDevtools = "";
@@ -443,7 +552,7 @@ export function mount(
   root.render(
     <>
       <style>{sheet}</style>
-      <Dock recorder={recorder} options={options} />
+      <Dock sdk={sdk} recorder={recorder} options={options} />
     </>,
   );
   return () => {
