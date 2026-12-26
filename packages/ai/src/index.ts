@@ -142,3 +142,38 @@ export async function extractPolicies(model: LanguageModel, document: string) {
       return { quote, offset, rule: validateDraft(rule) };
     });
 }
+
+export async function recommendPolicies(
+  model: LanguageModel,
+  examples: readonly { input: Record<string, unknown>; outcome: unknown }[],
+) {
+  if (examples.length < 2) throw new Error("Provide at least two examples");
+  const { output } = await generateText({
+    model,
+    system: `Suggest candidate policies for repeated historical outcomes. Respond as a JSON list of {rule,reason,rows} where rows contains distinct zero-based supporting example indices. Return [] when unsupported. Each rule follows this specification: ${format}`,
+    prompt: JSON.stringify(examples),
+    output: Output.json(),
+  });
+  return z
+    .array(
+      z.object({
+        reason: z.string().trim().min(1),
+        rows: z
+          .array(
+            z
+              .number()
+              .int()
+              .min(0)
+              .max(examples.length - 1),
+          )
+          .min(2),
+        rule: z.unknown(),
+      }),
+    )
+    .parse(output)
+    .map(({ reason, rows, rule }) => {
+      if (new Set(rows).size !== rows.length)
+        throw new Error("Duplicate evidence");
+      return { reason, rows, rule: validateDraft(rule) };
+    });
+}

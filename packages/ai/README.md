@@ -34,3 +34,7 @@ Call `await explainConflicts(model, rule)` for the core findings alongside model
 ## G. Document extraction
 
 Call `await extractPolicies(model, documentText)` with plain text extracted from a document. Each proposed rule has a literal quote and its first UTF-16 offset. Empty input, unverifiable citations and invalid rules reject. No matches can return an empty array. A matching quotation does not prove correct interpretation. Review exceptions and surrounding clauses. Do not send confidential contracts without approval.
+
+## H. Historical recommendations
+
+Call `await recommendPolicies(model, examples)` with at least two anonymized objects containing input and outcome. Each recommendation includes a validated rule, reason and distinct zero-based supporting indices. The model may return no suggestions. Index checks cannot verify accuracy or fairness. Review evidence, evaluate independent holdout cases and investigate bias before any adoption. No data is retained by this package.

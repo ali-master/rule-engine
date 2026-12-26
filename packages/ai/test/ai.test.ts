@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   suggestSimplification,
+  recommendPolicies,
   extractPolicies,
   explainConflicts,
   draftRule,
@@ -96,4 +97,20 @@ it("anchors drafts to literal source clauses", async () => {
   await expect(extractPolicies(model, "age under 17")).rejects.toThrow(
     "Unverified clause",
   );
+});
+it("requires distinct, in-range evidence for historical proposals", async () => {
+  const rows = [
+    { input: { age: 20 }, outcome: true },
+    { input: { age: 34 }, outcome: true },
+  ];
+  const recommend = (indices: number[]) =>
+    recommendPolicies(
+      modelReturning(
+        JSON.stringify([{ rule, reason: "adults", rows: indices }]),
+      ),
+      rows,
+    );
+  expect((await recommend([0, 1]))[0].rule).toEqual(rule);
+  await expect(recommend([0, 0])).rejects.toThrow();
+  await expect(recommend([0, 2])).rejects.toThrow();
 });
