@@ -22,3 +22,35 @@ it("mounts one isolated dock, toggles, and releases its listeners", async () => 
     target.remove();
   }
 });
+
+it("respects configured tabs, custom shortcuts and restores host layout", async () => {
+  const target = document.createElement("div");
+  document.body.append(target);
+  const tools = createDevtools({
+    target,
+    tabs: { timeline: false },
+    appearance: { theme: "aurora" },
+    panel: {
+      open: true,
+      mode: "push",
+      height: "360px",
+      defaultTab: "settings",
+    },
+    shortcuts: { pause: "Alt+D" },
+  });
+  try {
+    await tools.ready;
+    const root = target.firstElementChild!.shadowRoot!;
+    await waitFor(() =>
+      expect(document.body.style.paddingBottom).toBe("360px"),
+    );
+    expect(root.querySelector("nav")?.textContent).not.toContain("Timeline");
+    expect(root.querySelector("h2")?.textContent).toBe("Preferences");
+    fireEvent.keyDown(window, { key: "d", altKey: true });
+    expect(tools.getSnapshot().paused).toBe(true);
+  } finally {
+    tools.destroy();
+    target.remove();
+  }
+  expect(document.body.style.paddingBottom).toBe("");
+});

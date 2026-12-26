@@ -83,3 +83,22 @@ Inputs and returned values are off by default. Rule definitions still contain li
 Import `createDevtools` from `@usex/rule-engine-devtools/mount` and call it in the client entry guarded by your development flag. Recording starts synchronously, the isolated Shadow DOM UI loads asynchronously. Await `tools.ready` if necessary. Call `tools.destroy()` during HMR disposal. Remounting on a target replaces its previous dock. Use `panel.mode: "headless"` for no DOM, or import `RuleDevtools` from the `/react` entry and render it once with stable config. The original named export from the root still accepts manual trace props.
 
 Drag the dock to move it. Press Alt R to open or close, Escape to close, and drag the top grip or use Up and Down on it to adjust the height. Run `bun run test:unit test/dock.test.tsx` to check mounting and cleanup.
+
+### Layout and preferences
+
+```ts
+const config = defineDevtoolsConfig({
+  appearance: {
+    theme: "auto",
+    animations: true,
+    density: "compact",
+    glass: true,
+  },
+  dock: { position: "bottom-center", offset: 16, showActivity: true },
+  panel: { mode: "overlay", height: "45vh", rememberLayout: true },
+  shortcuts: { toggle: "Alt+R", pause: "Alt+P", search: "Mod+K" },
+  tabs: { settings: true, timeline: true },
+});
+```
+
+Choose floating or overlay for the bottom sheet, push for body padding, sidebar, fullscreen, standalone, embedded with a target, popup on launcher click or headless. Popup blockers fall back to the panel. Settings optionally saves only height, position, density, theme and motion in local storage. Theme options include midnight, obsidian, graphite, aurora, glass, light, daylight, dark, auto and custom with appearance.tokens. Override translated navigation labels in locale.messages and direction in locale.dir. The system reduced-motion preference always wins.

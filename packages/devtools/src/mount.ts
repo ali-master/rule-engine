@@ -1,7 +1,13 @@
+import type { Appearance } from "./settings";
 import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
 
 export interface DevtoolsConfig extends RecordingOptions {
+  appearance?: Appearance;
+  tabs?: Record<string, boolean>;
+  performance?: { slowThreshold?: number; highlightSlowRules?: boolean };
+  shortcuts?: { toggle?: string; search?: string; pause?: string };
+  locale?: { dir?: "ltr" | "rtl"; messages?: Record<string, string> };
   target?: HTMLElement;
   dock?: {
     position?: "bottom-center" | "bottom-left" | "bottom-right";

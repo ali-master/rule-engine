@@ -1,3 +1,4 @@
+import { useLayout, Settings, matchesKey } from "./settings";
 import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import type { PointerEvent, CSSProperties } from "react";
@@ -5,6 +6,7 @@ import {
   X,
   Workflow,
   Trash2,
+  Settings2,
   Search,
   Play,
   Pause,
@@ -13,6 +15,7 @@ import {
   Maximize2,
   Layers,
   GripVertical,
+  ExternalLink,
   Clock3,
   Activity,
 } from "lucide-react";
@@ -20,7 +23,7 @@ import type { DockProps, DevtoolsConfig } from "./mount";
 import type { Run, Recorder } from "./runtime";
 import { milliseconds } from "./model";
 import sheet from "./dock.css?inline";
-const tabs = ["Overview", "Rules", "Timeline"];
+const pages = ["Overview", "Rules", "Timeline", "Settings"];
 function Outcome({ run }: { run: Run }) {
   return (
     <span
@@ -55,6 +58,21 @@ function Spark({ runs }: { runs: readonly Run[] }) {
 }
 function Dock({ recorder, options }: DockProps) {
   const { dock = {}, panel = {} } = options;
+  const preferences = useLayout(options);
+  const { layout, change } = preferences;
+  const { height, theme } = layout;
+  const tabs = pages.filter(
+    (page) => options.tabs?.[page.toLowerCase()] !== false,
+  );
+  const t = (key: string) => options.locale?.messages?.[key] ?? key;
+  const setHeight = (height: string) => change({ height });
+  const popupRef = useRef<Window | null>(null);
+  useEffect(
+    () => () => {
+      popupRef.current?.close();
+    },
+    [],
+  );
   const state = useSyncExternalStore(recorder.subscribe, recorder.getSnapshot);
   const { runs, policies, active, paused } = state;
   const latest = runs.at(-1);
@@ -65,27 +83,52 @@ function Dock({ recorder, options }: DockProps) {
   const [full, setFull] = useState(
     panel.mode === "fullscreen" || panel.mode === "standalone",
   );
-  const [tab, setTab] = useState(panel.defaultTab ?? "Overview");
-  const [height, setHeight] = useState(panel.height ?? "48vh");
+  const [tab, setTab] = useState(
+    tabs.find(
+      (page) => page.toLowerCase() === panel.defaultTab?.toLowerCase(),
+    ) ??
+      tabs[0] ??
+      "Overview",
+  );
+
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState("");
   const selectedRun = runs.find((r) => r.key === selected) ?? latest;
   const ref = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  const movedRef = useRef(false);
+  function detach() {
+    if (popupRef.current && !popupRef.current.closed) {
+      popupRef.current.focus();
+      return;
+    }
+    const win = window.open("", "_blank", "popup,width=1100,height=700");
+    if (!win) {
+      setOpen(true);
+      return;
+    }
+    popupRef.current = win;
+    win.document.title = "Rule DevTools";
+    const remove = mount(win.document.body, recorder, {
+      ...options,
+      panel: { ...panel, mode: "standalone", open: true },
+    });
+    win.addEventListener("pagehide", remove, { once: true });
+    setOpen(false);
+  }
   function drag(e: PointerEvent<HTMLElement>, resize = false) {
     const el = e.currentTarget;
     const box = el.getBoundingClientRect();
     const startHeight = ref.current?.getBoundingClientRect().height ?? 0;
     const startX = e.clientX;
     const startY = e.clientY;
-    moved.current = false;
+    movedRef.current = false;
     el.setPointerCapture(e.pointerId);
     el.onpointermove = (next) => {
       const dx = next.clientX - startX;
       const dy = next.clientY - startY;
-      if (Math.abs(dx) + Math.abs(dy) < 4 && !moved.current) return;
-      moved.current = true;
+      if (Math.abs(dx) + Math.abs(dy) < 4 && !movedRef.current) return;
+      movedRef.current = true;
       if (resize)
         setHeight(
           `${Math.min(
@@ -108,35 +151,71 @@ function Dock({ recorder, options }: DockProps) {
     };
   }
   useEffect(() => {
+    if (!open || panel.mode !== "push" || full) return;
+    const body = document.body;
+    const old = body.style.paddingBottom;
+    body.style.paddingBottom = height;
+    return () => {
+      body.style.paddingBottom = old;
+    };
+  }, [height, open, full, panel.mode]);
+  useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === "r") {
+      if (matchesKey(e, options.shortcuts?.pause ?? "Alt+P")) {
+        e.preventDefault();
+        recorder.pause(!recorder.getSnapshot().paused);
+      }
+      if (matchesKey(e, options.shortcuts?.toggle ?? "Alt+R")) {
         e.preventDefault();
         setOpen((v) => !v);
       }
       if (e.key === "Escape" && open) setOpen(false);
     };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [open]);
+    const win = ref.current?.ownerDocument.defaultView ?? window;
+    win.addEventListener("keydown", key);
+    return () => win.removeEventListener("keydown", key);
+  }, [open, options, recorder]);
   const live = paused ? "Paused" : active ? `${active} running` : "Live";
   const base = {
     bottom: dock.offset ?? 16,
     translate: `${offset.x}px ${offset.y}px`,
   } as CSSProperties;
   return (
-    <div className="tool">
+    <div
+      className="tool"
+      data-theme={theme}
+      data-motion={layout.motion}
+      data-density={layout.compact ? "compact" : "comfortable"}
+      data-radius={options.appearance?.radius}
+      data-glass={options.appearance?.glass}
+      dir={options.locale?.dir ?? "ltr"}
+      style={
+        {
+          "--accent": options.appearance?.accentColor,
+          ...Object.fromEntries(
+            Object.entries(options.appearance?.tokens ?? {}).map(([key, v]) => [
+              `--${key}`,
+              v,
+            ]),
+          ),
+        } as CSSProperties
+      }
+    >
       {!open ? (
         <button
           aria-label="Open Rule DevTools"
-          title="Open Rule DevTools · Alt R"
-          className={`launch ${dock.position ?? "bottom-center"} ${dock.autoHide ? "hide" : ""}`}
+          title="Open Rule DevTools"
+          className={`launch ${layout.position} ${dock.autoHide ? "hide" : ""}`}
           style={base}
           onPointerDown={(e) => {
             if (dock.draggable !== false) drag(e);
           }}
           onClick={(e) => {
-            if (!moved.current || !e.detail) setOpen(true);
-            moved.current = false;
+            if (!movedRef.current || !e.detail) {
+              if (panel.mode === "popup") detach();
+              else setOpen(true);
+            }
+            movedRef.current = false;
           }}
         >
           <span className="logo">
@@ -161,7 +240,7 @@ function Dock({ recorder, options }: DockProps) {
           className={`panel ${full ? "full" : (panel.mode ?? "overlay")}`}
           style={{ height }}
         >
-          {!full && panel.resizable !== false && (
+          {!full && panel.mode !== "sidebar" && panel.resizable !== false && (
             <button
               className="resize"
               aria-label="Resize panel"
@@ -190,8 +269,11 @@ function Dock({ recorder, options }: DockProps) {
               {live}
             </span>
             <nav>
-              {tabs.map((name, i) => {
-                const Icon = [Activity, Workflow, Clock3][i];
+              {tabs.map((name) => {
+                const Icon =
+                  [Activity, Workflow, Clock3, Settings2][
+                    pages.indexOf(name)
+                  ] ?? Activity;
                 return (
                   <button
                     key={name}
@@ -199,7 +281,7 @@ function Dock({ recorder, options }: DockProps) {
                     onClick={() => setTab(name)}
                   >
                     <Icon />
-                    {name}
+                    {t(name)}
                   </button>
                 );
               })}
@@ -214,6 +296,11 @@ function Dock({ recorder, options }: DockProps) {
               <button title="Clear history" onClick={() => recorder.clear()}>
                 <Trash2 />
               </button>
+              {panel.mode !== "standalone" && (
+                <button title="Open in new window" onClick={detach}>
+                  <ExternalLink />
+                </button>
+              )}
               <button title="Toggle full screen" onClick={() => setFull(!full)}>
                 {full ? <Minimize2 /> : <Maximize2 />}
               </button>
@@ -258,7 +345,9 @@ function Dock({ recorder, options }: DockProps) {
                 ))}
             </aside>
             <article>
-              {!runs.length ? (
+              {tab === "Settings" ? (
+                <Settings {...preferences} />
+              ) : !runs.length ? (
                 <div className="empty">
                   <Activity />
                   <h2>Listening for rules</h2>Run a rule in your app to inspect
@@ -296,7 +385,7 @@ function Dock({ recorder, options }: DockProps) {
             <span>{policies.length} rules</span>
             <span>{runs.length} executions</span>
             <span>{runs.filter((r) => r.error).length} errors</span>
-            <code>Alt R</code>
+            <code>{options.shortcuts?.toggle ?? "Alt+R"}</code>
           </footer>
         </section>
       )}

@@ -442,3 +442,104 @@ footer {
     transition: none !important;
   }
 }
+.tool[dir="rtl"] {
+  direction: rtl;
+}
+[data-theme="light"],
+[data-theme="daylight"] {
+  --bg: #fafbff;
+  --ink: #181c30;
+  --muted: #626a80;
+  --line: #e1e4ee;
+  --card: white;
+  --accent: #6144dd;
+  --soft: #ece8ff;
+  --mint: #008261;
+  --amber: #9a5500;
+  --bad: #c72e4f;
+  color-scheme: light;
+}
+[data-theme="obsidian"] {
+  --bg: #08090b;
+  --line: #272830;
+  --card: #16161a;
+  --accent: #d2c8ff;
+}
+[data-theme="graphite"] {
+  --bg: #272932;
+  --card: #30333c;
+  --line: #40434e;
+  --accent: #9accff;
+  --soft: #384454;
+}
+[data-theme="aurora"] {
+  --bg: #0e2026;
+  --card: #152f35;
+  --accent: #60e5cd;
+  --line: #27444b;
+  --soft: #1d474c;
+}
+[data-theme="glass"] .panel,
+[data-glass="true"] .panel {
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(28px);
+}
+[data-glass="false"] .launch {
+  background: #1b1b28;
+  backdrop-filter: none;
+}
+[data-density="compact"] :is(button.row, button.policy) {
+  padding: 5px;
+  font-size: 12px;
+}
+[data-radius="small"] button {
+  border-radius: 4px;
+}
+[data-radius="large"] button {
+  border-radius: 14px;
+}
+[data-motion="false"] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-color-scheme: light) {
+  [data-theme="auto"] {
+    --bg: #fafbff;
+    --ink: #181c30;
+    --muted: #626a80;
+    --line: #e1e4ee;
+    --card: white;
+    --accent: #6144dd;
+    --soft: #ece8ff;
+    --mint: #008261;
+    --amber: #9a5500;
+    --bad: #c72e4f;
+    color-scheme: light;
+  }
+}
+.tools,
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-block: 12px;
+}
+.tools button,
+.themes button {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.themes button {
+  background: var(--bg);
+  color: var(--ink);
+  text-transform: capitalize;
+}
+.themes i {
+  background: var(--accent);
+  animation: none;
+}
+.themes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--soft);
+}
