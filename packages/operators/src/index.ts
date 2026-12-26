@@ -30,6 +30,8 @@ import semver from "semver";
 
 import Ajv from "ajv";
 
+import { verifyIranianNationalId } from "@persian-tools/persian-tools";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -376,4 +378,11 @@ export const hasKeys = define(
   row,
   z.array(z.string()).min(1),
   (obj, keys) => keys.every((key) => Object.hasOwn(obj, key)),
+);
+export const iranNationalCode = define(
+  "iran-national-code",
+  "Check ten ASCII digits using Persian Tools national ID validation. No identity lookup.",
+  z.string().regex(/^\d{10}$/),
+  z.undefined(),
+  (a) => verifyIranianNationalId(a),
 );

@@ -20,6 +20,7 @@ import {
   isPrivateIp,
   isIpv6,
   isHoliday,
+  iranNationalCode,
   ipInCidr,
   insidePolygon,
   hasKeys,
@@ -141,3 +142,4 @@ it("rejects asynchronous schemas without evaluating them", async () => {
 });
 cases(deepEquals, { y: 1, x: [2] }, { y: 1, x: [3] }, { x: [2], y: 1 });
 cases(hasKeys, { a: false, b: 0 }, { a: false }, ["a", "b"]);
+cases(iranNationalCode, "0499370899", "1234567890");

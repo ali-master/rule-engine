@@ -77,3 +77,5 @@ Async schemas are rejected before evaluation. Per-check compiled schema entries 
 - **deep-equals** — Compare JSON values recursively without relying on object key order. Array order matters.
 
 - **has-keys** — Check for every supplied own property, including properties with zero or false values.
+
+- **iran-national-code** — Check ten ASCII digits using Persian Tools national ID validation. No identity lookup.
