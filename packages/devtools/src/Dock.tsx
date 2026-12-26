@@ -93,6 +93,13 @@ function Dock({ recorder, options, sdk }: DockProps) {
   const appearance = style ?? options.appearance;
   const preferences = useLayout(options);
   const { layout, change } = preferences;
+  const previousLayout = useRef(layout);
+  useEffect(() => {
+    if (previousLayout.current !== layout) {
+      previousLayout.current = layout;
+      recorder.audit("Preferences");
+    }
+  }, [layout, recorder]);
   const { height, theme } = layout;
   const tabs = [...pages, ...sdk.views.keys()].filter(
     (page) =>
@@ -655,6 +662,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                 ) : tab === "Playground" ? (
                   policy ? (
                     <Playground
+                      onStart={() => recorder.audit("Simulation")}
                       key={policy.revision}
                       policy={policy}
                       run={selectedRun}

@@ -409,3 +409,9 @@ Verify with `bun run test:unit test/plan67.test.tsx`.
 Sessions → **Privacy inspector**. Review the selected run before sharing. Capture status differentiates disabled data from absent values. The scanner shows paths for existing redaction markers and potentially exposed sensitive keys, email addresses, bearer tokens and long digit sequences. It never echoes detected values. Warnings also appear in Share session and Assistant. Set privacy.redact before capture for additional keys or paths. The scanner is advisory and cannot guarantee anonymization.
 
 Verify with `bun run test:unit test/plan68.test.tsx`.
+
+### 69. Audit timeline
+
+Timeline → **Audit timeline**. Review the latest 300 recorder actions in reverse order. Pause, resume, clear, appended recordings, overrides, preferences, sandbox starts, notes and local version writes are represented by time and action type only. Automatic history saves report after IndexedDB commits. Clearing decisions retains this log. Destroying the recorder removes it. Audit data is local, ephemeral and excluded from session export. It is not a tamper-proof compliance record.
+
+Verify with `bun run test:unit test/plan69.test.tsx`.

@@ -53,11 +53,13 @@ function comparable(run: Run) {
   };
 }
 export function Playground({
+  onStart,
   policy,
   run,
   runs,
 }: {
   policy: Policy;
+  onStart?: () => void;
   run?: Run;
   runs: readonly Run[];
 }) {
@@ -89,6 +91,7 @@ export function Playground({
         setDraft(parse(raw));
         return;
       }
+      onStart?.();
       setBusy(true);
       let stepping = true;
       const output = await simulate(

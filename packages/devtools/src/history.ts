@@ -58,16 +58,18 @@ export function historyStore(
 export function historyPlugin(options: HistoryOptions): DevtoolsPlugin {
   return {
     id: "usex.history",
-    setup({ onRun, notify }) {
+    setup({ onRun, notify, recorder }) {
       const latest = new Map<string, string>();
       onRun((r) => {
         if (typeof indexedDB === "undefined" || latest.get(r.id) === r.revision)
           return;
         latest.set(r.id, r.revision);
-        void historyStore("save", r, options).catch(() => {
-          latest.delete(r.id);
-          notify("Local history unavailable");
-        });
+        void historyStore("save", r, options)
+          .then(() => recorder.audit("Saved revision"))
+          .catch(() => {
+            latest.delete(r.id);
+            notify("Local history unavailable");
+          });
       });
     },
   };

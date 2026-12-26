@@ -69,7 +69,20 @@ export interface Registration {
   group?: string;
   source?: string;
 }
+type Action =
+  | "Override set"
+  | "Override reset"
+  | "Paused"
+  | "Resumed"
+  | "Cleared"
+  | "Session appended"
+  | "Preferences"
+  | "Simulation"
+  | "Saved revision"
+  | "Deleted history"
+  | "Note changed";
 export interface Snapshot {
+  audit?: readonly { action: Action; at: number }[];
   runs: readonly Run[];
   policies: readonly Policy[];
   active: number;
@@ -254,6 +267,14 @@ export function createRecorder(config: RecordingOptions = {}) {
         /* A broken view must not block other subscribers. */
       }
   }
+  function audit(action: Action) {
+    if (!disposed)
+      publish({
+        audit: [...(snapshot.audit ?? []), { action, at: Date.now() }].slice(
+          -300,
+        ),
+      });
+  }
   function remember(policy: Policy) {
     registrations.set(policy.id, policy);
     if (registrations.size > Math.max(100, limit)) {
@@ -424,15 +445,18 @@ export function createRecorder(config: RecordingOptions = {}) {
       : undefined;
   const off = config.enabled === false ? () => {} : observeEvaluations(observe);
   return {
+    audit,
     override(id: string, value?: boolean) {
       if (!stopOverride || disposed)
         throw new Error("Development overrides are disabled");
       if (value === undefined) overrides.delete(id);
       else overrides.set(id, value);
+      audit(value === undefined ? "Override reset" : "Override set");
     },
     register,
     annotate(key: string, path: string, text: string) {
       if (disposed) return;
+      audit("Note changed");
       publish({
         runs: snapshot.runs.map((r) => {
           if (
@@ -480,7 +504,10 @@ export function createRecorder(config: RecordingOptions = {}) {
           mutationMs: d.includeMutations === false ? 0 : meta.mutationMs,
         };
       });
-      if (imported.length) commit(imported);
+      if (imported.length) {
+        commit(imported);
+        audit("Session appended");
+      }
     },
     limit,
     getSnapshot: () => snapshot,
@@ -493,10 +520,12 @@ export function createRecorder(config: RecordingOptions = {}) {
     pause(paused = true) {
       if (paused) pending.clear();
       publish({ paused });
+      audit(paused ? "Paused" : "Resumed");
     },
     clear() {
       pending.clear();
       publish({ runs: [] });
+      audit("Cleared");
     },
     destroy() {
       disposed = true;
@@ -507,7 +536,7 @@ export function createRecorder(config: RecordingOptions = {}) {
       pending.clear();
       registrations.clear();
       owners.clear();
-      publish({ runs: [], paused: true });
+      publish({ runs: [], paused: true, audit: [] });
     },
   };
 }
