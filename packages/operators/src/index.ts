@@ -24,6 +24,8 @@ import {
   standardDeviation as computeDeviation,
 } from "simple-statistics";
 
+import { distance as editDistance } from "fastest-levenshtein";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -294,4 +296,15 @@ export const standardDeviation = define(
   numbers,
   interval,
   (values, v) => inRange(computeDeviation(values), v),
+);
+const text = z.string().max(4096);
+function fuzzy(a: string, b: string) {
+  return 1 - editDistance(a, b) / Math.max(1, a.length, b.length);
+}
+export const fuzzyMatch = define(
+  "fuzzy-match",
+  "Match normalized Levenshtein similarity of at least 0.8. Inputs are case sensitive and limited to 4096 UTF-16 code units.",
+  text,
+  text,
+  (a, b) => fuzzy(a, b) >= 0.8,
 );

@@ -177,6 +177,7 @@
         "@usex/rule-engine": "workspace:*",
         "decimal.js": "^10.6.0",
         "fast-deep-equal": "^3.1.3",
+        "fastest-levenshtein": "^1.0.16",
         "ipaddr.js": "^2.5.0",
         "simple-statistics": "^8.0.0",
         "zod": "^4.1.8",

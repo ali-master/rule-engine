@@ -17,6 +17,7 @@ import {
   isHoliday,
   ipInCidr,
   insidePolygon,
+  fuzzyMatch,
   filter,
   every,
   distanceBetween,
@@ -100,3 +101,4 @@ cases(average, [2, 4], [1, 2], { min: 3, max: 3 });
 cases(median, [5, 3, 1], [1, 2], { min: 3, max: 3 });
 cases(percentile, [1, 3, 5], [1, 2], { percentile: 50, min: 3, max: 3 });
 cases(standardDeviation, [1, 3], [2, 2], { min: 1, max: 1 });
+cases(fuzzyMatch, "Henry", "Alice", "Henri");
