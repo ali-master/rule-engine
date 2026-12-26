@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
-import { runSuite, generateCases, boundaryInputs } from "../src";
+import { runSuite, generateCases, coverage, boundaryInputs } from "../src";
 
 const rule = {
   conditions: {
@@ -63,4 +63,12 @@ it("samples both sides of numeric thresholds", () => {
     0.5, 1, 1.5,
   ]);
   expect(() => boundaryInputs(rule, {}, 0)).toThrow();
+});
+it("reports covered truth branches for each group and check", async () => {
+  const suite = await runSuite(rule, await generateCases(rule));
+  expect(coverage(rule, suite.results)).toMatchObject({
+    observed: 4,
+    possible: 4,
+  });
+  expect(coverage(rule, []).observed).toBe(0);
 });

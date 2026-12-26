@@ -40,3 +40,7 @@ Use `await generateCases(rule, seed)` to vary one literal numeric, string or boo
 ## Phase 19B — Boundaries
 
 Use `boundaryInputs(rule, seed, 0.01)` for the values below, at and above each numeric literal or array member. Each record includes path, value and input. Default step is 1. Choose a positive, representable increment for the domain. This helper generates inputs only. Assert outcomes independently.
+
+## Phase 19C — Coverage report
+
+Call `coverage(rule, suite.results)` for rows of pass and fail counts. Divide observed by possible for the fraction of true and false outcomes seen across groups and leaves. The denominator includes unreachable outcomes. Errored cases without steps contribute nothing. Never mix revisions.

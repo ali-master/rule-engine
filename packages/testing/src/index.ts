@@ -135,3 +135,29 @@ export function boundaryInputs(
     });
   });
 }
+
+export function coverage(
+  rule: RuleType,
+  results: Awaited<ReturnType<typeof runSuite>>["results"],
+) {
+  const { groups, leaves } = checks(rule);
+  const rows = [...groups, ...leaves.map((x) => x.path)].map((path) => ({
+    path,
+    passed: 0,
+    failed: 0,
+  }));
+  const byPath = new Map(rows.map((row) => [row.path, row]));
+  for (const item of results)
+    for (const step of item.steps ?? []) {
+      const row = byPath.get(step.path);
+      if (row) row[step.isPassed ? "passed" : "failed"]++;
+    }
+  return {
+    rows,
+    observed: rows.reduce(
+      (n, r) => n + Number(r.passed > 0) + Number(r.failed > 0),
+      0,
+    ),
+    possible: rows.length * 2,
+  };
+}
