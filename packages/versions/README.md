@@ -48,3 +48,7 @@ Use `const active = rollout("release-2", stableId, 15) ? next : current` before 
 ## Phase 20H — Signed policy envelopes
 
 Use Node Ed25519 KeyObjects with `const envelope = signRule(rule, context, privateKey)` and `const verified = verifyRule(envelope, context, publicKey)`. Use a context such as tenant/environment/id/version, derived independently on the verifier. Keep the private key in the signing service and obtain the public key from trusted configuration. Preserve the exact payload string. Only evaluate the returned rule. Reject failures. The application must enforce the current version and key rotation. Signing does not encrypt data.
+
+## Phase 20I — OpenTelemetry
+
+Configure an OpenTelemetry provider in your host and call `await observeDecision(rule, input, tracer)` for a single uncached decision. The optional tracer defaults to the API's registered tracer. The rule.evaluate span captures duration, match state and step count without payloads or exception text. Failures set error status, propagate and end the span. Exporting and sampling belong to the host.

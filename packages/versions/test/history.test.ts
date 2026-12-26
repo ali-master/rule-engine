@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rm, mkdtemp } from "node:fs/promises";
 import { Operators } from "@usex/rule-engine";
-import { it, expect } from "vitest";
+import { vi, it, expect } from "vitest";
 import type { AuditEntry } from "../src";
 import {
   verifyRule,
@@ -11,12 +11,15 @@ import {
   signRule,
   RuleVersions,
   rollout,
+  observeDecision,
   experiment,
   environmentStore,
   authorized,
 } from "../src";
 
 import { generateKeyPairSync } from "node:crypto";
+
+import type { Tracer } from "@opentelemetry/api";
 
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
   const root = await mkdtemp(join(tmpdir(), "versions-"));
@@ -149,4 +152,19 @@ it("verifies the payload against the expected context and trusted key", () => {
       publicKey,
     ),
   ).toThrow();
+});
+it("ends telemetry spans on success and failure without emitting data", async () => {
+  const span = { end: vi.fn(), setStatus: vi.fn(), setAttributes: vi.fn() };
+  const tracer = {
+    startActiveSpan: (_: string, callback: Function) => callback(span),
+  } as unknown as Tracer;
+  await observeDecision(policy, { x: 1, secret: "private" }, tracer);
+  await expect(
+    observeDecision({ conditions: {} }, {}, tracer),
+  ).rejects.toBeDefined();
+  expect(span.end).toHaveBeenCalledTimes(2);
+  expect(span.setStatus).toHaveBeenCalledOnce();
+  expect(JSON.stringify(span.setAttributes.mock.calls)).not.toContain(
+    "private",
+  );
 });

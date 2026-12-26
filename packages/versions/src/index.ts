@@ -13,6 +13,9 @@ import type { RuleType } from "@usex/rule-engine";
 
 import type { KeyObject } from "node:crypto";
 
+import { trace, SpanStatusCode } from "@opentelemetry/api";
+import type { Tracer } from "@opentelemetry/api";
+
 function revision(value: number) {
   if (!Number.isSafeInteger(value) || value < 1)
     throw new RangeError("Invalid version");
@@ -286,4 +289,25 @@ export function verifyRule(
   if (format !== "usex-rule-v1" || scope !== context)
     throw new Error("Invalid context");
   return checked(rule);
+}
+export function observeDecision(
+  rule: RuleType,
+  input: Record<string, unknown>,
+  tracer: Tracer = trace.getTracer("@usex/rule-engine"),
+) {
+  return tracer.startActiveSpan("rule.evaluate", async (span) => {
+    try {
+      const run = await RuleEngine.getInstance().trace(rule, input);
+      span.setAttributes({
+        "rule.matched": run.result.isPassed,
+        "rule.steps": run.steps.length,
+      });
+      return run.result;
+    } catch (error) {
+      span.setStatus({ code: SpanStatusCode.ERROR });
+      throw error;
+    } finally {
+      span.end();
+    }
+  });
 }
