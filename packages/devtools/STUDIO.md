@@ -259,3 +259,9 @@ Verify with `bun run test:unit test/plan42.test.tsx`.
 Assistant → **Root cause analysis**. Review up to 20 failed and fallback calls for the selected revision. Only error types, failed paths, checking metadata and the masked policy are sent. The assistant is asked for evidence, uncertainty and reproducible checks. Responses are hypotheses.
 
 Verify with `bun run test:unit test/plan43.test.tsx`.
+
+### 44. AI performance advisor
+
+Assistant → **AI performance advisor**. Review aggregated timings and a masked rule. Ask for an optimization draft. Load its validated response, inspect it and explicitly benchmark current and proposed rules on one local input. Measurements and validation do not prove equivalence.
+
+Verify with `bun run test:unit test/plan44.test.tsx`.

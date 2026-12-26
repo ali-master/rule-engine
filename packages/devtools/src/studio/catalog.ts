@@ -42,6 +42,7 @@ import Impact from "./Impact";
 import Chat from "./Chat";
 import Draft from "./Draft";
 import Causes from "./Causes";
+import Advisor from "./Advisor";
 export const catalog: {
   tab: string;
   title: string;
@@ -176,4 +177,9 @@ catalog.push({
   title: "Root cause analysis",
   tab: "Assistant",
   component: Causes,
+});
+catalog.push({
+  title: "AI performance advisor",
+  tab: "Assistant",
+  component: Advisor,
 });
