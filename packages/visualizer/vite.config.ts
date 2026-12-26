@@ -24,6 +24,7 @@ export default defineConfig({
         },
         rollupOptions: {
           external: [
+            "@usex/rule-engine",
             "react",
             "react-dom",
             "react/jsx-runtime",

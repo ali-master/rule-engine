@@ -128,3 +128,5 @@ import { WhatIf } from "@usex/rule-engine-visualizer";
 ```
 
 Supply a stable rule and JSON-compatible starting object. The editable input is local. Reset restores the supplied object. After 200 ms without edits, the component runs the configured singleton engine, displays the result and overlays the decision path. Pending or invalid inputs show the static graph. Only the current response can update the view. In-flight operators are not cancelled, so use side-effect-free rules. No input is stored by this component. Remount to start a new draft. Run `bun run test:unit tests/what-if.test.ts` in this package.
+
+The library leaves @usex/rule-engine external so the host and WhatIf share the same configured engine and operator registry.
