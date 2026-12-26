@@ -1,0 +1,80 @@
+import { RuleEngine, Operators } from "@usex/rule-engine";
+import type {
+  RuleType,
+  CriteriaObject,
+  Constraint,
+  Condition,
+} from "@usex/rule-engine";
+const engine = RuleEngine.getInstance();
+type Node = Condition | Constraint;
+function routes(rule: RuleType) {
+  if (!RuleEngine.validate(rule).isValid) throw new TypeError("Invalid rule");
+  return Array.isArray(rule.conditions) ? rule.conditions : [rule.conditions];
+}
+function gate(c: Condition) {
+  return c.and ? "and" : c.or ? "or" : "none";
+}
+const simple = new Set([
+  Operators.Equals,
+  Operators.NotEquals,
+  Operators.GreaterThan,
+  Operators.LessThan,
+  Operators.GreaterThanOrEquals,
+  Operators.LessThanOrEquals,
+]);
+function fields(c: Constraint) {
+  return [
+    c.field,
+    ...(typeof c.value === "string" && c.value.startsWith("$.")
+      ? [c.value.slice(2)]
+      : []),
+  ];
+}
+export async function partial(rule: RuleType, known: CriteriaObject) {
+  async function fold(node: Node): Promise<Node | boolean> {
+    if ("field" in node) {
+      if (
+        !simple.has(node.operator) ||
+        !fields(node).every((k) => /^\w+$/.test(k) && Object.hasOwn(known, k))
+      )
+        return node;
+      return (await engine.trace({ conditions: { and: [node] } }, known)).result
+        .isPassed;
+    }
+    const key = gate(node);
+    const children: Node[] = [];
+    for (const item of node[key]!) {
+      const v = await fold(item);
+      if (typeof v !== "boolean") children.push(v);
+      else if (v !== (key === "and")) return key === "or";
+    }
+    return children.length ? { ...node, [key]: children } : key !== "or";
+  }
+  const remainingConditions: Condition[] = [];
+  for (const group of routes(structuredClone(rule))) {
+    const value = await fold(group);
+    if (value === false) continue;
+    if (value === true) {
+      if (!remainingConditions.length)
+        return {
+          status: "passed" as const,
+          remainingConditions,
+          result: group.result ?? { value: true },
+        };
+      remainingConditions.push(group);
+      break;
+    }
+    remainingConditions.push(value as Condition);
+  }
+  return remainingConditions.length
+    ? {
+        status: "pending" as const,
+        remainingConditions,
+        residualRule: { ...rule, conditions: remainingConditions },
+      }
+    : {
+        status: "failed" as const,
+        remainingConditions,
+        result: rule.default ?? { value: false },
+      };
+}

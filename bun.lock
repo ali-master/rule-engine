@@ -49,6 +49,13 @@
         "zod": "^4.1.8",
       },
     },
+    "packages/analysis": {
+      "name": "@usex/rule-engine-analysis",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/builder": {
       "name": "@usex/rule-engine-builder",
       "version": "0.0.5",
@@ -1048,6 +1055,8 @@
     "@usex/rule-engine": ["@usex/rule-engine@workspace:packages/core"],
 
     "@usex/rule-engine-ai": ["@usex/rule-engine-ai@workspace:packages/ai"],
+
+    "@usex/rule-engine-analysis": ["@usex/rule-engine-analysis@workspace:packages/analysis"],
 
     "@usex/rule-engine-builder": ["@usex/rule-engine-builder@workspace:packages/builder"],
 
