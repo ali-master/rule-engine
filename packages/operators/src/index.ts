@@ -369,3 +369,11 @@ export const deepEquals = define(
   z.json(),
   (a, b) => equal(a, b),
 );
+
+export const hasKeys = define(
+  "has-keys",
+  "Check for every supplied own property, including properties with zero or false values.",
+  row,
+  z.array(z.string()).min(1),
+  (obj, keys) => keys.every((key) => Object.hasOwn(obj, key)),
+);

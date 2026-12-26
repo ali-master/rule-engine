@@ -22,6 +22,7 @@ import {
   isHoliday,
   ipInCidr,
   insidePolygon,
+  hasKeys,
   fuzzyMatch,
   filter,
   every,
@@ -139,3 +140,4 @@ it("rejects asynchronous schemas without evaluating them", async () => {
   ).toBe(false);
 });
 cases(deepEquals, { y: 1, x: [2] }, { y: 1, x: [3] }, { x: [2], y: 1 });
+cases(hasKeys, { a: false, b: 0 }, { a: false }, ["a", "b"]);

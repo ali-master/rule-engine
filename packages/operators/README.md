@@ -75,3 +75,5 @@ Register once at startup before validating policies. Existing names are preserve
 Async schemas are rejected before evaluation. Per-check compiled schema entries are discarded after use.
 
 - **deep-equals** — Compare JSON values recursively without relying on object key order. Array order matters.
+
+- **has-keys** — Check for every supplied own property, including properties with zero or false values.
