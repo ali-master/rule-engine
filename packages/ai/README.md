@@ -69,3 +69,10 @@ accepts unique id/text documents and an embedding callback such as AI SDK
 embedMany. Await search(question, k) for cosine-ranked results. Vectors must
 be nonzero, finite and equal in dimension. Rebuild when documents or model
 change. Index only text authorized for the current caller and provider.
+
+## Policy RAG
+
+`await askPolicies(model, search, question, 3)` retrieves three documents,
+sends them and the question to the model and returns answer and sources.
+Missing or unretrieved citations reject. Verify that cited passages actually
+support the answer. Filter the corpus by access rights before indexing.

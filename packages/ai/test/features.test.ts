@@ -1,6 +1,8 @@
-import { semanticIndex, mine, drift, anomalies } from "../src";
+import { semanticIndex, mine, drift, askPolicies, anomalies } from "../src";
 import { it, expect } from "vitest";
 import { RuleEngine } from "@usex/rule-engine";
+
+import { modelReturning } from "./model";
 
 const samples = [1, 2, 3, 4].map((x) => ({ input: { x }, passed: x > 2 }));
 it("learns an executable decision boundary and rejects constant data", async () => {
@@ -35,4 +37,13 @@ it("ranks policy embeddings and rejects invalid vectors", async () => {
   const search = await semanticIndex(docs, embed);
   expect(await search("cost", 1)).toEqual([{ ...docs[1], score: 1 }]);
   await expect(semanticIndex(docs, async () => [[0], [1]])).rejects.toThrow();
+});
+it("rejects citations outside retrieved evidence", async () => {
+  const search = await semanticIndex(docs, embed);
+  const answer = { answer: "Age", sources: ["a"] };
+  const model = modelReturning(JSON.stringify(answer));
+  expect(await askPolicies(model, search, "age", 1)).toEqual(answer);
+  await expect(askPolicies(model, search, "cost", 1)).rejects.toThrow(
+    "Unretrieved",
+  );
 });
