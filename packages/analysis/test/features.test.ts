@@ -1,4 +1,11 @@
-import { specialize, solve, simplify, partial, equivalent } from "../src";
+import {
+  specialize,
+  solve,
+  simplify,
+  partial,
+  missingFacts,
+  equivalent,
+} from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -58,4 +65,13 @@ it("applies idempotence, flattening and absorption without flattening NOR", () =
   expect(
     simplify({ conditions: { none: [{ none: [x] }] } }).conditions,
   ).toEqual({ none: [{ none: [x] }] });
+});
+it("ignores dead branches and includes dynamic operands once", async () => {
+  expect(await missingFacts(rule, { x: 2 })).toEqual([]);
+  expect(
+    await missingFacts(
+      { conditions: { and: [x, { ...x, value: "$.y" }] } },
+      {},
+    ),
+  ).toEqual(["x", "y"]);
 });

@@ -175,3 +175,18 @@ export function simplify(rule: RuleType): RuleType {
     conditions: Array.isArray(rule.conditions) ? groups : groups[0],
   };
 }
+
+function dependencies(groups: Condition[]) {
+  const keys = new Set<string>();
+  function walk(n: Node) {
+    if ("field" in n) fields(n).forEach((k) => keys.add(k));
+    else n[gate(n)]!.forEach(walk);
+  }
+  groups.forEach(walk);
+  return [...keys];
+}
+export async function missingFacts(rule: RuleType, input: CriteriaObject) {
+  return dependencies((await partial(rule, input)).remainingConditions).filter(
+    (k) => !Object.hasOwn(input, k),
+  );
+}

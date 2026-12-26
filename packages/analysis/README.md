@@ -36,3 +36,10 @@ only the supplied domain under the solver's assumptions and limits.
 terms, flattens associative groups and applies absorption such as A AND (A OR B).
 NOR groups retain nesting. Avoid side effects, time-sensitive predicates and
 policies depending on failure-message order.
+
+## Missing facts
+
+`await missingFacts(rule, input)` lists distinct absent fields and right-hand
+field references in reachable residual branches, in traversal order. Recompute
+after supplying answers. Keys are flat, including literal fact provider names.
+Opaque predicates may require additional data beyond declared dependencies.
