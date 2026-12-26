@@ -38,3 +38,12 @@ Call `await extractPolicies(model, documentText)` with plain text extracted from
 ## H. Historical recommendations
 
 Call `await recommendPolicies(model, examples)` with at least two anonymized objects containing input and outcome. Each recommendation includes a validated rule, reason and distinct zero-based supporting indices. The model may return no suggestions. Index checks cannot verify accuracy or fairness. Review evidence, evaluate independent holdout cases and investigate bias before any adoption. No data is retained by this package.
+
+## Decision tree mining
+
+`mine([{input:{x:1},passed:false},{input:{x:2},passed:true}],3)` learns
+a greedy tree minimizing weighted Gini impurity. Complete numeric records
+and depth 1–10 are required. Passing majority leaves become AND routes.
+Ties fall back to failure. Constant or unsplittable data rejects. Use small
+samples (quadratic threshold search), hold out validation rows and review
+the draft before activation. No model or remote call is involved.
