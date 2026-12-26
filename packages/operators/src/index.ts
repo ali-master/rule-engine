@@ -208,3 +208,11 @@ export const some = define(
   where,
   (items, query) => items.some((row) => matches(row, query)),
 );
+
+export const every = define(
+  "every",
+  "Require every object to match all supplied scalar properties. An empty array passes.",
+  rows,
+  where,
+  (items, query) => items.every((row) => matches(row, query)),
+);
