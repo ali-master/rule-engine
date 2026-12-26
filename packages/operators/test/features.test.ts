@@ -26,6 +26,7 @@ import {
   filter,
   every,
   distanceBetween,
+  deepEquals,
   decimalBetween,
   currencyEquals,
   countWhere,
@@ -137,3 +138,4 @@ it("rejects asynchronous schemas without evaluating them", async () => {
     (await RuleEngine.getInstance().evaluate(rule, { x: 1 })).isPassed,
   ).toBe(false);
 });
+cases(deepEquals, { y: 1, x: [2] }, { y: 1, x: [3] }, { x: [2], y: 1 });

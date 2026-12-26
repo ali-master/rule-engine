@@ -73,3 +73,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **matches-schema** — Validate a JSON value against a trusted synchronous draft-07 schema. Invalid schemas fail. Do not accept schemas from untrusted authors.
 
 Async schemas are rejected before evaluation. Per-check compiled schema entries are discarded after use.
+
+- **deep-equals** — Compare JSON values recursively without relying on object key order. Array order matters.

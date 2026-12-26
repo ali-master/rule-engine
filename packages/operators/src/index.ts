@@ -361,3 +361,11 @@ export const matchesSchema = define(
     }
   },
 );
+
+export const deepEquals = define(
+  "deep-equals",
+  "Compare JSON values recursively without relying on object key order. Array order matters.",
+  z.json(),
+  z.json(),
+  (a, b) => equal(a, b),
+);
