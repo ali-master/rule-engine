@@ -72,3 +72,14 @@ export function sql(rule: RuleType) {
   );
   return { text, values };
 }
+
+type Filter = Record<string, unknown>;
+const names = ["eq", "ne", "gt", "gte", "lt", "lte"];
+export function mongo(rule: RuleType) {
+  const filter = convert<Filter>(
+    rule,
+    (k, i, v) => ({ [k]: { [`$${names[i]}`]: v } }),
+    (g, parts) => ({ [g === "none" ? "$nor" : `$${g}`]: parts }),
+  );
+  return { filter, pipeline: [{ $match: filter }] };
+}

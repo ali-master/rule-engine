@@ -12,3 +12,10 @@ AND, OR and NOR. Use required non-null scalar fields with matching types,
 exact string comparison and finite numeric ordering. Unsupported predicates
 and dynamic references throw. Messages and selected result values are ignored.
 Check database collation and precision against your engine before deployment.
+
+## MongoDB
+
+`const {filter,pipeline} = mongo(rule)` supports collection.find(filter)
+and collection.aggregate(pipeline). The pipeline has one $match stage.
+Use required scalar fields. Arrays and missing values have database-specific
+comparison semantics. Explicit $eq keeps user strings literal.
