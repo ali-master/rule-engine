@@ -13,7 +13,19 @@ cd packages/devtools
 bun run dev
 ```
 
-Open the URL Vite prints (normally http://localhost:5182). The demo evaluates an order routing policy with 32 sample inputs. Its durations are synthetic so that short checks remain visible on browsers with coarse clocks. The debugger runs the actual engine.
+Open the URL Vite prints (normally http://localhost:5182). Change the cart amount, destination or membership to run three real checkout policies. Open the floating dock with Alt R or load `/?panel` to start expanded. The original standalone inspector is at `/?view=inspector` and uses synthetic durations for its 32 sample traces.
+
+## Quick start
+
+```ts
+if (import.meta.env.DEV) {
+  const { createDevtools } = await import("@usex/rule-engine-devtools/mount");
+  const tools = createDevtools({ panel: { rememberLayout: true } });
+  import.meta.hot?.dispose(tools.destroy);
+}
+```
+
+Install before evaluating rules. Keep a single copy of `@usex/rule-engine` in the client. The dock observes evaluations automatically. Optional registration supplies friendly names, categories and stable IDs.
 
 ## Embed
 

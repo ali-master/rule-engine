@@ -832,3 +832,36 @@ summary {
   box-shadow: 0 8px 32px #0003;
   padding: 12px;
 }
+@container dock (min-width:761px) and (max-width:1450px) {
+  header {
+    gap: 6px;
+    padding: 0 12px;
+  }
+  nav {
+    margin: 0 4px;
+    gap: 2px;
+  }
+  nav button {
+    gap: 5px;
+    padding: 7px;
+  }
+  .actions button {
+    padding: 7px;
+  }
+}
+@container dock (min-width:761px) and (max-width:1330px) {
+  nav button:not([aria-pressed="true"]) svg {
+    display: none;
+  }
+}
+@container dock (min-width:761px) and (max-width:1140px) {
+  header > strong,
+  .live {
+    display: none;
+  }
+}
+@container dock (max-width:385px) {
+  header > strong {
+    display: none;
+  }
+}
