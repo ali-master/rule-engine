@@ -116,6 +116,19 @@ export class RuleEngine {
     }
   }
 
+  compile<T = unknown>(rule: RuleType<T>) {
+    const snapshot = structuredClone(rule);
+    const validation = this.validator.validate(snapshot);
+    if (!validation.isValid) throw validation;
+    const run = this.evaluator.compile(snapshot, this.config.facts);
+    return async (input: CriteriaObject): Promise<EvaluationResult<T>> => {
+      if (Array.isArray(input))
+        throw new TypeError("Compiled rules accept a single input");
+      const result = await run(await this.mutator.mutate(input));
+      return structuredClone(result);
+    };
+  }
+
   async trace<T = unknown>(
     rule: RuleType,
     criteria: CriteriaObject,

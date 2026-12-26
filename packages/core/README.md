@@ -937,3 +937,13 @@ console.log(explain(trace));
 ```
 
 The English report follows completion order, describes each visited comparison, explains the AND, OR or NONE result and identifies the selected route or fallback. A failed check can also mean operator validation failed. A match means a route was selected, regardless of what the payload represents. The report never reevaluates the rule or prints input values, payloads or messages. Field names and paths remain visible. Use text rendering for custom names. Verify with `bun run test:unit test/explain.spec.ts`.
+
+## Phase 10 — Compile a rule
+
+```ts
+const decide = engine.compile(rule);
+const first = await decide({ score: 18 });
+const second = await decide({ score: 90 });
+```
+
+Compile validates a structured clone even in trust mode and throws on invalid structure. The runner reuses the ordered routes and a plan of group and leaf kinds. It does not evaluate generated JavaScript. Supply one input object per call. Results are cloned to isolate later evaluations. Use structured-cloneable JSON rules and outputs. The runner captures the fact provider map, applies current mutations and looks up operators at execution time. It bypasses result caching. Recompile after rule or configuration changes. Cloning and plan lookups have costs, so benchmark your workload. For diagnostics trace the same rule revision separately. Run `bun run test:unit test/compile.spec.ts`.

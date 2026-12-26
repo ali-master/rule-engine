@@ -79,6 +79,46 @@ async function asyncResult<T>(
 }
 
 export class Evaluator<T = any> {
+  private plan?: Map<Condition<T> | Constraint, ConditionTypes | "constraint">;
+
+  compile(rule: RuleType, facts?: FactProviders) {
+    const plan = new Map<
+      Condition<T> | Constraint,
+      ConditionTypes | "constraint"
+    >();
+    const visit = (condition: Condition<T>) => {
+      const gate = this.discovery.conditionType(condition);
+      if (!gate) throw new TypeError("Invalid group");
+      plan.set(condition, gate);
+      for (const node of condition[gate]!) {
+        if (this.discovery.isCondition(node)) visit(node);
+        else plan.set(node, "constraint");
+      }
+    };
+    const conditions = this.discovery.getConditions(rule);
+    conditions.forEach(visit);
+    const evaluator = new Evaluator<T>();
+    evaluator.plan = plan;
+    return (input: CriteriaObject) =>
+      asyncResult(
+        evaluator.evaluateRule(conditions, input, rule.default),
+        input,
+        facts,
+      );
+  }
+
+  private isGroup(
+    node: Condition<T> | Constraint,
+    kind?: ConditionTypes | "constraint",
+  ): node is Condition<T> {
+    return kind ? kind !== "constraint" : this.discovery.isCondition(node);
+  }
+  private isLeaf(
+    node: Condition<T> | Constraint,
+    kind?: ConditionTypes | "constraint",
+  ): node is Constraint {
+    return kind ? kind === "constraint" : this.discovery.isConstraint(node);
+  }
   private readonly discovery = new ObjectDiscovery<T>();
 
   /**
@@ -255,7 +295,9 @@ export class Evaluator<T = any> {
   ): Traversal<T> {
     const start = trace ? performance.now() : 0;
     // The condition must have an 'any' or 'all' property.
-    const conditionType = this.discovery.conditionType(condition);
+    const conditionType =
+      (this.plan?.get(condition) as ConditionTypes | undefined) ??
+      this.discovery.conditionType(condition);
     if (!conditionType) {
       return {
         value: false as T,
@@ -280,8 +322,9 @@ export class Evaluator<T = any> {
     let index = 0;
     processLoop: for (const node of condition[conditionType]!) {
       const childPath = trace ? `${path}.${conditionType}[${index++}]` : "";
-      const isCondition = this.discovery.isCondition(node);
-      const isConstraint = this.discovery.isConstraint(node);
+      const kind = this.plan?.get(node);
+      const isCondition = this.isGroup(node, kind);
+      const isConstraint = this.isLeaf(node, kind);
       value = isCondition
         ? (node.result?.value as T)
         : (condition.result?.value as T);
