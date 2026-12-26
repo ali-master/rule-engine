@@ -64,3 +64,7 @@ Use `lintRule(rule)` before running cases. Check validation.isValid first. Dupli
 ## Phase 19H — Dataset simulator
 
 Call `await simulateDataset(rule, text, "csv")` for header-based CSV or use "json" for an array of input objects. CSV values stay strings, including identifiers with leading zeroes. Use JSON for typed numbers and nested values. Duplicate headers, malformed rows and execution errors reject. The report contains ordered rows, total and matched counts. Data must fit in memory.
+
+## Phase 19I — Mutation testing
+
+Call `await mutationTest(rule, cases)` on a JSON policy and a passing baseline. Each mutant flips one equality or ordering operator to its complement. A failed assertion kills the mutant. A surviving mutant identifies a potential gap. Runtime errors are separate. Unsupported operators are skipped. The source remains unchanged. Each mutant reruns the full suite.

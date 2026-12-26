@@ -5,6 +5,7 @@ import {
   shadow,
   runSuite,
   regression,
+  mutationTest,
   lintRule,
   impact,
   generateCases,
@@ -122,4 +123,13 @@ it("reads quoted CSV cells without guessing numeric types", async () => {
     matched: 1,
   });
   await expect(simulateDataset(rule, "x,x\n1,2", "csv")).rejects.toThrow();
+});
+it("kills inverted comparisons and requires a passing baseline", async () => {
+  expect(await mutationTest(rule, [example])).toMatchObject([
+    { status: "killed" },
+  ]);
+  await expect(
+    mutationTest(rule, [{ ...example, input: { x: 1 } }]),
+  ).rejects.toThrow("Baseline");
+  expect(rule.conditions.and[0].operator).toBe(Operators.Equals);
 });

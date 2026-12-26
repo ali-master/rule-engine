@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { RuleEngine, detectConflicts } from "@usex/rule-engine";
+import { RuleEngine, Operators, detectConflicts } from "@usex/rule-engine";
 import type {
   RuleType,
   EvaluationResult,
@@ -268,4 +268,32 @@ export async function simulateDataset(
     matched: rows.filter((r) => r.isPassed).length,
     total: rows.length,
   };
+}
+export async function mutationTest(rule: RuleType, cases: readonly RuleCase[]) {
+  if (!(await runSuite(rule, cases)).passed)
+    throw new Error("Baseline must pass");
+  const opposite = new Map([
+    [Operators.Equals, Operators.NotEquals],
+    [Operators.GreaterThan, Operators.LessThanOrEquals],
+    [Operators.LessThan, Operators.GreaterThanOrEquals],
+  ]);
+  for (const [a, b] of [...opposite]) opposite.set(b, a);
+  const mutants = [];
+  for (const [index, { path, check }] of checks(rule).leaves.entries()) {
+    const operator = opposite.get(check.operator);
+    if (!operator) continue;
+    const mutant = JSON.parse(JSON.stringify(rule));
+    checks(mutant).leaves[index].check.operator = operator;
+    const suite = await runSuite(mutant, cases);
+    mutants.push({
+      path,
+      operator,
+      status: suite.results.some((item) => !item.actual)
+        ? "error"
+        : suite.passed
+          ? "survived"
+          : "killed",
+    });
+  }
+  return mutants;
 }
