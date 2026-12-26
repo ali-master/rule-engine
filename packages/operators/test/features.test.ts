@@ -12,6 +12,7 @@ import {
   distanceBetween,
   decimalBetween,
   currencyEquals,
+  ageBetween,
 } from "../src";
 
 registerExtras();
@@ -56,3 +57,8 @@ cases(decimalBetween, "0.01", "0.0101", ["0", "0.01"]);
 cases(isWeekend, "2026-12-26", "2026-12-25");
 cases(isHoliday, "2026-12-25", "2026-12-26", ["2026-12-25"]);
 cases(withinLast, 99, 101, { now: 100, duration: 5 });
+cases(ageBetween, "2008-05-01", "2008-05-02", {
+  asOf: "2026-05-01",
+  min: 18,
+  max: 20,
+});

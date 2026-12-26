@@ -138,3 +138,21 @@ export const withinLast = define(
   z.object({ now: z.number(), duration: z.number().positive() }),
   (t, v) => t > v.now - v.duration && t <= v.now,
 );
+
+export const ageBetween = define(
+  "age-between",
+  "Compare completed calendar years to inclusive min and max on an ISO asOf date. February 29 birthdays advance March 1 in non-leap years.",
+  day,
+  z.object({
+    asOf: day,
+    min: z.number().int().nonnegative(),
+    max: z.number().int().nonnegative(),
+  }),
+  (birth, v) => {
+    const age =
+      Number(v.asOf.slice(0, 4)) -
+      Number(birth.slice(0, 4)) -
+      Number(v.asOf.slice(5) < birth.slice(5));
+    return age >= v.min && age <= v.max;
+  },
+);
