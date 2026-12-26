@@ -237,3 +237,20 @@ export const countWhere = define(
   z.object({ where, count: z.number().int().nonnegative() }),
   (items, v) => items.filter((row) => matches(row, v.where)).length === v.count,
 );
+
+export const sumWhere = define(
+  "sum-where",
+  "Sum the named decimal field for rows matching where, then compare to total. Missing matched amounts fail.",
+  rows,
+  z.object({ where, field: z.string(), total: decimal }),
+  (items, v) => {
+    let sum = new Decimal(0);
+    for (const item of items) {
+      if (!matches(item, v.where)) continue;
+      const amount = decimal.safeParse(item[v.field]);
+      if (!amount.success) return false;
+      sum = sum.plus(amount.data);
+    }
+    return sum.eq(v.total);
+  },
+);

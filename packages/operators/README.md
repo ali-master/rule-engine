@@ -49,3 +49,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **filter** — Filter objects by where and compare the selected array to expected using ordered deep equality.
 
 - **count-where** — Require exactly count objects satisfying the supplied where properties.
+
+- **sum-where** — Sum the named decimal field for rows matching where, then compare to total. Missing matched amounts fail.

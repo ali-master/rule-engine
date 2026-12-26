@@ -4,6 +4,7 @@ import { it, expect } from "vitest";
 import {
   withinRadius,
   withinLast,
+  sumWhere,
   some,
   registerExtras,
   percentageOf,
@@ -82,3 +83,12 @@ cases(countWhere, [{ ok: false }, { ok: true }], [{ ok: false }], {
   where: { ok: true },
   count: 1,
 });
+cases(
+  sumWhere,
+  [
+    { ok: true, n: 2 },
+    { ok: true, n: 1 },
+  ],
+  [{ ok: true }],
+  { where: { ok: true }, field: "n", total: "3" },
+);
