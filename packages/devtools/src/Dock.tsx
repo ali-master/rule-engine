@@ -479,7 +479,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
               current={policy}
               choose={choose}
             />
-            <article>
+            <article key={tab} data-view={tab}>
               <Boundary key={tab + policy?.revision}>
                 {tab === "Overview" && slot("widget")}
                 {tab === "Settings" && slot("settings")}

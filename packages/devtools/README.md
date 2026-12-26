@@ -233,3 +233,7 @@ From the repository root run `bun run build`, `bun run test:types` and `bun run 
 6. In a separate Vite client add only the Vite plugin. Test an unregistered rule and a matching JSON file. Confirm that the production build excludes the injected entry.
 
 The recorder observes work in the current engine module instance. It cannot infer arbitrary UI bindings, recover historical calls made before installation, or reconstruct checks skipped by cache hits. Use explicit bindings for element selection and a bridge for separate processes. Recording adds timing and snapshot work. Reduce sampleRate or disable the recorder on high-volume paths. Pausing discards in-flight records and keeps the observer installed. Destroy removes the observer entirely.
+
+## Reading the redesigned workspace
+
+Overview plots up to 64 actual calls in recording order. Select a dot to inspect that execution. The ring summarizes the whole retained history, including fallbacks and errors. The adjacent latency and cache figures count each batch once. Rules shows the ordered decision path, while Debugger lets you jump to a numbered step. Timeline uses a waterfall, Performance uses separate percentile tiles, and Playground keeps the two JSON editors side by side when space allows. Insights, Sessions and Settings use coverage rows, selectable recordings and theme swatches. The views adapt to panel width and respect reduced motion.

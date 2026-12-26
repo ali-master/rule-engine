@@ -1,3 +1,4 @@
+import { Signals } from "./Signals";
 import { useState } from "react";
 import { milliseconds } from "./model";
 import type { Run } from "./runtime";
@@ -66,69 +67,45 @@ export function Monitor({
   const last = rows.reduce((n, r) => Math.max(n, r.at + r.duration), 0);
   const span = Math.max(0.001, last - first);
   const stats = summary(runs);
-  const chart = runs.slice(-64);
-  const max = Math.max(0.01, ...chart.map((r) => r.duration));
   return (
     <>
       {timeline ? (
-        <div className="tools">
-          {["All", "Matched", "Fallback", "Errors", "Slow"].map((name) => (
-            <button
-              key={name}
-              aria-pressed={name === filter}
-              onClick={() => {
-                setFilter(name);
-                setTop(0);
-              }}
-            >
-              {name}
-            </button>
-          ))}
-          <label>
-            Zoom{" "}
-            <input
-              type="range"
-              min={1}
-              max={10}
-              value={zoom}
-              onChange={(e) => setZoom(Number(e.target.value))}
-            />
-          </label>
-        </div>
+        <>
+          <h2>
+            Execution waterfall{" "}
+            <small>
+              {rows.length} of {runs.length} runs
+            </small>
+          </h2>
+          <div className="tools">
+            {["All", "Matched", "Fallback", "Errors", "Slow"].map((name) => (
+              <button
+                key={name}
+                aria-pressed={name === filter}
+                onClick={() => {
+                  setFilter(name);
+                  setTop(0);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+            <label>
+              Zoom{" "}
+              <input
+                type="range"
+                min={1}
+                max={10}
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+              />
+            </label>
+          </div>
+        </>
       ) : (
         <>
-          <section className="metrics">
-            {[
-              ["Executions", runs.length],
-              [
-                "Match rate",
-                `${Math.round((stats.matched * 100) / runs.length)}%`,
-              ],
-              ["Fallback", stats.fallback],
-              ["Errors", stats.errors],
-              ["Average", `${milliseconds(stats.mean)} ms`],
-              ["Cache hits", stats.cache],
-            ].map(([label, n]) => (
-              <div className="card" key={label}>
-                <small>{label}</small>
-                <strong>{n}</strong>
-              </div>
-            ))}
-          </section>
-          <div className="chart card" aria-label="Recent durations">
-            {chart.map((r) => (
-              <button
-                key={r.key}
-                title={`${r.name} · ${milliseconds(r.duration)} ms`}
-                onClick={() => inspect(r.key)}
-                className={
-                  r.error ? "bad" : r.trace.result.isPassed ? "ok" : "warn"
-                }
-                style={{ height: `${6 + (94 * r.duration) / max}%` }}
-              />
-            ))}
-          </div>
-          <h4>Recent executions · P95 {milliseconds(stats.p95)} ms</h4>
+          <Signals runs={runs} stats={stats} inspect={inspect} />
+          <h4>Recent executions · Select a run to inspect</h4>
         </>
       )}
       <div

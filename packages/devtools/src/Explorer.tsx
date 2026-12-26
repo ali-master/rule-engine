@@ -1,3 +1,4 @@
+import { Ribbon } from "./Signals";
 import { useState } from "react";
 import {
   Workflow,
@@ -212,6 +213,7 @@ export function Details({
               )}
             </div>
           )}
+          <Ribbon steps={run.trace.steps} />
           <div className="checks">
             {run.trace.steps.map((s) => (
               <details key={s.path}>

@@ -1,3 +1,4 @@
+import { Ribbon } from "./Signals";
 import { useState, useEffect, Suspense, lazy } from "react";
 import { SkipForward, SkipBack, Play, Pause, GitFork } from "lucide-react";
 import type { TraceStep } from "@usex/rule-engine";
@@ -116,6 +117,7 @@ export function Replay({ run, threshold }: { run: Run; threshold: number }) {
           Visualizer
         </button>
       </div>
+      <Ribbon steps={steps} index={index} move={move} />
       {graph ? (
         <Suspense fallback="Loading graph…">
           <Graph run={run} index={index} threshold={threshold} move={move} />
