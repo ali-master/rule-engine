@@ -29,3 +29,10 @@ nonempty arrays. The optional third argument caps combinations before execution
 serialized JSON values (including key order), ignoring messages. The first
 difference includes input, left and right decisions. A positive result covers
 only the supplied domain under the solver's assumptions and limits.
+
+## Boolean simplification
+
+`simplify(rule)` returns a new tree. For pure JSON predicates it removes duplicate
+terms, flattens associative groups and applies absorption such as A AND (A OR B).
+NOR groups retain nesting. Avoid side effects, time-sensitive predicates and
+policies depending on failure-message order.

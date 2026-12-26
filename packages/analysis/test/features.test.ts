@@ -1,4 +1,4 @@
-import { specialize, solve, partial, equivalent } from "../src";
+import { specialize, solve, simplify, partial, equivalent } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -49,4 +49,13 @@ it("reports a distinguishing assignment including different outputs", async () =
       )
     ).equivalent,
   ).toBe(false);
+});
+it("applies idempotence, flattening and absorption without flattening NOR", () => {
+  expect(
+    simplify({ conditions: { and: [x, { and: [x] }, { or: [x, y] }] } })
+      .conditions,
+  ).toEqual({ and: [x] });
+  expect(
+    simplify({ conditions: { none: [{ none: [x] }] } }).conditions,
+  ).toEqual({ none: [{ none: [x] }] });
 });

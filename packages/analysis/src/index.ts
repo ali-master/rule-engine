@@ -146,3 +146,32 @@ export async function equivalent(
   }
   return { equivalent: true };
 }
+
+export function simplify(rule: RuleType): RuleType {
+  function visit(group: Condition): Condition {
+    const key = gate(group);
+    const nodes = group[key]!.flatMap<Node>((item) => {
+      if ("field" in item) return [item];
+      const child = visit(item);
+      return key !== "none" && !child.result && child[key]
+        ? child[key]!
+        : [child];
+    });
+    const unique = new Map(nodes.map((n) => [JSON.stringify(n), n]));
+    const dual = key === "and" ? "or" : "and";
+    return {
+      ...group,
+      [key]: [...unique.values()].filter(
+        (n) =>
+          key === "none" ||
+          "field" in n ||
+          !n[dual]?.some((c) => unique.has(JSON.stringify(c))),
+      ),
+    };
+  }
+  const groups = routes(structuredClone(rule)).map(visit);
+  return {
+    ...rule,
+    conditions: Array.isArray(rule.conditions) ? groups : groups[0],
+  };
+}
