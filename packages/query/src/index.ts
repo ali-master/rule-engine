@@ -111,3 +111,27 @@ export function drizzle(rule: RuleType, columns: Record<string, Column>) {
           : or(...parts)!,
   );
 }
+
+export function typeorm<
+  T extends {
+    escape: (name: string) => string;
+    getParameters: () => Record<string, unknown>;
+    andWhere: (condition: string, params: Filter) => unknown;
+  },
+>(builder: T, alias: string, rule: RuleType) {
+  const existing = builder.getParameters();
+  const params: Filter = {};
+  let index = 0;
+  const condition = expression(
+    rule,
+    (v) => {
+      while (Object.hasOwn(existing, `rule${index}`)) index++;
+      const key = `rule${index++}`;
+      params[key] = v;
+      return `:${key}`;
+    },
+    (k) => `${builder.escape(safe(alias))}.${builder.escape(k)}`,
+  );
+  builder.andWhere(condition, params);
+  return builder;
+}

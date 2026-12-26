@@ -1,4 +1,4 @@
-import { sql, prisma, mongo, drizzle } from "../src";
+import { typeorm, sql, prisma, mongo, drizzle } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -40,4 +40,16 @@ it("builds bound Drizzle SQL from supplied columns", () => {
     new PgDialect().sqlToQuery(drizzle(rule, { age, name })).params,
   ).toEqual([18, y.value]);
   expect(() => drizzle(rule, { age })).toThrow("Unknown");
+});
+it("appends TypeORM predicates without overwriting existing binds", () => {
+  const qb = {
+    escape: (s: string) => `"${s}"`,
+    getParameters: () => ({ rule0: 0 }),
+    andWhere: (s: string, v: unknown) => {
+      expect(s).toContain('"u"."age" > :rule1');
+      expect(v).toEqual({ rule1: 18, rule2: y.value });
+    },
+  };
+  expect(typeorm(qb, "u", rule)).toBe(qb);
+  expect(() => typeorm(qb, "bad alias", rule)).toThrow();
 });

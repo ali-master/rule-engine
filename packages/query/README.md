@@ -32,3 +32,10 @@ columns are outside the scalar contract.
 `db.select().from(users).where(drizzle(rule, {age: users.age, name: users.name}))`
 builds native expressions with bound parameters. Pass only allowed columns.
 Unknown fields reject. The configured dialect controls quoting and encoding.
+
+## TypeORM
+
+`typeorm(qb, "u", rule).getMany()` appends one grouped andWhere to a
+SelectQueryBuilder with alias u. Use physical column names. Identifiers go
+through the builder's escape method. Existing ruleN parameters are skipped.
+Keep identifier escaping enabled and authorize fields before use.
