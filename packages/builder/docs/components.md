@@ -696,3 +696,5 @@ For more information, see the [main documentation](../README.md).
 The field picker pairs type badges with text labels. Native selects keep keyboard navigation and typeahead. Browsers supporting customizable selects show the animated menu, while other browsers open their platform picker. The legacy Radix menus share the focus treatment, selected mark and motion timing. Enable reduced motion in the operating system to skip picker animations.
 
 Boolean comparisons and outcomes use labeled checkboxes. Press Space, click the check or click the value text to toggle a boolean. Explicit field choices and custom inputs retain their original labels and values. Read-only mode disables changes. Switches and checkbox menu items also respect reduced motion.
+
+Each condition group has its own All, Any and None radio controls. Tab focuses the current choice. Use the arrow keys to change the operator without moving or deleting nested conditions. The indicator slides in the direction of the selected option unless reduced motion is enabled.

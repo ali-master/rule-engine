@@ -101,7 +101,7 @@ it("keeps a JSON draft across tabs without overwriting newer edits", () => {
   const draft = JSON.stringify({ ...rule, default: { value: "Changed" } });
   change("Rule JSON", draft);
   click("Builder");
-  change("Group operator", "or");
+  fireEvent.click(screen.getByRole("radio", { name: "any" }));
   click("JSON");
   expect(
     (screen.getByLabelText("Rule JSON") as HTMLTextAreaElement).value,
@@ -260,4 +260,22 @@ it("keeps configured boolean labels and disables read-only outcome checkboxes", 
     (screen.getByRole("checkbox", { name: "Then" }) as HTMLInputElement)
       .disabled,
   ).toBe(true);
+});
+
+it("isolates nested radio groups and preserves checks when changing the outer logic", () => {
+  mount();
+  click("Add group");
+  const [outer, inner] = screen.getAllByRole("radio", {
+    name: "none",
+  }) as HTMLInputElement[];
+  expect(outer.name).not.toBe(inner.name);
+  fireEvent.click(inner);
+  fireEvent.click(outer);
+  expect(current().conditions).toMatchObject({
+    none: [{ field: "age" }, { none: [{ field: "age" }] }],
+  });
+  click("Undo");
+  expect(current().conditions).toMatchObject({
+    and: [{ field: "age" }, { none: [{ field: "age" }] }],
+  });
 });

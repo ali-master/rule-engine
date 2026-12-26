@@ -45,31 +45,38 @@ export interface RuleDevtoolsProps {
 }
 type Mode = "Timing" | "Statistics" | "Coverage";
 const modes: Mode[] = ["Timing", "Statistics", "Coverage"];
-function Switch({
+function ViewOptions({
+  label,
   value,
   options,
   onChange,
 }: {
   value: string;
+  label: string;
   options: readonly string[];
   onChange: (v: string) => void;
 }) {
+  const name = useId();
   return (
-    <div className="rd-switch">
+    <div className="rd-switch re-segment" role="radiogroup" aria-label={label}>
       {options.map((option) => (
-        <button
-          type="button"
-          key={option}
-          aria-pressed={option === value}
-          onClick={() => onChange(option)}
-        >
+        <label key={option}>
+          <input
+            type="radio"
+            form=""
+            autoComplete="off"
+            name={name}
+            value={option}
+            checked={value === option}
+            onChange={() => onChange(option)}
+          />
           {option === "Timeline" ? (
             <ChartNoAxesGantt />
           ) : option === "Graph" ? (
             <GitFork />
           ) : null}
           {option}
-        </button>
+        </label>
       ))}
     </div>
   );
@@ -140,7 +147,8 @@ function Workspace({
         <div className="rd-heading">
           <h3>{traceName(index)}</h3>
           <Outcome passed={trace.result.isPassed} />
-          <Switch
+          <ViewOptions
+            label="Trace view"
             options={["Timeline", "Graph"]}
             value={view}
             onChange={(v) => {
@@ -151,7 +159,8 @@ function Workspace({
         </div>
         {graph ? (
           <div className="rd-graph">
-            <Switch
+            <ViewOptions
+              label="Graph mode"
               options={modes}
               value={mode}
               onChange={(v) => setMode(v as Mode)}

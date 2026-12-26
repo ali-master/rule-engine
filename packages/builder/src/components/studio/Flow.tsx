@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useId } from "react";
 import type { LucideIcon } from "lucide-react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
@@ -152,6 +152,7 @@ function Group({
   const collapsed = folded && !config.focus?.startsWith(`${path}.`);
   const { fields, operators, readOnly, dark } = config;
   const gate = gateOf(group);
+  const logicId = useId();
   const children = group[gate] ?? [];
   function save(items: Item[], action: string) {
     update({ ...group, [gate]: items }, action);
@@ -217,21 +218,35 @@ function Group({
           <ChevronDown />
         </button>
         <div className="rb-match">
-          {t("Match")}
-          <Choice
-            label={t("Group operator")}
-            disabled={readOnly}
-            value={gate}
-            onChange={(v) => {
-              const next = { ...group };
-              delete next[gate];
-              update({ ...next, [v]: children }, "Change logic");
-            }}
+          <b>{t("Match")}</b>
+          <div
+            className="re-segment rb-logic"
+            role="radiogroup"
+            aria-label={t("Group operator")}
           >
-            <option value="and">{t("AND", "all")}</option>
-            <option value="or">{t("OR", "any")}</option>
-            <option value="none">{t("NONE", "none")}</option>
-          </Choice>
+            {(["and", "or", "none"] as const).map((logic) => (
+              <label key={logic}>
+                <input
+                  type="radio"
+                  form=""
+                  name={logicId}
+                  autoComplete="off"
+                  disabled={readOnly}
+                  value={logic}
+                  checked={gate === logic}
+                  onChange={() => {
+                    const next = { ...group };
+                    delete next[gate];
+                    update({ ...next, [logic]: children }, "Change logic");
+                  }}
+                />
+                {t(
+                  logic.toUpperCase(),
+                  logic === "and" ? "all" : logic === "or" ? "any" : "none",
+                )}
+              </label>
+            ))}
+          </div>
           <span>{t("of the following")}</span>
         </div>
         {!readOnly && (

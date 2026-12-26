@@ -124,3 +124,17 @@ it("renders an empty trace without invalid playback or invented values", () => {
   cyclic.self = cyclic;
   expect(json(cyclic)).toContain("Not serializable");
 });
+
+it("operates the view and graph radio groups independently", async () => {
+  const ui = panel(await history());
+  const choice = (name: string) =>
+    ui.getByRole("radio", { name }) as HTMLInputElement;
+  expect(choice("Timeline").checked).toBe(true);
+  fireEvent.click(choice("Graph"));
+  expect(choice("Timing").checked).toBe(true);
+  fireEvent.click(choice("Coverage"));
+  expect(choice("Coverage").checked).toBe(true);
+  expect(choice("Graph").checked).toBe(true);
+  fireEvent.click(choice("Timeline"));
+  expect(ui.queryByRole("radiogroup", { name: "Graph mode" })).toBeNull();
+});

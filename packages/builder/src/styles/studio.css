@@ -683,25 +683,76 @@
 .rb-choice:has(.rb-type) select {
   padding-inline-start: 37px;
 }
-.rb-match .rb-choice {
-  width: auto;
-  background: var(--rb-wash);
-  color: var(--rb-accent);
-  border: 0;
-  font-size: 13px;
-  font-weight: 640;
-  height: 28px;
-  border-radius: 7px;
+.rb-match b {
+  font-weight: inherit;
 }
-.rb-match .rb-choice select {
-  field-sizing: content;
-  min-width: 52px;
-  padding-inline-end: 24px;
-  padding-inline-start: 10px;
+.rb-logic {
+  background: var(--rb-soft);
+  border: 1px solid var(--rb-line);
+  --segment-fill: linear-gradient(155deg,#8664fb,#5b35de);
+  --segment-ink: white;
+  --segment-ring: var(--rb-accent);
+  --segment-shadow: 0 2px 4px #563bd035,inset 0 1px 1px #ffffff38;
 }
-.rb-match .rb-choice > svg:last-child {
-  color: inherit;
-  inset-inline-end: 6px;
+.rb-logic label {
+  min-height: 26px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.rb-logic label::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--rb-quiet);
+  border-radius: 50%;
+}
+.rb-logic label:has(:checked)::before {
+  border: 3px solid white;
+}
+.rb-menu-radio .rb-menu-indicator {
+  border-radius: 50%;
+}
+.rb-menu-radio[data-state="checked"] .rb-menu-indicator {
+  border-color: #7956f6;
+}
+.rb-menu-radio .rb-menu-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #987eff, #603be8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-logic label::before {
+    transition: border 0.18s;
+  }
+  .rb-menu-radio .rb-menu-indicator span,
+  .rb-logic label:has(:checked)::before {
+    animation: re-pop 0.28s ease-out;
+  }
+}
+@container group (max-width:560px) {
+  .rb-match span {
+    display: none;
+  }
+}
+@container group (max-width:415px) {
+  .rb-logic label {
+    padding-inline: 6px;
+  }
+  .rb-logic label::before,
+  .rb-match b {
+    display: none;
+  }
+}
+@container group (max-width:300px) {
+  .rb-logic label {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  .rb-match {
+    border: 0;
+  }
 }
 .rb-studio :where(.rb-input, .rb-choice select):not(:disabled):hover {
   border-color: var(--rb-grape);
@@ -1586,9 +1637,6 @@
   }
 }
 @container group (max-width:502px) {
-  .rb-match span {
-    display: none;
-  }
   .rb-row {
     align-items: flex-start;
   }

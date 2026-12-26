@@ -67,3 +67,7 @@ bun run preview:demo
 ```
 
 The library build writes JavaScript, declarations and styles to dist. The standalone preview builds to dist-demo and is excluded from the package.
+
+### Keyboard selection
+
+Use Tab to reach the selected view and the arrow keys to switch between Timeline and Graph. The separate graph mode group controls Timing, Statistics and Coverage. The history filter keeps its native select behavior and uses an animated picker on supporting browsers. The operating system's reduced motion preference disables movement in these controls.

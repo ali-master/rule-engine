@@ -398,8 +398,7 @@
   margin-top: 3px;
 }
 .rd-list button:hover,
-.rd-step:hover,
-.rd-switch button:hover {
+.rd-step:hover {
   background: var(--soft);
 }
 .rd-list small {
@@ -456,32 +455,25 @@
   color: var(--fail);
 }
 .rd-switch {
+  --segment-fill: var(--sheet);
+  --segment-ring: var(--accent);
+  color: var(--muted);
   background: var(--soft);
   border: 1px solid var(--line);
   border-radius: 9px;
-  padding: 3px;
-  gap: 2px;
   margin-left: auto;
 }
-.rd-shell .rd-switch button {
+.rd-shell .rd-switch label {
   height: 27px;
   border-radius: 6px;
   font-size: 12px;
   gap: 6px;
   font-weight: 530;
   padding: 0 10px;
-  color: var(--muted);
 }
 .rd-shell .rd-switch svg {
   width: 15px;
   height: 15px;
-}
-.rd-shell .rd-switch button[aria-pressed="true"] {
-  background: var(--sheet);
-  color: var(--accent);
-  box-shadow:
-    0 1px 4px #19193319,
-    0 0 0 1px #19193308;
 }
 .rd-center .rd-grid {
   display: grid;
@@ -1049,7 +1041,7 @@
     height: 25px;
     gap: 1px;
   }
-  .rd-shell .rd-switch button {
+  .rd-shell .rd-switch label {
     padding: 0 8px;
     font-size: 11px;
   }
@@ -1112,7 +1104,7 @@
     padding: 8px;
     gap: 4px;
   }
-  .rd-center .rd-switch button {
+  .rd-center .rd-switch label {
     padding: 0 5px;
   }
   .rd-center .rd-outcome svg {
