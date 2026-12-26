@@ -62,6 +62,7 @@ export type { FactProviders } from "@root/services/evaluator";
 export { explain } from "@root/services/explain";
 export { Introspector } from "@root/services/introspector";
 export type { EnhancedIntrospectionResult } from "@root/services/introspector";
+export * from "@root/services/policies";
 export { RuleEngine } from "@root/services/rule-engine";
 export type { RuleEngineConfig } from "@root/services/rule-engine";
 // Types (excluding ValidationResult to avoid conflict)

@@ -947,3 +947,7 @@ const second = await decide({ score: 90 });
 ```
 
 Compile validates a structured clone even in trust mode and throws on invalid structure. The runner reuses the ordered routes and a plan of group and leaf kinds. It does not evaluate generated JavaScript. Supply one input object per call. Results are cloned to isolate later evaluations. Use structured-cloneable JSON rules and outputs. The runner captures the fact provider map, applies current mutations and looks up operators at execution time. It bypasses result caching. Recompile after rule or configuration changes. Cloning and plan lookups have costs, so benchmark your workload. For diagnostics trace the same rule revision separately. Run `bun run test:unit test/compile.spec.ts`.
+
+## Phase 16A — Priority
+
+Pass `prioritize(rule, [10, 30, 30])` to the engine and visualizer. Provide one finite priority per top-level route. Higher values run first. Ties keep their previous order. The returned rule shares nested objects with the source and has an ordered conditions array. Trace paths refer to that array. Run `bun run test:unit test/policies.spec.ts` for this and subsequent policy helpers.
