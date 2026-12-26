@@ -103,3 +103,26 @@ export function idempotent<T>() {
     return pending;
   };
 }
+
+export async function compensate(
+  steps: readonly { run: Task<void>; undo: Task<void> }[],
+) {
+  const done: Task<void>[] = [];
+  try {
+    for (const step of steps) {
+      await step.run();
+      done.push(() => step.undo());
+    }
+  } catch (error) {
+    const failures = [error];
+    for (const undo of done.reverse())
+      try {
+        await undo();
+      } catch (reason) {
+        failures.push(reason);
+      }
+    if (failures.length > 1)
+      throw new AggregateError(failures, "Compensation failed");
+    throw error;
+  }
+}

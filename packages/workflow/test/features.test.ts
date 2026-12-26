@@ -1,4 +1,11 @@
-import { retry, pipeline, idempotent, circuit, Actions } from "../src";
+import {
+  retry,
+  pipeline,
+  idempotent,
+  compensate,
+  circuit,
+  Actions,
+} from "../src";
 import { it, expect } from "vitest";
 
 it("dispatches only registered passing decisions", async () => {
@@ -91,4 +98,20 @@ it("coalesces concurrent calls and evicts rejected attempts", async () => {
     }),
   ).rejects.toThrow();
   expect(await run("y", task)).toBe(2);
+});
+it("unwinds completed steps and collects undo failures", async () => {
+  const log: number[] = [];
+  const steps = [1, 2, 3].map((n) => ({
+    async run() {
+      if (n === 3) throw new Error("stop");
+    },
+    async undo() {
+      log.push(n);
+      if (n === 2) throw new Error("undo");
+    },
+  }));
+  await expect(compensate(steps)).rejects.toMatchObject({
+    errors: [new Error("stop"), new Error("undo")],
+  });
+  expect(log).toEqual([2, 1]);
 });

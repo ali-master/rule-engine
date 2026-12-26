@@ -33,3 +33,10 @@ cannot close a newly opened circuit. State is local. Inject a clock for tests.
 per operation key. Await once(key, task). Rejected calls release the key.
 Include tenant, request and operation identity. Scope the registry to a bounded
 batch and discard afterward. Across processes use downstream idempotency keys.
+
+## Compensation
+
+`await compensate([{run: reserve, undo: release}, payment])` executes in
+order. A rejection triggers every completed undo in reverse order. The failed
+step handles its own partial changes. The original error propagates, or an
+AggregateError lists it first followed by undo failures. Use retry-safe undos.
