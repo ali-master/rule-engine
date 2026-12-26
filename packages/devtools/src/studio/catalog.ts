@@ -31,6 +31,7 @@ import Conflicts from "./Conflicts";
 import Complexity from "./Complexity";
 import Record from "./Record";
 import Runner from "./Runner";
+import Mutants from "./Mutants";
 export const catalog: {
   tab: string;
   title: string;
@@ -130,4 +131,9 @@ catalog.push({
   title: "Visual test runner",
   tab: "Sessions",
   component: Runner,
+});
+catalog.push({
+  title: "Mutation testing",
+  tab: "Sessions",
+  component: Mutants,
 });

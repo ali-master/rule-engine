@@ -193,3 +193,9 @@ Verify with `bun run test:unit test/plan31.test.tsx`.
 Sessions → **Visual test runner**. Add fixtures with Record as test, then run all saved cases in sequence. Results update row by row with expected and received values. Providers use recorded stubs. Clear suite deletes the recorder’s cases. Dismiss this view to leave results.
 
 Verify with `bun run test:unit test/plan32.test.tsx`.
+
+### 33. Mutation testing
+
+Sessions → **Mutation testing**. Choose a rule and save passing fixtures for its selected revision. Test comparator inversions and numeric boundary shifts one at a time. Survived means all assertions still pass. Baseline failures stop the test. Invalid or failing evaluations are listed separately.
+
+Verify with `bun run test:unit test/plan33.test.tsx`.
