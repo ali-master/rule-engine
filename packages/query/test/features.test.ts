@@ -1,4 +1,4 @@
-import { typeorm, sql, prisma, mongo, drizzle } from "../src";
+import { typeorm, sql, prisma, mongo, elastic, drizzle } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -52,4 +52,20 @@ it("appends TypeORM predicates without overwriting existing binds", () => {
   };
   expect(typeorm(qb, "u", rule)).toBe(qb);
   expect(() => typeorm(qb, "bad alias", rule)).toThrow();
+});
+it("requires a matching Elasticsearch should clause", () => {
+  expect(elastic({ conditions: { or: [x, y] } })).toEqual({
+    bool: {
+      should: [{ range: { age: { gt: 18 } } }, { term: { name: y.value } }],
+      minimum_should_match: 1,
+    },
+  });
+  expect(elastic(rule)).toMatchObject({
+    bool: {
+      filter: [
+        { range: { age: { gt: 18 } } },
+        { bool: { must_not: [{ term: { name: y.value } }] } },
+      ],
+    },
+  });
 });

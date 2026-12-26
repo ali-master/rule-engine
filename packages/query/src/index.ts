@@ -135,3 +135,23 @@ export function typeorm<
   builder.andWhere(condition, params);
   return builder;
 }
+
+export function elastic(rule: RuleType) {
+  return convert<Filter>(
+    rule,
+    (k, i, v) => {
+      const term = { term: { [k]: v } };
+      return i === 0
+        ? term
+        : i === 1
+          ? { bool: { must_not: [term] } }
+          : { range: { [k]: { [names[i]]: v } } };
+    },
+    (g, parts) => ({
+      bool:
+        g === "or"
+          ? { should: parts, minimum_should_match: 1 }
+          : { [g === "and" ? "filter" : "must_not"]: parts },
+    }),
+  );
+}

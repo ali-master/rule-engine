@@ -39,3 +39,10 @@ Unknown fields reject. The configured dialect controls quoting and encoding.
 SelectQueryBuilder with alias u. Use physical column names. Identifiers go
 through the builder's escape method. Existing ruleN parameters are skipped.
 Keep identifier escaping enabled and authorize fields before use.
+
+## Elasticsearch
+
+Use `client.search({index,query:elastic(rule)})`. Map strings to exact keyword
+fields, and order only numeric fields. The DSL uses filter, must_not and
+should with minimum_should_match set to one. Restrict mappings to required
+single-value fields.
