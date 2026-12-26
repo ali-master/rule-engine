@@ -30,6 +30,7 @@ import Duplicates from "./Duplicates";
 import Conflicts from "./Conflicts";
 import Complexity from "./Complexity";
 import Record from "./Record";
+import Runner from "./Runner";
 export const catalog: {
   tab: string;
   title: string;
@@ -125,3 +126,8 @@ catalog.push({
   component: Complexity,
 });
 catalog.push({ title: "Record as test", tab: "Sessions", component: Record });
+catalog.push({
+  title: "Visual test runner",
+  tab: "Sessions",
+  component: Runner,
+});

@@ -187,3 +187,9 @@ Verify with `bun run test:unit test/plan30.test.tsx`.
 Sessions → **Record as test**. Select a completed call with captured input. The fixture uses resolved input and recorded @fact comparisons. Edit the expected decision and optionally include value or message. Save it for the visual runner or copy the generated Vitest case. Unrecorded values stay absent. Cases are in memory for this recorder only.
 
 Verify with `bun run test:unit test/plan31.test.tsx`.
+
+### 32. Visual test runner
+
+Sessions → **Visual test runner**. Add fixtures with Record as test, then run all saved cases in sequence. Results update row by row with expected and received values. Providers use recorded stubs. Clear suite deletes the recorder’s cases. Dismiss this view to leave results.
+
+Verify with `bun run test:unit test/plan32.test.tsx`.
