@@ -118,3 +118,13 @@ const view = <RuleVisualizer rule={rule} trace={trace} />;
 Import RuleEngine from @usex/rule-engine. Pair the trace with the same rule revision. Discard outdated responses when input changes rapidly. Omit trace to restore the static view. The decision footer shows the evaluated result. Open groups to see Passed, Failed and Skipped checks. Thick links follow the decisive Boolean path. Additional checks executed by the engine still display their own status. Select a leaf for timing and optional resolved values. Only enable includeValues for trusted viewers. The JSON structure tab remains static.
 
 Run `bun run test:unit tests/decision-graph.test.ts` in this package after building core.
+
+## Phase 6 — What-if simulation
+
+```tsx
+import { WhatIf } from "@usex/rule-engine-visualizer";
+
+<WhatIf rule={rule} initialInput={{ total: 99 }} />;
+```
+
+Supply a stable rule and JSON-compatible starting object. The editable input is local. Reset restores the supplied object. After 200 ms without edits, the component runs the configured singleton engine, displays the result and overlays the decision path. Pending or invalid inputs show the static graph. Only the current response can update the view. In-flight operators are not cancelled, so use side-effect-free rules. No input is stored by this component. Remount to start a new draft. Run `bun run test:unit tests/what-if.test.ts` in this package.
