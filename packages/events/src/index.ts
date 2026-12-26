@@ -89,3 +89,33 @@ export function correlate(ms: number, key: (e: EventData) => string) {
     return window(event.at, event).filter((e) => key(e) === id);
   };
 }
+
+export function absence(ms: number) {
+  duration(ms);
+  let now = -Infinity;
+  const deadlines = new Map<string, number>();
+  return {
+    expect(id: string, at: number) {
+      checkTime(at, now);
+      checkTime(at + ms);
+      now = at;
+      deadlines.set(id, at + ms);
+    },
+    observe(id: string, at: number) {
+      checkTime(at, now);
+      now = at;
+      return at <= (deadlines.get(id) ?? -Infinity) && deadlines.delete(id);
+    },
+    tick(at: number) {
+      checkTime(at, now);
+      now = at;
+      const missing: string[] = [];
+      for (const [id, due] of deadlines)
+        if (due < at) {
+          missing.push(id);
+          deadlines.delete(id);
+        }
+      return missing;
+    },
+  };
+}

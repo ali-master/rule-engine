@@ -34,3 +34,10 @@ Time must advance monotonically and match the supplied event.
 `const join = correlate(5000, e => e.id ?? "")` groups by a nonempty string.
 join(event) returns the current event with all matching earlier events still
 in the global window. The selector must be pure and time ordered across keys.
+
+## Absence detection
+
+`const d = absence(5000)` creates a deadline tracker. d.expect(id, at) opens
+or replaces a deadline, d.observe(id, at) cancels it through the deadline.
+Drive d.tick(now) from your clock to receive overdue keys exactly once.
+Tick before reusing a timed-out key.

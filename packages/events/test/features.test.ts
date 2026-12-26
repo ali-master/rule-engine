@@ -1,4 +1,11 @@
-import { stateful, slidingWindow, sequence, pattern, correlate } from "../src";
+import {
+  stateful,
+  slidingWindow,
+  sequence,
+  pattern,
+  correlate,
+  absence,
+} from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -55,4 +62,14 @@ it("isolates histories by correlation id", () => {
   expect(join({ ...b, id: "2" })).toHaveLength(1);
   expect(join({ ...b, id: "1" })).toHaveLength(2);
   expect(() => join(b)).toThrow();
+});
+it("alerts once for overdue keys and accepts on-time replies", () => {
+  const d = absence(5);
+  d.expect("a", 0);
+  d.expect("b", 0);
+  expect(d.observe("a", 5)).toBe(true);
+  expect(d.tick(5)).toEqual([]);
+  expect(d.observe("b", 6)).toBe(false);
+  expect(d.tick(6)).toEqual(["b"]);
+  expect(d.tick(7)).toEqual([]);
 });
