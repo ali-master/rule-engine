@@ -160,3 +160,20 @@ export async function exportPdf(rule: RuleType): Promise<Uint8Array> {
   }
   return pdf.save();
 }
+export function exportMermaid(rule: RuleType) {
+  const { nodes, edges } = createRuleGraph(rule);
+  const ids = new Map(nodes.map((n, i) => [n.id, `n${i}`]));
+  const lines = nodes.map((node) => {
+    const safe = Array.from(label(node), (c) =>
+      /[\p{L}\p{N} ]/u.test(c) ? c : `#${c.codePointAt(0)};`,
+    ).join("");
+    return `  ${ids.get(node.id)}["${safe}"]`;
+  });
+  return [
+    "flowchart TD",
+    ...lines,
+    ...edges.map(
+      (edge) => `  ${ids.get(edge.source)} --> ${ids.get(edge.target)}`,
+    ),
+  ].join("\n");
+}

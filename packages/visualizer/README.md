@@ -173,3 +173,5 @@ Use `exportSvg(rule)` for a standalone SVG string of the full structural tree, i
 In a browser use `const blob = await exportPng(rule)` for a PNG of the same tree. The longest side is capped at 8192 pixels. Create a temporary object URL for downloading and revoke it afterward. Large trees may be easier to read as SVG.
 
 For a browser PDF use `await exportPdf(rule)`. It returns PDF bytes as Uint8Array. The PNG is scaled to A4 width and tiled vertically over multiple pages. Page breaks can cross a node. Use SVG for selectable text.
+
+Use `exportMermaid(rule)` to return a Mermaid flowchart string. Place it in a mermaid code block. Arrows represent structural ownership, not evaluated decisions. Render only with a trusted Mermaid configuration.

@@ -6,6 +6,7 @@ import {
   exportSvg,
   exportPng,
   exportPdf,
+  exportMermaid,
   coverageMap,
   compareGraphs,
 } from "../src/reports";
@@ -84,4 +85,13 @@ it("reports missing browser instead of returning an empty image", async () => {
 });
 it("preserves rendering failures in PDF export", async () => {
   await expect(exportPdf(policy)).rejects.toThrow("requires a browser");
+});
+it("preserves structural edges and escapes Mermaid controls", () => {
+  const text = exportMermaid({
+    conditions: {
+      and: [{ field: 'a"]-->b', operator: Operators.Equals, value: 1 }],
+    },
+  });
+  expect(text).toContain("n0 --> n1");
+  expect(text).not.toContain('a"]-->b');
 });
