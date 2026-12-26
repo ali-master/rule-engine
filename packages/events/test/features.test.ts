@@ -1,6 +1,7 @@
-import { pattern } from "../src";
+import { stateful, pattern } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
+
 const a = { type: "open", at: 1 };
 const b = { type: "close", at: 2 };
 const check = { field: "$.counts.open", operator: Operators.Equals, value: 1 };
@@ -17,4 +18,18 @@ it("combines counts with current event across a bounded history", async () => {
   expect((await push(b)).isPassed).toBe(true);
   expect((await push({ ...b, at: 4 })).isPassed).toBe(false);
   await expect(push(a)).rejects.toThrow();
+});
+it("commits isolated state only after successful reduction", async () => {
+  const s = stateful(
+    { conditions: { and: [{ ...check, field: "state" }] } },
+    0,
+    (n, e) => {
+      if (e.type === "close") throw new Error("closed");
+      return n + 1;
+    },
+  );
+  expect((await s.push(a)).isPassed).toBe(false);
+  await expect(s.push(b)).rejects.toThrow();
+  expect(s.snapshot()).toBe(1);
+  expect((await s.push(a)).isPassed).toBe(true);
 });

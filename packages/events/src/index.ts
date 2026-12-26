@@ -32,3 +32,21 @@ export function pattern(rule: RuleType, within: number) {
     return decision;
   };
 }
+
+export function stateful<S>(
+  rule: RuleType,
+  initial: S,
+  reduce: (state: S, event: EventData, passed: boolean) => S,
+) {
+  const run = engine.compile(rule);
+  let state = structuredClone(initial);
+  return {
+    snapshot: () => structuredClone(state),
+    async push(event: EventData) {
+      const copy = structuredClone(state);
+      const decision = await run({ state: copy, event });
+      state = structuredClone(reduce(copy, event, decision.isPassed));
+      return decision;
+    },
+  };
+}

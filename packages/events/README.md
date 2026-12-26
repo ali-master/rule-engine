@@ -8,3 +8,10 @@ events, size and counts by type (e.g. $.counts.open) within the inclusive last
 5000 ms. Missing counts are absent. Submit ordered finite event times in ms.
 State lives in the instance and commits after successful evaluation. Bound
 arrival rates externally. Use a separate instance per stream.
+
+## Stateful rules
+
+`stateful(rule, 0, (n, event, passed) => n + Number(passed))` exposes
+async push(event) and snapshot(). Rules see the previous state and event.
+Await each push before the next. Use cloneable state and a synchronous reducer.
+A thrown reducer leaves state unchanged. Pass a saved snapshot as initial to resume.
