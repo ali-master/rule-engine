@@ -149,3 +149,7 @@ Render `<RuleDebugger rule={rule} input={input} />` with a stable JSON snapshot.
 ## Phase 17B — Breakpoints
 
 In RuleDebugger enter comma-separated step paths such as `$.conditions.and[1], $.default` before Start. Continue runs until the next listed step completes. Next always pauses. A skipped branch cannot trigger a breakpoint. Use exact paths from the current revision. Run `bun run test:unit tests/reports.test.ts` for the debugging and report helpers.
+
+## Phase 17C — Trace replay
+
+Render `<TraceReplay trace={saved} />` with a trusted saved execution trace. Play advances once per second, Pause freezes playback and the slider seeks to a completed step. The final frame includes the result. Playback uses no engine or network and ignores original elapsed time. Remount to reset playback. Only store traces permitted by your data policy.

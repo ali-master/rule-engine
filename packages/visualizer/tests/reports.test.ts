@@ -1,8 +1,26 @@
 import { it, expect } from "vitest";
-import { shouldPause } from "../src/reports";
+import { shouldPause, replayFrame } from "../src/reports";
+import type { ExecutionTrace } from "@usex/rule-engine";
 it("pauses on exact paths while continuing", () => {
   const stops = new Set(["$.conditions.and[1]"]);
   expect(shouldPause("$.conditions.and[1]", true, stops)).toBe(true);
   expect(shouldPause("$.conditions.and[10]", true, stops)).toBe(false);
   expect(shouldPause("$.conditions.and[10]", false, stops)).toBe(true);
+});
+const trace: ExecutionTrace = {
+  result: { value: 1, isPassed: true },
+  steps: [
+    {
+      kind: "constraint",
+      isPassed: true,
+      durationMs: 2,
+      path: "$.conditions.and[0]",
+    },
+    { kind: "group", isPassed: true, durationMs: 3, path: "$.conditions" },
+  ],
+};
+it("only reveals the final result at the last frame", () => {
+  expect(replayFrame(trace, 0).result).toBeUndefined();
+  expect(replayFrame(trace, 1).result).toBe(trace.result);
+  expect(() => replayFrame(trace, 2)).toThrow();
 });
