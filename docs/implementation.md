@@ -60,6 +60,124 @@ Open the linked package guide for API usage, examples and limitations. The tests
 | 23A, C | Integer counterfactuals and conservative duplicate removal                                                          | [core](../packages/core/README.md)             | [Source](../packages/core/test/policies.spec.ts)              |
 | 23B    | Offline historical reconstruction                                                                                   | [core](../packages/core/README.md)             | [Source](../packages/core/test/facts.spec.ts)                 |
 
+## Phases 24–31
+
+Each entry links to its workspace guide and executable test suite. Use the local commit id with `git show` to inspect the implementation and original regression cases together. Build from the repository root before running an individual suite with `bun run --filter @usex/rule-engine-analysis test:unit`. Replace the package name with the one in its guide.
+
+### Phase 24 — Rule analysis
+
+| #   | Entry point          | Capability                                   | Guide                                                               | Tests                                               | Commit    |
+| --- | -------------------- | -------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- | --------- |
+| 1   | `engine.incremental` | Reuse unchanged comparisons                  | [core](../packages/core/README.md#incremental-evaluation)           | [Suite](../packages/core/test/incremental.spec.ts)  | `734dcc3` |
+| 2   | `partial`            | Fold known inputs into residual rules        | [analysis](../packages/analysis/README.md#partial-evaluation)       | [Suite](../packages/analysis/test/features.test.ts) | `a8b12e7` |
+| 3   | `specialize`         | Specialize policies for fixed tenant inputs  | [analysis](../packages/analysis/README.md#specialization)           | [Suite](../packages/analysis/test/features.test.ts) | `fdda4db` |
+| 4   | `solve`              | Solve constraints over bounded domains       | [analysis](../packages/analysis/README.md#finite-constraint-solver) | [Suite](../packages/analysis/test/features.test.ts) | `919290a` |
+| 5   | `equivalent`         | Find counterexamples to policy equivalence   | [analysis](../packages/analysis/README.md#equivalence)              | [Suite](../packages/analysis/test/features.test.ts) | `0bd0824` |
+| 6   | `simplify`           | Simplify boolean expressions by absorption   | [analysis](../packages/analysis/README.md#boolean-simplification)   | [Suite](../packages/analysis/test/features.test.ts) | `a3ff63a` |
+| 7   | `missingFacts`       | Discover missing inputs in residual branches | [analysis](../packages/analysis/README.md#missing-facts)            | [Suite](../packages/analysis/test/features.test.ts) | `e32d469` |
+| 8   | `confidence`         | Score completeness and evidence quality      | [analysis](../packages/analysis/README.md#decision-confidence)      | [Suite](../packages/analysis/test/features.test.ts) | `92292ad` |
+
+### Phase 25 — Event processing
+
+| #   | Entry point     | Capability                                        | Guide                                                         | Tests                                             | Commit    |
+| --- | --------------- | ------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- | --------- |
+| 9   | `pattern`       | Evaluate multi-event patterns in event time       | [events](../packages/events/README.md#complex-event-patterns) | [Suite](../packages/events/test/features.test.ts) | `c77374a` |
+| 10  | `stateful`      | Carry isolated state between rule decisions       | [events](../packages/events/README.md#stateful-rules)         | [Suite](../packages/events/test/features.test.ts) | `88b5848` |
+| 11  | `sequence`      | Detect overlapping timed event sequences          | [events](../packages/events/README.md#ordered-sequences)      | [Suite](../packages/events/test/features.test.ts) | `172ce68` |
+| 12  | `slidingWindow` | Evict expired events on rolling windows           | [events](../packages/events/README.md#sliding-window)         | [Suite](../packages/events/test/features.test.ts) | `765b252` |
+| 13  | `correlate`     | Correlate events by shared keys                   | [events](../packages/events/README.md#correlation)            | [Suite](../packages/events/test/features.test.ts) | `f684aaf` |
+| 14  | `absence`       | Detect missing events after deadlines             | [events](../packages/events/README.md#absence-detection)      | [Suite](../packages/events/test/features.test.ts) | `42925e4` |
+| 15  | `stream`        | Stream rule decisions with backpressure           | [events](../packages/events/README.md#streaming)              | [Suite](../packages/events/test/features.test.ts) | `e5902b8` |
+| 16  | `deduplicate`   | Deduplicate event ids within a retention interval | [events](../packages/events/README.md#deduplication)          | [Suite](../packages/events/test/features.test.ts) | `6bef3ed` |
+
+### Phase 26 — Execution and budgets
+
+| #   | Entry point      | Capability                                       | Guide                                                        | Tests                                              | Commit    |
+| --- | ---------------- | ------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------- | --------- |
+| 17  | `rete`           | Share RETE predicates and prefix joins           | [runtime](../packages/runtime/README.md#rete-matching)       | [Suite](../packages/runtime/test/features.test.ts) | `d2c86c1` |
+| 18  | `ruleIndex`      | Index policies by mandatory equalities           | [runtime](../packages/runtime/README.md#rule-index)          | [Suite](../packages/runtime/test/features.test.ts) | `9d0d899` |
+| 19  | `parallel`       | Evaluate batches in Node worker threads          | [runtime](../packages/runtime/README.md#node-worker-threads) | [Suite](../packages/runtime/test/features.test.ts) | `fb1af6e` |
+| 20  | `workerDecision` | Evaluate decisions in dedicated Web Workers      | [runtime](../packages/runtime/README.md#browser-workers)     | [Suite](../packages/runtime/test/features.test.ts) | `d288cf8` |
+| 21  | `distributed`    | Share decisions through Redis compatible clients | [runtime](../packages/runtime/README.md#redis-and-valkey)    | [Suite](../packages/runtime/test/features.test.ts) | `b410f41` |
+| 22  | `compiledCache`  | Bound compiled plans by version and recency      | [runtime](../packages/runtime/README.md#compiled-plans)      | [Suite](../packages/runtime/test/features.test.ts) | `74e1c1e` |
+| 23  | `adaptive`       | Adapt conjunction order using trace costs        | [runtime](../packages/runtime/README.md#adaptive-planning)   | [Suite](../packages/runtime/test/features.test.ts) | `90cec97` |
+| 24  | `wasm`           | Compile numeric checks to WebAssembly            | [runtime](../packages/runtime/README.md#webassembly)         | [Suite](../packages/runtime/test/features.test.ts) | `c6ce5bf` |
+| 25  | `memoryBound`    | Enforce per-decision payload byte budgets        | [runtime](../packages/runtime/README.md#memory-budget)       | [Suite](../packages/runtime/test/features.test.ts) | `462a6a4` |
+| 26  | `bounded`        | Limit rule depth operations and elapsed time     | [runtime](../packages/runtime/README.md#execution-budgets)   | [Suite](../packages/runtime/test/features.test.ts) | `acb5db1` |
+
+### Phase 27 — Query adapters
+
+| #   | Entry point | Capability                                          | Guide                                                          | Tests                                            | Commit    |
+| --- | ----------- | --------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ | --------- |
+| 27  | `sql`       | Generate parameterized SQL predicates               | [query](../packages/query/README.md#sql-predicates)            | [Suite](../packages/query/test/features.test.ts) | `9611c22` |
+| 28  | `mongo`     | Emit MongoDB selectors and aggregation stages       | [query](../packages/query/README.md#mongodb)                   | [Suite](../packages/query/test/features.test.ts) | `6c298b7` |
+| 29  | `prisma`    | Translate policies to Prisma where inputs           | [query](../packages/query/README.md#prisma)                    | [Suite](../packages/query/test/features.test.ts) | `649ab28` |
+| 30  | `drizzle`   | Build Drizzle expressions from allowed columns      | [query](../packages/query/README.md#drizzle-orm)               | [Suite](../packages/query/test/features.test.ts) | `0876a84` |
+| 31  | `typeorm`   | Append bound filters to TypeORM query builders      | [query](../packages/query/README.md#typeorm)                   | [Suite](../packages/query/test/features.test.ts) | `6b81740` |
+| 32  | `elastic`   | Generate Elasticsearch boolean query DSL            | [query](../packages/query/README.md#elasticsearch)             | [Suite](../packages/query/test/features.test.ts) | `1ef0f27` |
+| 33  | `graphql`   | Map filters to GraphQL schema variables             | [query](../packages/query/README.md#graphql)                   | [Suite](../packages/query/test/features.test.ts) | `58823ae` |
+| 34  | `pushdown`  | Push down mandatory predicates with engine rechecks | [query](../packages/query/README.md#conservative-sql-pushdown) | [Suite](../packages/query/test/features.test.ts) | `2614af7` |
+
+### Phase 28 — Action workflows
+
+| #   | Entry point  | Capability                                         | Guide                                                        | Tests                                               | Commit    |
+| --- | ------------ | -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------- | --------- |
+| 35  | `Actions`    | Dispatch registered actions from passing decisions | [workflow](../packages/workflow/README.md#action-registry)   | [Suite](../packages/workflow/test/features.test.ts) | `0ee62d1` |
+| 36  | `pipeline`   | Compose serial and parallel action stages          | [workflow](../packages/workflow/README.md#pipelines)         | [Suite](../packages/workflow/test/features.test.ts) | `7ba4189` |
+| 37  | `retry`      | Retry transient failures with exponential backoff  | [workflow](../packages/workflow/README.md#retries)           | [Suite](../packages/workflow/test/features.test.ts) | `f13508f` |
+| 38  | `circuit`    | Protect actions with a half-open circuit breaker   | [workflow](../packages/workflow/README.md#circuit-breaker)   | [Suite](../packages/workflow/test/features.test.ts) | `ddf6f14` |
+| 39  | `idempotent` | Coalesce actions by operation identity             | [workflow](../packages/workflow/README.md#idempotency)       | [Suite](../packages/workflow/test/features.test.ts) | `0d2ba81` |
+| 40  | `compensate` | Compensate completed steps in reverse order        | [workflow](../packages/workflow/README.md#compensation)      | [Suite](../packages/workflow/test/features.test.ts) | `ec0acbd` |
+| 41  | `approvals`  | Gate actions on authorized human decisions         | [workflow](../packages/workflow/README.md#human-approval)    | [Suite](../packages/workflow/test/features.test.ts) | `84d0589` |
+| 42  | `resume`     | Resume action lists from atomic checkpoints        | [workflow](../packages/workflow/README.md#durable-execution) | [Suite](../packages/workflow/test/features.test.ts) | `e2469a8` |
+| 43  | `webhook`    | Post actions to allowlisted HTTPS webhooks         | [workflow](../packages/workflow/README.md#webhook-actions)   | [Suite](../packages/workflow/test/features.test.ts) | `5048873` |
+| 44  | `schedule`   | Schedule cancellable actions by delay or date      | [workflow](../packages/workflow/README.md#scheduled-actions) | [Suite](../packages/workflow/test/features.test.ts) | `ee91b6b` |
+
+### Phase 29 — Learning and AI
+
+| #   | Entry point     | Capability                                           | Guide                                                     | Tests                                         | Commit    |
+| --- | --------------- | ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- | --------- |
+| 45  | `mine`          | Mine numeric decision trees from labeled examples    | [ai](../packages/ai/README.md#decision-tree-mining)       | [Suite](../packages/ai/test/features.test.ts) | `e8d9f8c` |
+| 46  | `anomalies`     | Flag rare historical decision outcomes               | [ai](../packages/ai/README.md#anomaly-detection)          | [Suite](../packages/ai/test/features.test.ts) | `0d77171` |
+| 47  | `drift`         | Detect pass rate drift across windows                | [ai](../packages/ai/README.md#rule-drift)                 | [Suite](../packages/ai/test/features.test.ts) | `74c0e91` |
+| 48  | `semanticIndex` | Rank policy documents by embedding similarity        | [ai](../packages/ai/README.md#semantic-search)            | [Suite](../packages/ai/test/features.test.ts) | `dee8126` |
+| 49  | `askPolicies`   | Ground policy answers in retrieved documents         | [ai](../packages/ai/README.md#policy-rag)                 | [Suite](../packages/ai/test/features.test.ts) | `11b85a9` |
+| 50  | `migrateCode`   | Validate translated policy drafts against examples   | [ai](../packages/ai/README.md#migration-assistant)        | [Suite](../packages/ai/test/features.test.ts) | `7f6fdd0` |
+| 51  | `forecast`      | Estimate policy impact by historical replay          | [ai](../packages/ai/README.md#impact-forecast)            | [Suite](../packages/ai/test/features.test.ts) | `0e3a14e` |
+| 52  | `analytics`     | Compute natural language metrics over decision flags | [ai](../packages/ai/README.md#natural-language-analytics) | [Suite](../packages/ai/test/features.test.ts) | `88fa9ea` |
+
+### Phase 30 — Development and framework integrations
+
+| #   | Entry point      | Capability                                          | Guide                                                          | Tests                                               | Commit    |
+| --- | ---------------- | --------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- | --------- |
+| 53  | `activate`       | Validate rule files in VS Code                      | [vscode](../packages/vscode/README.md#live-validation)         | [Suite](../packages/vscode/test/features.test.ts)   | `3883339` |
+| 54  | `start`          | Serve diagnostics and operator completions over LSP | [lsp](../packages/lsp/README.md#language-server)               | [Suite](../packages/lsp/test/features.test.ts)      | `b540128` |
+| 55  | `generate`       | Generate executable TypeScript policy modules       | [codegen](../packages/codegen/README.md#generate-typescript)   | [Suite](../packages/codegen/test/features.test.ts)  | `98d469d` |
+| 56  | `valid-rule`     | Lint inline JSON rules in defineRule calls          | [eslint](../packages/eslint/README.md#eslint-flat-config)      | [Suite](../packages/eslint/test/features.test.ts)   | `e04de1d` |
+| 57  | `rulePlugin`     | Validate Vite policy imports at transform time      | [vite](../packages/vite/README.md#vite)                        | [Suite](../packages/vite/test/features.test.ts)     | `720f19c` |
+| 58  | `route`          | Provide authorized Next.js decision routes          | [next](../packages/next/README.md#nextjs-app-router)           | [Suite](../packages/next/test/features.test.ts)     | `e1f042c` |
+| 59  | `decisionSignal` | Derive Angular signals from compiled policies       | [angular](../packages/angular/README.md#angular-signals)       | [Suite](../packages/angular/test/features.test.ts)  | `b003119` |
+| 60  | `decisionStore`  | Publish latest policy decisions to Svelte stores    | [svelte](../packages/svelte/README.md#svelte-stores)           | [Suite](../packages/svelte/test/features.test.ts)   | `44c0733` |
+| 61  | `activities`     | Register versioned Temporal decision activities     | [temporal](../packages/temporal/README.md#temporal-activities) | [Suite](../packages/temporal/test/features.test.ts) | `bad5511` |
+| 62  | `policyTask`     | Register compiled decision tasks with Hatchet       | [hatchet](../packages/hatchet/README.md#hatchet-tasks)         | [Suite](../packages/hatchet/test/features.test.ts)  | `d457074` |
+
+### Phase 31 — Management and operations
+
+| #   | Entry point              | Capability                                               | Guide                                                            | Tests                                                | Commit    |
+| --- | ------------------------ | -------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- | --------- |
+| 63  | `RuleDashboard`          | Manage policy revisions in a searchable dashboard        | [dashboard](../packages/dashboard/README.md#rule-management)     | [Suite](../packages/dashboard/test/features.test.ts) | `835928d` |
+| 64  | `proposePolicy`          | Propose policy revisions through GitHub pull requests    | [versions](../packages/versions/README.md#gitops-proposals)      | [Suite](../packages/versions/test/history.test.ts)   | `06f7808` |
+| 65  | `parsePolicy`            | Validate YAML and static TypeScript policies in CI       | [policy](../packages/policy/README.md#policy-as-code)            | [Suite](../packages/policy/test/features.test.ts)    | `5aa79a9` |
+| 66  | `remotePolicy`           | Activate verified remote policy revisions                | [versions](../packages/versions/README.md#remote-distribution)   | [Suite](../packages/versions/test/history.test.ts)   | `7c06d40` |
+| 67  | `offlinePolicy`          | Restore signed policy snapshots offline                  | [versions](../packages/versions/README.md#offline-first-runtime) | [Suite](../packages/versions/test/history.test.ts)   | `05e5663` |
+| 68  | `Marketplace`            | Publish and install local template and operator listings | [versions](../packages/versions/README.md#local-marketplace)     | [Suite](../packages/versions/test/history.test.ts)   | `c219099` |
+| 69  | `plugins`                | Compose scoped core builder and visualizer plugins       | [plugins](../packages/plugins/README.md#scoped-plugins)          | [Suite](../packages/plugins/test/features.test.ts)   | `dc1f363` |
+| 70  | `ObservabilityDashboard` | Display live policy outcomes latency errors and cost     | [dashboard](../packages/dashboard/README.md#live-observability)  | [Suite](../packages/dashboard/test/features.test.ts) | `66cde22` |
+
+### Verification boundaries
+
+The workspace suites include real Node workers, a Vite build, filesystem restarts, Angular signals, Svelte stores and React DOM interactions. External services use injected clients, mock models and local fixtures. Validate database semantics, client credentials, browser workers, editor activation and workflow delivery against your own infrastructure before deployment. Coverage and JUnit scripts apply to workspaces that declare those scripts.
+
 ## End-to-end local check
 
 1. Run `bun run --filter @usex/rule-engine-playground dev` and open the printed address. Run the default example, then change total from 120 to 50. Verify a fallback replaces the initial match. Open the visual editor and apply the draft. Copy a link with synthetic data and verify the restored draft waits for a manual run.
