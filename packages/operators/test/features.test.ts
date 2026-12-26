@@ -121,3 +121,19 @@ cases(
     required: ["foo"],
   },
 );
+it("rejects asynchronous schemas without evaluating them", async () => {
+  const rule = {
+    conditions: {
+      and: [
+        {
+          field: "x",
+          operator: matchesSchema,
+          value: { $async: true, type: "string" },
+        },
+      ],
+    },
+  };
+  expect(
+    (await RuleEngine.getInstance().evaluate(rule, { x: 1 })).isPassed,
+  ).toBe(false);
+});

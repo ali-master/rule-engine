@@ -352,9 +352,12 @@ export const matchesSchema = define(
   row,
   (a, b) => {
     try {
+      if (b.$async) return false;
       return validator.validate(b, a) === true;
     } catch {
       return false;
+    } finally {
+      validator.removeSchema(b);
     }
   },
 );
