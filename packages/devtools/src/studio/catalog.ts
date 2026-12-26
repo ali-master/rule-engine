@@ -7,6 +7,7 @@ import Watches from "./Watches";
 import Snapshots from "./Snapshots";
 import Galaxy from "./Galaxy";
 import Flow from "./Flow";
+import Matrix from "./Matrix";
 export const catalog: {
   tab: string;
   title: string;
@@ -31,3 +32,8 @@ catalog.push({
 });
 catalog.push({ title: "Rule galaxy", tab: "Overview", component: Galaxy });
 catalog.push({ title: "Live data flow", tab: "Overview", component: Flow });
+catalog.push({
+  title: "Dependency matrix",
+  tab: "Insights",
+  component: Matrix,
+});

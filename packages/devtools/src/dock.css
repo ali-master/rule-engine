@@ -1304,3 +1304,15 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
   border-radius: 50%;
   box-shadow: 0 0 10px var(--mint);
 }
+.studio table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+}
+.studio :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  padding: 9px;
+}
+.studio td.ok {
+  background: color-mix(in srgb, var(--mint) 9%, transparent);
+}

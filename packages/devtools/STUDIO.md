@@ -43,3 +43,9 @@ Verify with `bun run test:unit test/plan06.test.tsx`.
 Overview → **Live data flow**. Inspect the selected call from captured input through mutation, resolved providers, comparisons and outcome. Select a stage to see its payload. A new execution animates the stage rail. Unknown input and skipped work are labelled.
 
 Verify with `bun run test:unit test/plan07.test.tsx`.
+
+### 8. Dependency matrix
+
+Insights → **Dependency matrix**. Rows represent rule IDs. Columns include both compared fields and right-hand references. Select a row to open its rule. The grid scrolls horizontally for large models.
+
+Verify with `bun run test:unit test/plan08.test.tsx`.
