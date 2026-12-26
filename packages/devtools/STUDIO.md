@@ -55,3 +55,9 @@ Verify with `bun run test:unit test/plan08.test.tsx`.
 Insights → **Blast radius**. Enter a field or rule ID to find direct field consumers and rules sharing fields with a selected rule. Counts include retained runs, policy groups and marked elements currently in the document. Supply test names per rule in linkedTests. Results describe potential impact, not a guarantee of change.
 
 Verify with `bun run test:unit test/plan09.test.tsx`.
+
+### 10. Decision heatmap
+
+Insights → **Decision heatmap**. Open the selected revision as a graph. Node badges show visits, accumulated time and outcome coverage. Red means never visited or over budget, amber means one outcome, and mint means both. Nested timings overlap.
+
+Verify with `bun run test:unit test/plan10.test.tsx`.

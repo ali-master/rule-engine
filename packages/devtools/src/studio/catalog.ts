@@ -9,6 +9,7 @@ import Galaxy from "./Galaxy";
 import Flow from "./Flow";
 import Matrix from "./Matrix";
 import Radius from "./Radius";
+import Heat from "./Heat";
 export const catalog: {
   tab: string;
   title: string;
@@ -39,3 +40,4 @@ catalog.push({
   component: Matrix,
 });
 catalog.push({ title: "Blast radius", tab: "Insights", component: Radius });
+catalog.push({ title: "Decision heatmap", tab: "Insights", component: Heat });
