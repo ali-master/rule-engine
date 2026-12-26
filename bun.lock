@@ -271,6 +271,19 @@
         "vue": "^3.5.0",
       },
     },
+    "packages/zod": {
+      "name": "@usex/rule-engine-zod",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+      "devDependencies": {
+        "zod": "^4.1.8",
+      },
+      "peerDependencies": {
+        "zod": "^4.1.8",
+      },
+    },
   },
   "trustedDependencies": [
     "esbuild",
@@ -1005,6 +1018,8 @@
     "@usex/rule-engine-visualizer": ["@usex/rule-engine-visualizer@workspace:packages/visualizer"],
 
     "@usex/rule-engine-vue": ["@usex/rule-engine-vue@workspace:packages/vue"],
+
+    "@usex/rule-engine-zod": ["@usex/rule-engine-zod@workspace:packages/zod"],
 
     "@vercel/analytics": ["@vercel/analytics@2.0.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "nuxt": ">= 3", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "nuxt", "react", "svelte", "vue", "vue-router"] }, "sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g=="],
 
