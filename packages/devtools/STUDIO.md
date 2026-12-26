@@ -85,3 +85,9 @@ Verify with `bun run test:unit test/plan13.test.tsx`.
 Playground → **Batch simulation**. Paste a JSON array or headered CSV. Numbers and true/false in CSV become typed values. Simulate up to 10,000 rows or 4 MiB. Results include outcome counts, elapsed time and the first 25 errors. Work yields between chunks.
 
 Verify with `bun run test:unit test/plan14.test.tsx`.
+
+### 15. Virtual clock
+
+Playground → **Virtual clock**. Pick a local date and time and set an explicit UTC offset such as +03:30. Simulation rewrites the six date-now comparisons on a cloned rule to use that instant and adds clock.now to the input. Supply the correct seasonal offset. Provider clocks and system time stay unchanged.
+
+Verify with `bun run test:unit test/plan15.test.tsx`.

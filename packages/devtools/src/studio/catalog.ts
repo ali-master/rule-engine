@@ -14,6 +14,7 @@ import Machine from "./Machine";
 import Alternatives from "./Alternatives";
 import Branches from "./Branches";
 import Batch from "./Batch";
+import Clock from "./Clock";
 export const catalog: {
   tab: string;
   title: string;
@@ -61,3 +62,4 @@ catalog.push({
   tab: "Playground",
   component: Batch,
 });
+catalog.push({ title: "Virtual clock", tab: "Playground", component: Clock });
