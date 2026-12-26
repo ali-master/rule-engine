@@ -1285,3 +1285,22 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
     opacity: 0.38;
   }
 }
+.flow {
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--soft);
+}
+.flow > div {
+  animation: enterView 0.25s backwards;
+  position: relative;
+}
+.flow > div:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -26px;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--mint);
+}

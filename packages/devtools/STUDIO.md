@@ -37,3 +37,9 @@ Verify with `bun run test:unit test/plan05.test.tsx`.
 Overview → **Rule galaxy**. Drag to pan and use − or + to zoom. Filter by group. Select a star to inspect its rule. Size follows retained calls, color follows the latest result, and thicker edges indicate more shared fields. The newest run pulses. Up to 80 rules per group view.
 
 Verify with `bun run test:unit test/plan06.test.tsx`.
+
+### 7. Live data flow
+
+Overview → **Live data flow**. Inspect the selected call from captured input through mutation, resolved providers, comparisons and outcome. Select a stage to see its payload. A new execution animates the stage rail. Unknown input and skipped work are labelled.
+
+Verify with `bun run test:unit test/plan07.test.tsx`.
