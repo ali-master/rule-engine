@@ -1,4 +1,4 @@
-import { ruleIndex, rete, parallel, distributed } from "../src";
+import { ruleIndex, rete, parallel, distributed, compiledCache } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -76,4 +76,11 @@ it("shares results with TTL and isolates tenants", async () => {
   await expect(
     distributed({ ...client, get: async () => "{}" }, "x", rule, 5)({}),
   ).rejects.toThrow();
+});
+it("versions compiled functions with bounded eviction", () => {
+  const get = compiledCache(1);
+  const a = get("a", "1", rule);
+  expect(get("a", "1", rule)).toBe(a);
+  expect(get("a", "2", rule)).not.toBe(a);
+  expect(get("a", "1", rule)).not.toBe(a);
 });

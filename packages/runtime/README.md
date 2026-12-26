@@ -39,3 +39,10 @@ with a plain JSON input. Keys digest namespace, rule and input. TTL is in second
 Use versioned namespaces, trusted cache storage, deterministic predicates and
 JSON values only. Responses are stored in plaintext. Invalid hits and client errors
 reject. Connection lifecycle, authorization and eviction belong to the application.
+
+## Compiled plans
+
+`const get = compiledCache(100)` caches up to 100 functions by id, revision
+and serialized JSON rule. Call get(id, version, rule)(input). Access refreshes
+recency and insertion evicts the least recently used plan. Change version when
+operator semantics change. Decisions themselves are never stored.

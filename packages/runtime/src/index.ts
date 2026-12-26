@@ -168,3 +168,17 @@ export function distributed(
     return decision;
   };
 }
+
+export function compiledCache(capacity = 100) {
+  if (!Number.isSafeInteger(capacity) || capacity < 1)
+    throw new RangeError("Invalid capacity");
+  const plans = new Map<string, ReturnType<typeof engine.compile>>();
+  return (id: string, version: string, rule: RuleType) => {
+    const key = JSON.stringify([id, version, rule]);
+    const run = plans.get(key) ?? engine.compile(rule);
+    plans.delete(key);
+    plans.set(key, run);
+    if (plans.size > capacity) plans.delete(plans.keys().next().value!);
+    return run;
+  };
+}
