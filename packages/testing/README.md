@@ -1,0 +1,34 @@
+# @usex/rule-engine-testing
+
+## Phase 3 — Scenario suites
+
+Use Node 22+ or Bun. Build core first, then run `bun run build` and `bun run test:unit` in this package.
+
+```ts
+import { runSuite } from "@usex/rule-engine-testing";
+import { Operators } from "@usex/rule-engine";
+
+const report = await runSuite(
+  {
+    conditions: {
+      and: [{ field: "age", operator: Operators.GreaterThan, value: 17 }],
+    },
+  },
+  [
+    {
+      name: "adult",
+      input: { age: 18 },
+      expected: { isPassed: true, value: true },
+    },
+  ],
+);
+if (!report.passed)
+  throw new Error(
+    report.results
+      .filter((r) => !r.passed)
+      .map((r) => r.name)
+      .join(", "),
+  );
+```
+
+Supply one or more named cases with structured-cloneable inputs. Runs are sequential in input order. Each uses a fresh trace on a cloned input. Supply a configured engine as the third argument for custom mutations. Output values use Node deep strict equality. The pass flag is required. Omit message to ignore it. A mismatch retains expected, actual and steps. Thrown errors are captured per case and fail the suite without stopping the remaining cases. Empty suites reject. Avoid logging sensitive payloads or exceptions in CI.
