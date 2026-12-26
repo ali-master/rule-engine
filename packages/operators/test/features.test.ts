@@ -16,6 +16,7 @@ import {
   median,
   matchesSchema,
   levenshteinDistance,
+  jalaliDate,
   isWeekend,
   isPrivateIp,
   isIpv6,
@@ -147,3 +148,4 @@ cases(hasKeys, { a: false, b: 0 }, { a: false }, ["a", "b"]);
 cases(iranNationalCode, "0499370899", "1234567890");
 cases(iranIban, "IR820540102680020817909002", "IR000540102680020817909002");
 cases(iranMobile, "09123456789", "02112345678");
+cases(jalaliDate, "1403-01-01", "1403-12-31");

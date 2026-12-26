@@ -36,6 +36,8 @@ import {
   isPhoneNumberValid,
 } from "@persian-tools/persian-tools";
 
+import { isValidJalaaliDate } from "jalaali-js";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -403,4 +405,14 @@ export const iranMobile = define(
   z.string().regex(/^(?:0|\+98)9\d{9}$/),
   z.undefined(),
   (a) => isPhoneNumberValid(a),
+);
+export const jalaliDate = define(
+  "jalali-date",
+  "Validate Jalali YYYY-MM-DD strings with ASCII digits, including leap-year checks.",
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  z.undefined(),
+  (a) => {
+    const [year, month, date] = a.split("-").map(Number);
+    return isValidJalaaliDate(year, month, date);
+  },
 );
