@@ -141,7 +141,7 @@ Coverage uses completed retained traces for the selected ID and revision. Bar le
 
 ### Sessions
 
-Filter the current buffer by rule, execution key or environment. Star rows to export a subset, or export the whole filter. The list shows the latest 200 matches. Import appends version 1 JSON with fresh keys, validates the complete recording, strips source paths and applies local capture limits and masks. Resume recording before import. Compare runs in Playground. The `/session` entry exposes `exportSession(runs)`, `readSession(text)` and `importSession(recorder, text)`. Only import trusted development recordings with valid rules, at most 8 MiB and 50,000 rows. Exported JSON can contain business logic, literal values and captured data.
+Filter the current buffer by rule, execution key or environment. Star rows to export a subset, or export the whole filter. The list shows the latest 200 matches. Import appends version 1 JSON with fresh keys, validates the complete recording, strips source paths and applies local capture limits and masks. Resume recording before import. Compare runs in Playground. The `/session` entry exposes `exportSession(runs)`, `readSession(text)` and `importSession(recorder, text)`. A validation failure with no executed steps can carry its invalid definition for diagnosis. Successful rows must have valid rules. Only import trusted development recordings, at most 8 MiB and 50,000 rows. Exported JSON can contain business logic, literal values and captured data.
 
 ### Commands, alerts and extensions
 

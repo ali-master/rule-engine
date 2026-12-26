@@ -10,70 +10,79 @@ const schema = z.object({
   version: z.literal(1),
   runs: z
     .array(
-      z.object({
-        key: str,
-        id: str.min(1),
-        revision: str,
-        name: str,
-        group: str,
-        rule: z.custom<RuleType>(
-          (v) =>
-            !!v &&
-            typeof v === "object" &&
-            RuleEngine.validate(v as RuleType).isValid,
-        ),
-        at: ms.max(8640000000000000),
-        mode: z.enum([
-          "evaluate",
-          "compiled",
-          "truth",
-          "matches",
-          "trace",
-          "incremental",
-          "capture",
-        ]),
-        environment: str,
-        instance: natural,
-        duration: ms,
-        mutationMs: ms,
-        cache: z.enum(["off", "hit", "miss"]),
-        facts: z.array(z.object({ name: str, index: natural, durationMs: ms })),
-        batch: z
-          .object({ id: natural, index: natural, size: natural })
-          .optional(),
-        trace: z.object({
-          result: z.object({
-            isPassed: z.boolean(),
-            value: z.unknown().optional(),
-            message: str.optional(),
-          }),
-          steps: z.array(
-            z.object({
-              path: str,
-              kind: z.enum(["constraint", "group", "default"]),
-              durationMs: ms,
-              isPassed: z.boolean(),
-              operator: str.optional(),
-              field: str.optional(),
-              reused: z.boolean().optional(),
-              actual: z.unknown().optional(),
-              expected: z.unknown().optional(),
-            }),
+      z
+        .object({
+          key: str,
+          id: str.min(1),
+          revision: str,
+          name: str,
+          group: str,
+          rule: z.custom<RuleType>(
+            (v) =>
+              !!v &&
+              typeof v === "object" &&
+              !Array.isArray(v) &&
+              Object.hasOwn(v, "conditions"),
           ),
-        }),
-        input: fields.optional(),
-        resolved: fields.optional(),
-        error: str.optional(),
-        checking: z
-          .object({
-            field: str,
-            path: str,
-            operator: str,
-            expectedType: str,
-            actualType: str.optional(),
-          })
-          .optional(),
-      }),
+          at: ms.max(8640000000000000),
+          mode: z.enum([
+            "evaluate",
+            "compiled",
+            "truth",
+            "matches",
+            "trace",
+            "incremental",
+            "capture",
+          ]),
+          environment: str,
+          instance: natural,
+          duration: ms,
+          mutationMs: ms,
+          cache: z.enum(["off", "hit", "miss"]),
+          facts: z.array(
+            z.object({ name: str, index: natural, durationMs: ms }),
+          ),
+          batch: z
+            .object({ id: natural, index: natural, size: natural })
+            .optional(),
+          trace: z.object({
+            result: z.object({
+              isPassed: z.boolean(),
+              value: z.unknown().optional(),
+              message: str.optional(),
+            }),
+            steps: z.array(
+              z.object({
+                path: str,
+                kind: z.enum(["constraint", "group", "default"]),
+                durationMs: ms,
+                isPassed: z.boolean(),
+                operator: str.optional(),
+                field: str.optional(),
+                reused: z.boolean().optional(),
+                actual: z.unknown().optional(),
+                expected: z.unknown().optional(),
+              }),
+            ),
+          }),
+          input: fields.optional(),
+          resolved: fields.optional(),
+          error: str.optional(),
+          checking: z
+            .object({
+              field: str,
+              path: str,
+              operator: str,
+              expectedType: str,
+              actualType: str.optional(),
+            })
+            .optional(),
+        })
+        .refine(
+          (row) =>
+            (!!row.error && !row.trace.steps.length) ||
+            RuleEngine.validate(row.rule).isValid,
+        ),
     )
     .max(50000),
 });

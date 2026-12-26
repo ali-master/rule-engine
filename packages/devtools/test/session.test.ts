@@ -34,3 +34,18 @@ it("reapplies recipient privacy, strips sources and assigns fresh keys", async (
     b.destroy();
   }
 });
+it("preserves input validation failures without accepting invalid successful runs", async () => {
+  const recorder = createRecorder();
+  try {
+    await expect(
+      RuleEngine.evaluate({ conditions: {} }, {}),
+    ).rejects.toBeTruthy();
+    const rows = recorder.getSnapshot().runs;
+    expect(readSession(exportSession(rows))[0].error).toBeTruthy();
+    expect(() =>
+      readSession(exportSession([{ ...rows[0], error: undefined }])),
+    ).toThrow();
+  } finally {
+    recorder.destroy();
+  }
+});
