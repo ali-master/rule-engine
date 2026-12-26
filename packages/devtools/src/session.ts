@@ -13,6 +13,7 @@ const schema = z.object({
       z
         .object({
           key: str,
+          notes: z.record(str, str.max(2000)).optional(),
           overridden: z.boolean().optional(),
           application: z.unknown().optional(),
           correlationId: z

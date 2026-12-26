@@ -214,6 +214,7 @@ export function Details({
               )}
             </div>
           )}
+          {run.notes?.$ && <blockquote>{run.notes.$}</blockquote>}
           <Ribbon steps={run.trace.steps} />
           <div className="checks">
             {run.trace.steps.map((s) => (
@@ -225,6 +226,9 @@ export function Details({
                   {s.field ?? s.kind} <small>{s.operator}</small>
                   <code>{milliseconds(s.durationMs)} ms</code>
                 </summary>
+                {run.notes?.[s.path] && (
+                  <blockquote>{run.notes[s.path]}</blockquote>
+                )}
                 <pre>{json(s)}</pre>
               </details>
             ))}

@@ -343,3 +343,9 @@ Verify with `bun run test:unit test/plan56.test.tsx`.
 Sessions → **Offline report**. Save a single HTML document. Open it offline, filter by name, environment or status, then expand a row to inspect step timings. Includes names, field paths and timings. Excludes values, rule JSON, note text and error bodies. No external resources are required. If scripts are blocked, all expandable rows remain readable.
 
 Verify with `bun run test:unit test/plan57.test.tsx`.
+
+### 58. Trace notes
+
+Debugger → **Trace notes**. Select a run, choose the whole decision or a specific step and save up to 2,000 characters. Save blank text to delete it. Jump between annotated runs from the index. Notes appear in Rules and travel with ordinary session JSON, but are omitted by Share session. Keep secrets out of notes. The buffer limit, clear and disposal remove local notes.
+
+Verify with `bun run test:unit test/plan58.test.tsx`.

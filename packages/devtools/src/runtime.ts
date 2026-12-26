@@ -41,6 +41,7 @@ export interface Policy {
   rule: RuleType;
 }
 export interface Run extends Policy {
+  notes?: Record<string, string>;
   overridden?: boolean;
   application?: unknown;
   correlationId?: string;
@@ -430,6 +431,27 @@ export function createRecorder(config: RecordingOptions = {}) {
       else overrides.set(id, value);
     },
     register,
+    annotate(key: string, path: string, text: string) {
+      if (disposed) return;
+      publish({
+        runs: snapshot.runs.map((r) => {
+          if (
+            r.key !== key ||
+            (path !== "$" && !r.trace.steps.some((s) => s.path === path))
+          )
+            return r;
+          const notes = { ...r.notes };
+          if (text.trim())
+            Object.defineProperty(notes, path, {
+              value: text.trim().slice(0, 2000),
+              enumerable: true,
+              configurable: true,
+            });
+          else delete notes[path];
+          return { ...r, notes };
+        }),
+      });
+    },
     append(incoming: readonly Run[]) {
       if (disposed || snapshot.paused || config.enabled === false) return;
       const imported = incoming.slice(-limit).map((run) => {
