@@ -1,7 +1,7 @@
-import { useContext, createContext } from "react";
+import { useCallback, use, createContext } from "react";
 import type { ReactNode } from "react";
 type Messages = Readonly<Record<string, string>>;
-const Locale = createContext<Messages>({});
+const LocaleContext = createContext<Messages>({});
 export function BuilderLocale({
   children,
   messages,
@@ -14,15 +14,18 @@ export function BuilderLocale({
   dir?: "ltr" | "rtl";
 }) {
   return (
-    <Locale.Provider value={messages}>
+    <LocaleContext.Provider value={messages}>
       <div lang={lang} dir={dir}>
         {children}
       </div>
-    </Locale.Provider>
+    </LocaleContext.Provider>
   );
 }
 export function useLabels() {
-  const messages = useContext(Locale);
-  return (key: string, fallback = key) =>
-    typeof messages[key] === "string" ? messages[key] : fallback;
+  const messages = use(LocaleContext);
+  return useCallback(
+    (key: string, fallback = key) =>
+      typeof messages[key] === "string" ? messages[key] : fallback,
+    [messages],
+  );
 }

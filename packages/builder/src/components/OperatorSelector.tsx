@@ -67,7 +67,10 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
 
     const search = searchTerm.toLowerCase();
     return availableOperators.filter((operator) => {
-      const label = (operator.label || operator.name).toLowerCase();
+      const label = labelFor(
+        `operator.${operator.name}`,
+        operator.label || operator.name,
+      ).toLowerCase();
       const category = (operator.category || "").toLowerCase();
       const description = (operator.description || "").toLowerCase();
 
@@ -78,7 +81,7 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
         operator.name.toLowerCase().includes(search)
       );
     });
-  }, [availableOperators, searchTerm]);
+  }, [availableOperators, searchTerm, labelFor]);
 
   const groupedOperators = React.useMemo(() => {
     const groups: Record<string, typeof filteredOperators> = {};

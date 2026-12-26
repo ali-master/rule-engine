@@ -82,6 +82,10 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
                   value={constraint.operator}
                   onChange={handleOperatorChange}
                   operators={operators}
+                  fieldType={
+                    fields?.find((field) => field.name === constraint.field)
+                      ?.type
+                  }
                   field={constraint.field}
                   disabled={readOnly}
                 />
