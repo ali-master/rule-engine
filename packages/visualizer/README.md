@@ -169,3 +169,5 @@ Render `<VisualDiff before={original} after={edited} />` to navigate both revisi
 ## Phase 17G — Graph export
 
 Use `exportSvg(rule)` for a standalone SVG string of the full structural tree, independent of viewport and collapsed state. Each label is a compact preview of up to 100 characters. Keep the JSON policy as the source of truth. Exported labels may contain sensitive policy values.
+
+In a browser use `const blob = await exportPng(rule)` for a PNG of the same tree. The longest side is capped at 8192 pixels. Create a temporary object URL for downloading and revoke it afterward. Large trees may be easier to read as SVG.

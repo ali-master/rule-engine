@@ -116,3 +116,30 @@ export function exportSvg(rule: RuleType) {
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${nodes.length * 52 + 12}">${edges.join("")}${cards.join("")}</svg>`;
 }
+export async function exportPng(rule: RuleType): Promise<Blob> {
+  const svg = exportSvg(rule);
+  if (typeof document === "undefined")
+    throw new Error("PNG export requires a browser");
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 8192 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.floor(image.width * scale));
+    canvas.height = Math.max(1, Math.floor(image.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) =>
+          blob ? resolve(blob) : reject(new Error("PNG encoding failed")),
+        "image/png",
+      ),
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

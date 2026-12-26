@@ -4,6 +4,7 @@ import {
   replayFrame,
   heatmap,
   exportSvg,
+  exportPng,
   coverageMap,
   compareGraphs,
 } from "../src/reports";
@@ -76,4 +77,7 @@ it("escapes diagram text and retains every node", () => {
   expect(svg).toContain("&lt;script&gt;&amp;");
   expect(svg.match(/<rect/g)).toHaveLength(4);
   expect(svg.match(/<path/g)).toHaveLength(3);
+});
+it("reports missing browser instead of returning an empty image", async () => {
+  await expect(exportPng(policy)).rejects.toThrow("requires a browser");
 });
