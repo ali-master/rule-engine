@@ -136,6 +136,16 @@
         "@usex/rule-engine-testing": "workspace:*",
       },
     },
+    "packages/codegen": {
+      "name": "@usex/rule-engine-codegen",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^6.0.2",
+      },
+    },
     "packages/core": {
       "name": "@usex/rule-engine",
       "version": "0.0.4",
@@ -1110,6 +1120,8 @@
     "@usex/rule-engine-builder": ["@usex/rule-engine-builder@workspace:packages/builder"],
 
     "@usex/rule-engine-cli": ["@usex/rule-engine-cli@workspace:packages/cli"],
+
+    "@usex/rule-engine-codegen": ["@usex/rule-engine-codegen@workspace:packages/codegen"],
 
     "@usex/rule-engine-devtools": ["@usex/rule-engine-devtools@workspace:packages/devtools"],
 
