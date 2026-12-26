@@ -12,6 +12,7 @@ import {
   percentile,
   percentageOf,
   median,
+  levenshteinDistance,
   isWeekend,
   isPrivateIp,
   isIpv6,
@@ -104,3 +105,4 @@ cases(percentile, [1, 3, 5], [1, 2], { percentile: 50, min: 3, max: 3 });
 cases(standardDeviation, [1, 3], [2, 2], { min: 1, max: 1 });
 cases(fuzzyMatch, "Henry", "Alice", "Henri");
 cases(similarity, "cat", "dog", { to: "car", min: 0.6 });
+cases(levenshteinDistance, "cat", "dog", { to: "car", max: 1 });

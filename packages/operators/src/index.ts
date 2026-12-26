@@ -316,3 +316,11 @@ export const similarity = define(
   z.object({ to: text, min: z.number().min(0).max(1) }),
   (a, v) => fuzzy(a, v.to) >= v.min,
 );
+
+export const levenshteinDistance = define(
+  "levenshtein-distance",
+  "Allow at most max edits to the target string to.",
+  text,
+  z.object({ to: text, max: z.number().int().nonnegative() }),
+  (a, v) => editDistance(a, v.to) <= v.max,
+);
