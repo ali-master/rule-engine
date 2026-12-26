@@ -1,0 +1,1 @@
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="test" namespace="app"><decision id="r"><decisionTable hitPolicy="FIRST"><input><inputExpression><text>score</text></inputExpression></input><output/><rule><inputEntry><text>&gt; 10</text></inputEntry><outputEntry><text>2</text></outputEntry></rule></decisionTable></decision></definitions>
