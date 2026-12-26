@@ -229,3 +229,11 @@ export const filter = define(
       v.expected,
     ),
 );
+
+export const countWhere = define(
+  "count-where",
+  "Require exactly count objects satisfying the supplied where properties.",
+  rows,
+  z.object({ where, count: z.number().int().nonnegative() }),
+  (items, v) => items.filter((row) => matches(row, v.where)).length === v.count,
+);

@@ -18,6 +18,7 @@ import {
   distanceBetween,
   decimalBetween,
   currencyEquals,
+  countWhere,
   ageBetween,
 } from "../src";
 
@@ -76,4 +77,8 @@ cases(every, [{ ok: true }], [{ ok: false }], { ok: true });
 cases(filter, [{ ok: false }, { ok: true }], [{ ok: false }], {
   where: { ok: true },
   expected: [{ ok: true }],
+});
+cases(countWhere, [{ ok: false }, { ok: true }], [{ ok: false }], {
+  where: { ok: true },
+  count: 1,
 });

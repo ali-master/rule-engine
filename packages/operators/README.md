@@ -47,3 +47,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **every** — Require every object to match all supplied scalar properties. An empty array passes.
 
 - **filter** — Filter objects by where and compare the selected array to expected using ordered deep equality.
+
+- **count-where** — Require exactly count objects satisfying the supplied where properties.
