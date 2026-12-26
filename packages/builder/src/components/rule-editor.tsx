@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import React, { useState, useCallback } from "react";
 import { CardContent, Card } from "./ui/card";
 import { Button } from "./ui/button";
@@ -42,6 +43,7 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
   fields = defaultFields,
   operators = defaultOperators,
 }) => {
+  const labelFor = useLabels();
   const {
     state,
     addCondition,
@@ -159,7 +161,7 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
               </div>
               <div>
                 <h2 className="font-semibold text-lg text-foreground">
-                  Rule Editor
+                  {labelFor("Rule Editor")}
                 </h2>
                 {conditionStats && (
                   <div className="flex items-center gap-2 mt-1">
@@ -231,7 +233,7 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
                 className="h-8"
               >
                 <Download className="h-4 w-4 mr-1" />
-                <span className="hidden sm:inline">Export</span>
+                <span className="hidden sm:inline">{labelFor("Export")}</span>
               </Button>
             </div>
           </div>
@@ -256,7 +258,7 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
               {/* Content */}
               <div className="space-y-3">
                 <h3 className="text-xl font-semibold text-foreground">
-                  Create Your First Rule
+                  {labelFor("Create Your First Rule")}
                 </h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Start building powerful business logic with condition groups.
@@ -274,21 +276,21 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
                     className="h-11 px-6 font-medium shadow-sm hover:shadow-md transition-all duration-200"
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Condition Group
+                    {labelFor("Add Condition Group")}
                   </Button>
 
                   <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 rounded-full bg-green-500/60" />
-                      <span>AND logic</span>
+                      <span>{labelFor("AND logic")}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 rounded-full bg-blue-500/60" />
-                      <span>OR logic</span>
+                      <span>{labelFor("OR logic")}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 rounded-full bg-red-500/60" />
-                      <span>NOT logic</span>
+                      <span>{labelFor("NOT logic")}</span>
                     </div>
                   </div>
                 </div>
@@ -323,15 +325,15 @@ export const RuleEditor: React.FC<RuleEditorProps> = ({
       {hasConditions && (
         <div className="hidden sm:flex items-center justify-between px-6 py-3 border-t bg-muted/20 text-xs text-muted-foreground">
           <div className="flex items-center gap-4">
-            <span>Status: Active</span>
+            <span>{labelFor("Status: Active")}</span>
             {state.isDirty && (
               <Badge variant="secondary" className="text-xs">
-                Unsaved changes
+                {labelFor("Unsaved changes")}
               </Badge>
             )}
           </div>
           <div className="flex items-center gap-4">
-            <span>Last modified: Now</span>
+            <span>{labelFor("Last modified: Now")}</span>
             <span>•</span>
             <span>{JSON.stringify(state.rule).length} bytes</span>
           </div>

@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import React from "react";
 import { CardContent, Card } from "./ui/card";
 import { Button } from "./ui/button";
@@ -19,6 +20,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
   onUpdate,
   onRemove,
 }) => {
+  const labelFor = useLabels();
   const handleFieldChange = (field: string) => {
     if (onUpdate) {
       onUpdate({ ...constraint, field });
@@ -59,7 +61,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
                   htmlFor={`${path}-field`}
                   className="text-gray-900 dark:text-gray-100"
                 >
-                  Field
+                  {labelFor("Field")}
                 </Label>
                 <FieldSelector
                   value={constraint.field}
@@ -74,7 +76,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
                   htmlFor={`${path}-operator`}
                   className="text-gray-900 dark:text-gray-100"
                 >
-                  Operator
+                  {labelFor("Operator")}
                 </Label>
                 <OperatorSelector
                   value={constraint.operator}
@@ -90,7 +92,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
                   htmlFor={`${path}-value`}
                   className="text-gray-900 dark:text-gray-100"
                 >
-                  Value
+                  {labelFor("Value")}
                 </Label>
                 <ValueInput
                   value={constraint.value}
@@ -103,7 +105,7 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
             </div>
 
             <label>
-              Author note
+              {labelFor("Author note")}
               <Input
                 value={constraint.note ?? ""}
                 disabled={readOnly}
@@ -118,13 +120,13 @@ export const ConstraintEditor: React.FC<ConstraintEditorProps> = ({
                 className="flex items-center gap-2 text-gray-900 dark:text-gray-100"
               >
                 <AlertCircle className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                Error Message (Optional)
+                {labelFor("Error Message (Optional)")}
               </Label>
               <Input
                 id={`${path}-message`}
                 value={constraint.message || ""}
                 onChange={(e) => handleTextChange("message", e.target.value)}
-                placeholder="Custom error message"
+                placeholder={labelFor("Custom error message")}
                 disabled={readOnly}
               />
             </div>

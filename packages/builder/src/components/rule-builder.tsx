@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import React, { useState, useEffect, useCallback } from "react";
 import { RuleEditor } from "./rule-editor";
 import { RuleViewer } from "./rule-viewer";
@@ -36,6 +37,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
   onRuleChange,
   readOnly = false,
 }) => {
+  const labelFor = useLabels();
   const rule = useUnifiedRuleStore((state) => state.rule);
   const [isMobile, setIsMobile] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -128,7 +130,9 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
                   className="flex items-center gap-2 text-sm data-[state=active]:bg-accent"
                 >
                   <Play className="h-4 w-4" />
-                  <span className="hidden xs:inline">Evaluator</span>
+                  <span className="hidden xs:inline">
+                    {labelFor("Evaluator")}
+                  </span>
                 </TabsTrigger>
               </TabsList>
               <div className="max-h-80 min-h-[200px]">
@@ -160,7 +164,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
       >
         {/* Mobile Header */}
         <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <h1 className="font-semibold text-lg">Rule Builder</h1>
+          <h1 className="font-semibold text-lg">{labelFor("Rule Builder")}</h1>
           {showViewer && (
             <Button
               variant="ghost"
@@ -208,7 +212,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
               <div className="flex flex-col h-full">
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between p-4 border-b">
-                  <h2 className="font-medium">Tools</h2>
+                  <h2 className="font-medium">{labelFor("Tools")}</h2>
                   <Button variant="ghost" size="sm" onClick={closeSidebar}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -234,7 +238,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
                         className="flex items-center gap-2 text-sm"
                       >
                         <Play className="h-4 w-4" />
-                        Evaluator
+                        {labelFor("Evaluator")}
                       </TabsTrigger>
                     </TabsList>
                     <div className="flex-1 min-h-0 px-4 pb-4">
@@ -282,7 +286,9 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
             <div className="flex items-center justify-between p-4 border-b bg-muted/30">
               <div className="flex items-center gap-2">
                 <Settings className="h-4 w-4 text-muted-foreground" />
-                <h3 className="font-semibold text-sm">Rule Tools</h3>
+                <h3 className="font-semibold text-sm">
+                  {labelFor("Rule Tools")}
+                </h3>
               </div>
               <div className="flex items-center gap-1">
                 <Button

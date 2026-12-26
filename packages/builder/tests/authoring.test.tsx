@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ConstraintEditor } from "../src/components/ConstraintEditor";
 import { encodeStateAsUpdate, Doc, applyUpdate } from "yjs";
 import { sharedDrafts } from "../src/utils/shared-drafts";
+import { BuilderLocale } from "../src/components/BuilderLocale";
 
 const fields = schemaFields({
   properties: {
@@ -127,4 +128,17 @@ it("preserves concurrent revisions and converges after explicit resolution", () 
   expect(events).toEqual([0, 1, 1, 2]);
   a.destroy();
   b.destroy();
+});
+it("localizes editor fields and direction with English fallback", () => {
+  const html = renderToStaticMarkup(
+    <BuilderLocale lang="fa" dir="rtl" messages={{ Field: "فیلد" }}>
+      <ConstraintEditor
+        path="field"
+        constraint={{ field: "x", operator: Operators.Equals, value: "1" }}
+      />
+    </BuilderLocale>,
+  );
+  expect(html).toContain('dir="rtl"');
+  expect(html).toContain("فیلد");
+  expect(html).toContain("Author note");
 });

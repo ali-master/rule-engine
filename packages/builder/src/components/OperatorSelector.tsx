@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import type { OperatorsType } from "@usex/rule-engine";
 import type { OperatorSelectorProps } from "../types";
 import { Search } from "lucide-react";
@@ -33,6 +34,7 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
   className,
   customOperators,
 }) => {
+  const labelFor = useLabels();
   const [searchTerm, setSearchTerm] = useState("");
   const [open, setOpen] = useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -128,8 +130,8 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
       onOpenChange={handleOpenChange}
     >
       <SelectTrigger className={cn("min-w-[200px]", className)}>
-        <SelectValue placeholder="Select operator">
-          {selectedOperator?.label || value}
+        <SelectValue placeholder={labelFor("Select operator")}>
+          {labelFor(`operator.${value}`, selectedOperator?.label || value)}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -139,7 +141,7 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               ref={inputRef}
-              placeholder="Search operators..."
+              placeholder={labelFor("Search operators...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-8 h-8"
@@ -174,7 +176,10 @@ export const OperatorSelector: React.FC<ExtendedOperatorSelectorProps> = ({
                   >
                     <div className="flex flex-col py-1">
                       <span className="font-medium">
-                        {operator.label || operator.name}
+                        {labelFor(
+                          `operator.${operator.name}`,
+                          operator.label || operator.name,
+                        )}
                       </span>
                       {operator.description && (
                         <span className="text-xs text-muted-foreground line-clamp-1">

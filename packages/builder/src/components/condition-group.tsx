@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import React from "react";
 import { CardHeader, CardContent, Card } from "./ui/card";
 import { Button } from "./ui/button";
@@ -35,6 +36,7 @@ export const ConditionGroup: React.FC<ConditionGroupProps> = ({
   onRemove,
   onUpdate,
 }) => {
+  const labelFor = useLabels();
   const {
     addConstraint,
     removeConstraint,
@@ -173,9 +175,15 @@ export const ConditionGroup: React.FC<ConditionGroupProps> = ({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ConditionTypes.OR}>OR</SelectItem>
-                  <SelectItem value={ConditionTypes.AND}>AND</SelectItem>
-                  <SelectItem value={ConditionTypes.NONE}>NONE</SelectItem>
+                  <SelectItem value={ConditionTypes.OR}>
+                    {labelFor("OR")}
+                  </SelectItem>
+                  <SelectItem value={ConditionTypes.AND}>
+                    {labelFor("AND")}
+                  </SelectItem>
+                  <SelectItem value={ConditionTypes.NONE}>
+                    {labelFor("NONE")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -191,7 +199,7 @@ export const ConditionGroup: React.FC<ConditionGroupProps> = ({
                   onClick={handleAddConstraint}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Rule
+                  {labelFor("Add Rule")}
                 </Button>
                 <Button
                   type="button"
@@ -200,7 +208,7 @@ export const ConditionGroup: React.FC<ConditionGroupProps> = ({
                   onClick={handleAddConditionGroup}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Group
+                  {labelFor("Add Group")}
                 </Button>
               </>
             )}

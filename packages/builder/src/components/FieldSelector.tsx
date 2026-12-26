@@ -1,3 +1,4 @@
+import { useLabels } from "./BuilderLocale";
 import React from "react";
 import {
   SelectValue,
@@ -23,6 +24,7 @@ export const FieldSelector: React.FC<FieldSelectorProps> = ({
   disabled = false,
   className,
 }) => {
+  const labelFor = useLabels();
   const [isCustom, setIsCustom] = React.useState(false);
   const [customValue, setCustomValue] = React.useState(value || "");
 
@@ -78,7 +80,7 @@ export const FieldSelector: React.FC<FieldSelectorProps> = ({
             className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
             disabled={disabled}
           >
-            Select from list
+            {labelFor("Select from list")}
           </button>
         )}
       </div>
@@ -128,12 +130,12 @@ export const FieldSelector: React.FC<FieldSelectorProps> = ({
           ))}
 
           <SelectGroup>
-            <SelectLabel>Advanced</SelectLabel>
+            <SelectLabel>{labelFor("Advanced")}</SelectLabel>
             <SelectItem value="__custom__" onSelect={() => setIsCustom(true)}>
               <div className="flex flex-col">
-                <span>Custom Field (JSONPath)</span>
+                <span>{labelFor("Custom Field (JSONPath)")}</span>
                 <span className="text-xs text-muted-foreground">
-                  Enter a custom field path or JSONPath expression
+                  {labelFor("Enter a custom field path or JSONPath expression")}
                 </span>
               </div>
             </SelectItem>

@@ -753,3 +753,19 @@ unsubscribe();
 ```
 
 Connect publish to a validated editor change, using only the ids of revisions actually edited. Subscribe immediately returns the current choices and observes local and remote transactions. Skip invalid drafts and avoid publishing changes triggered by your subscription. A new draft replaces only the named choices. Simultaneous edits remain as alternatives. Publish a reviewed merge with all resolved ids. A new subscription after disconnection reads the synchronized choices. Run the authoring tests for a two-document update exchange and conflict resolution.
+
+## Phase 18H — Localization
+
+Wrap the standard RuleBuilder with BuilderLocale. Supply lang, optional dir (ltr by default) and a messages object keyed by English labels. Operator keys use their wire names. Missing translations fall back to English. Rules and operator identifiers are unchanged.
+
+```tsx
+<BuilderLocale
+  lang="fa"
+  dir="rtl"
+  messages={{ Field: "فیلد", "operator.equals": "برابر" }}
+>
+  <RuleBuilder />
+</BuilderLocale>
+```
+
+The example translates Field and Equals. The provider covers primary editor labels, group controls and operator choices. Custom components can call useLabels(). Secondary dialogs, validation errors and alternate editors may still show English. Run the authoring tests for RTL rendering.
