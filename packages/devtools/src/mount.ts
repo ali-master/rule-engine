@@ -40,6 +40,7 @@ export interface DevtoolsConfig extends RecordingOptions {
   };
   shortcuts?: { toggle?: string; search?: string; pause?: string };
   locale?: { dir?: "ltr" | "rtl"; messages?: Record<string, string> };
+  ide?: { root: string };
   openEditor?: (source: string) => void;
   target?: HTMLElement;
   dock?: {

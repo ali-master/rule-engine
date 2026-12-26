@@ -56,6 +56,7 @@ import Report from "./Report";
 import Notes from "./Notes";
 import Issue from "./Issue";
 import Repro from "./Repro";
+import Editor from "./Editor";
 export const catalog: {
   tab: string;
   title: string;
@@ -225,3 +226,4 @@ catalog.push({
   tab: "Playground",
   component: Repro,
 });
+catalog.push({ title: "Open in IDE", tab: "Rules", component: Editor });

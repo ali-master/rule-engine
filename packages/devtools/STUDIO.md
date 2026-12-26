@@ -361,3 +361,9 @@ Verify with `bun run test:unit test/plan59.test.tsx`.
 Playground → **Reproduction playground**. Choose a successful, unmodified run with input capture enabled. Review the fixture and save the ZIP. Unzip into an empty directory, run npm install, then npm test. Edit fixture.json and run npm run watch for live replay. The project includes captured values and observed fact stubs. Redaction, unavailable custom operators, the engine version and uncaptured providers can affect reproduction. Review files before sharing.
 
 Verify with `bun run test:unit test/plan60.test.tsx`.
+
+### 61. Open in IDE
+
+Rules → **Open in IDE**. Register a trusted source such as src/cart.ts:14:2 and set ide.root to the absolute project directory, for example /work/shop. Paths starting in / are project-relative unless already under that root. Click a link for VS Code, Cursor or WebStorm. The OS needs the matching protocol handler. Parent traversal, remote schemes and malformed paths are refused. Use openEditor for a custom integration. Imported recordings omit source.
+
+Verify with `bun run test:unit test/plan61.test.tsx`.
