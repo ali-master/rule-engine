@@ -126,3 +126,23 @@ export async function solve(rule: RuleType, domains: Domains, limit = 10000) {
     if ((await run(input)).isPassed) return input;
   return null;
 }
+
+export async function equivalent(
+  a: RuleType,
+  b: RuleType,
+  domains: Domains,
+  limit = 10000,
+) {
+  const left = engine.compile(a);
+  const right = engine.compile(b);
+  for (const input of candidates(domains, limit)) {
+    const l = await left(input);
+    const r = await right(input);
+    if (
+      l.isPassed !== r.isPassed ||
+      JSON.stringify(l.value) !== JSON.stringify(r.value)
+    )
+      return { equivalent: false, input, left: l, right: r };
+  }
+  return { equivalent: true };
+}

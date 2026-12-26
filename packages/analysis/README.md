@@ -22,3 +22,10 @@ The same input and message restrictions as partial apply.
 Returns the first passing assignment or null within these domains. Supply
 nonempty arrays. The optional third argument caps combinations before execution
 (default 10000). Use deterministic policies and explicitly include boundary values.
+
+## Equivalence
+
+`await equivalent(oldRule, newRule, domains, 1000)` compares pass flags and
+serialized JSON values (including key order), ignoring messages. The first
+difference includes input, left and right decisions. A positive result covers
+only the supplied domain under the solver's assumptions and limits.

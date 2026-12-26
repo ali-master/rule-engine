@@ -1,4 +1,4 @@
-import { specialize, solve, partial } from "../src";
+import { specialize, solve, partial, equivalent } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -31,4 +31,22 @@ it("returns a real witness or null and bounds search", async () => {
   expect(await solve(rule, { x: [0, 1], y: [1] })).toEqual({ x: 1, y: 1 });
   expect(await solve(rule, { x: [2], y: [1] })).toBeNull();
   await expect(solve(rule, { x: [1, 2] }, 1)).rejects.toThrow(RangeError);
+});
+it("reports a distinguishing assignment including different outputs", async () => {
+  expect((await equivalent(rule, rule, { x: [1], y: [1] })).equivalent).toBe(
+    true,
+  );
+  expect(
+    (await equivalent(rule, { conditions: { and: [x] } }, { x: [1], y: [0] }))
+      .input,
+  ).toEqual({ x: 1, y: 0 });
+  expect(
+    (
+      await equivalent(
+        rule,
+        { conditions: { ...rule.conditions, result: { value: 2 } } },
+        { x: [1], y: [1] },
+      )
+    ).equivalent,
+  ).toBe(false);
 });
