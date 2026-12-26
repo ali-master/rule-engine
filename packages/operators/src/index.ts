@@ -334,3 +334,11 @@ export const semverSatisfies = define(
   z.string(),
   (a, range) => semver.satisfies(a, range),
 );
+
+export const versionGreaterThan = define(
+  "version-greater-than",
+  "Check strict semantic version precedence.",
+  version,
+  version,
+  (a, b) => semver.gt(a, b),
+);

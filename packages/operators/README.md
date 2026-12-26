@@ -67,3 +67,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **levenshtein-distance** — Allow at most max edits to the target string to.
 
 - **semver-satisfies** — Check a semantic version against an npm semver range with default prerelease handling.
+
+- **version-greater-than** — Check strict semantic version precedence.

@@ -4,6 +4,7 @@ import { it, expect } from "vitest";
 import {
   withinRadius,
   withinLast,
+  versionGreaterThan,
   sumWhere,
   standardDeviation,
   some,
@@ -108,3 +109,4 @@ cases(fuzzyMatch, "Henry", "Alice", "Henri");
 cases(similarity, "cat", "dog", { to: "car", min: 0.6 });
 cases(levenshteinDistance, "cat", "dog", { to: "car", max: 1 });
 cases(semverSatisfies, "1.2.3", "2.0.0", "^1.0.0");
+cases(versionGreaterThan, "1.10.0", "1.2.0", "1.3.0");
