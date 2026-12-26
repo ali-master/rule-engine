@@ -181,3 +181,19 @@ export async function regression(
   }
   return runSuite(after, cases);
 }
+
+export async function impact(
+  before: RuleType,
+  after: RuleType,
+  inputs: readonly CriteriaObject[],
+) {
+  const { results } = await regression(before, after, inputs);
+  const changes = results.filter((item) => !item.passed && item.actual);
+  return {
+    total: inputs.length,
+    changes,
+    errors: results.filter((item) => !item.actual),
+    previousMatches: results.filter((item) => item.expected.isPassed).length,
+    currentMatches: results.filter((item) => item.actual?.isPassed).length,
+  };
+}

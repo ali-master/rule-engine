@@ -48,3 +48,7 @@ Call `coverage(rule, suite.results)` for rows of pass and fail counts. Divide ob
 ## Phase 19D — Regression comparison
 
 Call `await regression(before, after, inputs)` with a nonempty array. It records baseline output, pass status and message, then checks the candidate. A failing baseline rejects. Candidate errors appear as failed cases. Names are zero-based input indices. Freeze external state for reliable comparisons.
+
+## Phase 19E — Impact
+
+Use `await impact(before, after, inputs)` for total sample size, previousMatches, currentMatches, changed cases and errors. Errors are not counted as changes or successful matches. Review individual cases before interpreting changes in counts. Results reflect only your supplied sample.

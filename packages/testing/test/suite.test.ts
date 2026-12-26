@@ -3,6 +3,7 @@ import { Operators } from "@usex/rule-engine";
 import {
   runSuite,
   regression,
+  impact,
   generateCases,
   coverage,
   boundaryInputs,
@@ -82,4 +83,14 @@ it("catches newly introduced messages as well as payload changes", async () => {
   const newer = { ...rule, default: { value: false, message: "denied" } };
   expect((await regression(rule, newer, [{ x: 0 }])).passed).toBe(false);
   expect((await regression(rule, rule, [{ x: 1 }])).passed).toBe(true);
+});
+it("separates changed decisions from candidate errors", async () => {
+  const rows = [{ x: 0 }, { x: 1 }];
+  const report = await impact(
+    rule,
+    { ...rule, default: { value: true } },
+    rows,
+  );
+  expect(report.changes.map((row) => row.name)).toEqual(["0"]);
+  expect((await impact(rule, { conditions: {} }, rows)).errors).toHaveLength(2);
 });
