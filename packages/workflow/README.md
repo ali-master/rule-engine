@@ -19,3 +19,10 @@ later stages. Already started siblings may finish. Bound group size in the calle
 waits 250, 500 then 1000 ms, capped at the platform timer limit.
 The classifier controls retries. Final errors propagate unchanged.
 Use retry-safe actions. Inject an async wait function as argument five for tests.
+
+## Circuit breaker
+
+Keep one `const run = circuit(3, 30000)` per dependency. await run(task)
+opens after three consecutive failures. After 30 seconds one probe may run.
+Success resets failures and failure restarts cooldown. Older in-flight results
+cannot close a newly opened circuit. State is local. Inject a clock for tests.

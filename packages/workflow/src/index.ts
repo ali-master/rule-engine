@@ -55,3 +55,34 @@ export async function retry<T>(
     }
   }
 }
+
+export function circuit(threshold: number, cooldown: number, clock = Date.now) {
+  delay(cooldown);
+  if (!Number.isSafeInteger(threshold) || threshold < 1)
+    throw new RangeError("Invalid threshold");
+  let failures = 0;
+  let until = -Infinity;
+  let probe = false;
+  let generation = 0;
+  return async <T>(task: Task<T>) => {
+    if (probe || clock() < until) throw new Error("Circuit open");
+    const epoch = generation;
+    probe = failures >= threshold;
+    try {
+      const value = await task();
+      if (epoch === generation) {
+        failures = 0;
+        probe = false;
+        until = -Infinity;
+      }
+      return value;
+    } catch (error) {
+      if (epoch === generation && ++failures >= threshold) {
+        until = clock() + cooldown;
+        generation++;
+        probe = false;
+      }
+      throw error;
+    }
+  };
+}

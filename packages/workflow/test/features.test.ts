@@ -1,4 +1,4 @@
-import { retry, pipeline, Actions } from "../src";
+import { retry, pipeline, circuit, Actions } from "../src";
 import { it, expect } from "vitest";
 
 it("dispatches only registered passing decisions", async () => {
@@ -64,4 +64,19 @@ it("backs off exponentially and stops on permanent failure", async () => {
       () => false,
     ),
   ).rejects.toThrow("fatal");
+});
+it("blocks after threshold and allows one recovery probe", async () => {
+  let now = 0;
+  const run = circuit(1, 10, () => now);
+  await expect(
+    run(async () => {
+      throw new Error("down");
+    }),
+  ).rejects.toThrow("down");
+  await expect(run(async () => 1)).rejects.toThrow("open");
+  now = 10;
+  const probe = run(async () => 2);
+  await expect(run(async () => 1)).rejects.toThrow("open");
+  expect(await probe).toBe(2);
+  expect(await run(async () => 3)).toBe(3);
 });
