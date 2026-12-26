@@ -241,3 +241,9 @@ Verify with `bun run test:unit test/plan39.test.tsx`.
 Insights → **Version impact**. Evaluate the proposed version against retained inputs with the same stable ID. Compare against recorded decisions across revisions. Missing data, previous failures and candidate errors count separately. Changed rate uses only comparable outcomes.
 
 Verify with `bun run test:unit test/plan40.test.tsx`.
+
+### 41. Context chat
+
+Assistant → **Context chat**. Configure assistant on the client and a trusted server provider. Select trace, recent decisions or errors explicitly. Review the payload including the current rule, question and up to four previous exchanges, then send. Context excludes raw input, stack and source paths. Clear removes the in-view transcript.
+
+Verify with `bun run test:unit test/plan41.test.tsx`.

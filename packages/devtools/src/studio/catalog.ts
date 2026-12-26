@@ -39,6 +39,7 @@ import VisualDiff from "./VisualDiff";
 import Semantic from "./Semantic";
 import Shadow from "./Shadow";
 import Impact from "./Impact";
+import Chat from "./Chat";
 export const catalog: {
   tab: string;
   title: string;
@@ -163,3 +164,4 @@ catalog.push({
   component: Shadow,
 });
 catalog.push({ title: "Version impact", tab: "Insights", component: Impact });
+catalog.push({ title: "Context chat", tab: "Assistant", component: Chat });
