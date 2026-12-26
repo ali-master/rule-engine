@@ -1,0 +1,90 @@
+body {
+  margin: 0;
+  background: #f4f6f9;
+  color: #142d41;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+.lab {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px);
+}
+.lab > header,
+.lab .actions,
+.lab > .summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.lab > header small {
+  letter-spacing: 0.16em;
+  color: #08765d;
+  font-weight: 700;
+}
+.lab > header h1 {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.lab .actions button,
+.lab > button {
+  background: white;
+  border: 1px solid #cbd4df;
+  color: #16344d;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.lab .actions .run,
+.lab > .run {
+  background: #086851;
+  color: white;
+}
+.lab > .editors {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 20px;
+  margin: 22px 0;
+}
+.lab > .editors label {
+  font-weight: 600;
+}
+.lab > .editors textarea,
+.lab > details pre {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  box-sizing: border-box;
+  font: 14px/1.6 monospace;
+  height: 290px;
+  border-radius: 10px;
+  background: #112437;
+  color: #def5ee;
+  padding: 18px;
+  overflow: auto;
+  tab-size: 2;
+}
+.lab > .summary {
+  background: #dff5ee;
+  color: #165643;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.lab > details {
+  margin: 16px 0;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .lab > .editors {
+    grid-template-columns: 1fr;
+  }
+  .lab > .editors textarea {
+    height: 200px;
+  }
+}

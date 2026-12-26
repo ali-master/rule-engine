@@ -884,3 +884,5 @@ bun run --filter @usex/rule-engine-visualizer dev
 ```
 
 The JSON playground runs at `http://localhost:5174`.
+
+See the [local playground](apps/playground/README.md) to edit, run and share a rule.

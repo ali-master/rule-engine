@@ -41,8 +41,10 @@ export { useEnhancedRuleStore } from "./stores/enhanced-rule-store";
 
 export { useRuleStore } from "./stores/rule-store";
 
+export { useUnifiedRuleStore } from "./stores/unified-rule-store";
 // Types
 export type { FieldConfig, OperatorConfig, ThemeConfig } from "./types";
+
 export {
   buildJsonPath,
   buildPath,
@@ -62,7 +64,6 @@ export {
   operatorCategories,
   operatorConfigs,
 } from "./utils/operators";
-
 // Re-export from rule engine
 export { ConditionTypes, Operators } from "@usex/rule-engine";
 export type {
