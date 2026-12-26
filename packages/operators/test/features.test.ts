@@ -1,0 +1,24 @@
+import { RuleEngine } from "@usex/rule-engine";
+import type { OperatorsType } from "@usex/rule-engine";
+import { it, expect } from "vitest";
+import { withinRadius, registerExtras } from "../src";
+
+registerExtras();
+function cases(
+  operator: OperatorsType,
+  yes: unknown,
+  no: unknown,
+  value?: any,
+) {
+  it(operator, async () => {
+    const rule = { conditions: { and: [{ field: "x", operator, value }] } };
+    const matches = await RuleEngine.getInstance().evaluate(rule, [
+      { x: yes },
+      { x: no },
+      { x: undefined },
+    ]);
+    if (!Array.isArray(matches)) throw new TypeError("Missing batch results");
+    expect(matches.map((r) => r.isPassed)).toEqual([true, false, false]);
+  });
+}
+cases(withinRadius, [0, 0], [1, 1], { center: [0, 0], km: 1 });

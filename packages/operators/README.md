@@ -1,0 +1,19 @@
+# Phase 21 — @usex/rule-engine-operators
+
+Build core, then run `bun run test:unit` and `bun run build` in this directory.
+
+```ts
+import { registerExtras, withinRadius } from "@usex/rule-engine-operators";
+registerExtras();
+const check = {
+  field: "location",
+  operator: withinRadius,
+  value: { center: [0, 0], km: 5 },
+};
+```
+
+Register once at startup before validating policies. Existing names are preserved. Each camelCase export is the wire name typed for the core constraint interface. Invalid operand shapes fail the predicate. All operators return booleans. Use trusted configuration and bound input sizes.
+
+## Operations
+
+- **within-radius** — Compare [longitude, latitude] to a center point with an inclusive km radius.
