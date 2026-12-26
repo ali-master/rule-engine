@@ -28,6 +28,8 @@ import { distance as editDistance } from "fastest-levenshtein";
 
 import semver from "semver";
 
+import Ajv from "ajv";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -341,4 +343,18 @@ export const versionGreaterThan = define(
   version,
   version,
   (a, b) => semver.gt(a, b),
+);
+const validator = new Ajv({ addUsedSchema: false });
+export const matchesSchema = define(
+  "matches-schema",
+  "Validate a JSON value against a trusted synchronous draft-07 schema. Invalid schemas fail. Do not accept schemas from untrusted authors.",
+  z.json(),
+  row,
+  (a, b) => {
+    try {
+      return validator.validate(b, a) === true;
+    } catch {
+      return false;
+    }
+  },
 );

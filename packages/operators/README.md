@@ -69,3 +69,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **semver-satisfies** — Check a semantic version against an npm semver range with default prerelease handling.
 
 - **version-greater-than** — Check strict semantic version precedence.
+
+- **matches-schema** — Validate a JSON value against a trusted synchronous draft-07 schema. Invalid schemas fail. Do not accept schemas from untrusted authors.

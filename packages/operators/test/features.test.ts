@@ -14,6 +14,7 @@ import {
   percentile,
   percentageOf,
   median,
+  matchesSchema,
   levenshteinDistance,
   isWeekend,
   isPrivateIp,
@@ -110,3 +111,13 @@ cases(similarity, "cat", "dog", { to: "car", min: 0.6 });
 cases(levenshteinDistance, "cat", "dog", { to: "car", max: 1 });
 cases(semverSatisfies, "1.2.3", "2.0.0", "^1.0.0");
 cases(versionGreaterThan, "1.10.0", "1.2.0", "1.3.0");
+cases(
+  matchesSchema,
+  { foo: 2 },
+  { foo: "2" },
+  {
+    type: "object",
+    properties: { foo: { type: "number" } },
+    required: ["foo"],
+  },
+);
