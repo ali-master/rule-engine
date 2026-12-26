@@ -269,6 +269,13 @@
         "react": "^19.3.1",
       },
     },
+    "packages/runtime": {
+      "name": "@usex/rule-engine-runtime",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/server": {
       "name": "@usex/rule-engine-server",
       "version": "0.0.1",
@@ -1086,6 +1093,8 @@
     "@usex/rule-engine-playground": ["@usex/rule-engine-playground@workspace:apps/playground"],
 
     "@usex/rule-engine-react": ["@usex/rule-engine-react@workspace:packages/react"],
+
+    "@usex/rule-engine-runtime": ["@usex/rule-engine-runtime@workspace:packages/runtime"],
 
     "@usex/rule-engine-server": ["@usex/rule-engine-server@workspace:packages/server"],
 
