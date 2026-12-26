@@ -8,6 +8,7 @@ import {
   some,
   registerExtras,
   percentageOf,
+  median,
   isWeekend,
   isPrivateIp,
   isIpv6,
@@ -94,3 +95,4 @@ cases(
   { where: { ok: true }, field: "n", total: "3" },
 );
 cases(average, [2, 4], [1, 2], { min: 3, max: 3 });
+cases(median, [5, 3, 1], [1, 2], { min: 3, max: 3 });

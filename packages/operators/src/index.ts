@@ -17,7 +17,8 @@ import ipaddr from "ipaddr.js";
 
 import equal from "fast-deep-equal";
 
-import { mean } from "simple-statistics";
+import { mean, median as computeMedian } from "simple-statistics";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -267,4 +268,11 @@ export const average = define(
   numbers,
   interval,
   (values, v) => inRange(mean(values), v),
+);
+export const median = define(
+  "median",
+  "Compare the median of a nonempty numeric array to inclusive min and max.",
+  numbers,
+  interval,
+  (values, v) => inRange(computeMedian(values), v),
 );

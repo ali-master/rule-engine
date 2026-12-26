@@ -53,3 +53,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **sum-where** — Sum the named decimal field for rows matching where, then compare to total. Missing matched amounts fail.
 
 - **average** — Require the mean of a nonempty numeric array to fall within inclusive min and max.
+
+- **median** — Compare the median of a nonempty numeric array to inclusive min and max.
