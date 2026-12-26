@@ -57,3 +57,11 @@ Use a trusted private directory, a single writer per job and an immutable
 versioned step list. Stable per-step keys support downstream deduplication
 if a crash precedes checkpointing. Delivery is at least once. A custom Journal
 can supply durable read and save methods.
+
+## Webhook actions
+
+`const post = webhook(url, configuredUrls, authenticatedFetch)` requires
+an exact trusted HTTPS URL without credentials or fragments. await post(body,
+key) sends JSON and an idempotency header with a ten-second timeout. Redirects
+and non-success statuses reject. Configure destinations outside rule data,
+restrict network egress and send only authorized payloads.

@@ -1,4 +1,5 @@
 import {
+  webhook,
   retry,
   resume,
   pipeline,
@@ -156,4 +157,21 @@ it("reopens a disk journal and skips completed actions", async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+it("posts only to approved destinations without redirects", async () => {
+  const url = "https://example.test/events";
+  expect(() => webhook(url, [])).toThrow();
+  const send = webhook(url, [url], async (_, init) => {
+    expect(init?.redirect).toBe("error");
+    expect(init?.body).toBe("{}");
+    return new Response(null, { status: 204 });
+  });
+  expect(await send({}, "id")).toBe(204);
+  await expect(
+    webhook(
+      url,
+      [url],
+      async () => new Response(null, { status: 500 }),
+    )({}, "id"),
+  ).rejects.toThrow("500");
 });

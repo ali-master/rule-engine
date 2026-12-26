@@ -193,3 +193,32 @@ export function fileJournal(directory: string): Journal {
     },
   };
 }
+
+export function webhook(
+  endpoint: string,
+  allowed: readonly string[],
+  send: typeof fetch = fetch,
+) {
+  const url = new URL(endpoint);
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    !allowed.includes(url.href)
+  )
+    throw new Error("Unauthorized webhook");
+  return async (payload: unknown, id: string) => {
+    if (!id) throw new Error("Missing operation key");
+    const response = await send(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": id },
+      body: JSON.stringify(payload),
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error(`Webhook failed ${response.status}`);
+    return response.status;
+  };
+}
