@@ -11,6 +11,7 @@ import Matrix from "./Matrix";
 import Radius from "./Radius";
 import Heat from "./Heat";
 import Machine from "./Machine";
+import Alternatives from "./Alternatives";
 export const catalog: {
   tab: string;
   title: string;
@@ -43,3 +44,8 @@ catalog.push({
 catalog.push({ title: "Blast radius", tab: "Insights", component: Radius });
 catalog.push({ title: "Decision heatmap", tab: "Insights", component: Heat });
 catalog.push({ title: "Time machine", tab: "Timeline", component: Machine });
+catalog.push({
+  title: "Alternative timelines",
+  tab: "Playground",
+  component: Alternatives,
+});

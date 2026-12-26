@@ -67,3 +67,9 @@ Verify with `bun run test:unit test/plan10.test.tsx`.
 Timeline → **Time machine**. Scrub retained calls in completion order or play them at half-second intervals. Inspect opens the exact event. Provide a synchronous captureState callback with captureInputs enabled to include a masked application snapshot at evaluation start. Scrubbing never writes back into the app.
 
 Verify with `bun run test:unit test/plan11.test.tsx`.
+
+### 12. Alternative timelines
+
+Playground → **Alternative timelines**. Start from the selected input. Edit the array to try up to 100 possible futures. Compare each decision, its value, path and changed input fields against the selected baseline. Invalid scenarios are reported separately.
+
+Verify with `bun run test:unit test/plan12.test.tsx`.
