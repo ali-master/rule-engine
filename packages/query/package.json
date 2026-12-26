@@ -16,6 +16,6 @@
   },
   "dependencies": {
     "@usex/rule-engine": "workspace:*",
-    "drizzle-orm": "^0.44"
+    "drizzle-orm": "^0.45"
   }
 }
