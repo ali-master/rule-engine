@@ -15,3 +15,9 @@ arrival rates externally. Use a separate instance per stream.
 async push(event) and snapshot(). Rules see the previous state and event.
 Await each push before the next. Use cloneable state and a synchronous reducer.
 A thrown reducer leaves state unchanged. Pass a saved snapshot as initial to resume.
+
+## Ordered sequences
+
+Keep a detector from `sequence(["open","close"], 1000)` and call it per event.
+It returns a cloned matching contiguous sequence or undefined.
+Overlapping matches and exact time boundaries count. Empty patterns reject.

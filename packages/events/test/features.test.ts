@@ -1,4 +1,4 @@
-import { stateful, pattern } from "../src";
+import { stateful, sequence, pattern } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -32,4 +32,12 @@ it("commits isolated state only after successful reduction", async () => {
   await expect(s.push(b)).rejects.toThrow();
   expect(s.snapshot()).toBe(1);
   expect((await s.push(a)).isPassed).toBe(true);
+});
+it("detects overlapping contiguous matches within deadline", () => {
+  const next = sequence(["open", "open"], 2);
+  expect(next(a)).toBeUndefined();
+  expect(next({ ...a, at: 3 })).toHaveLength(2);
+  expect(next({ ...a, at: 4 })).toHaveLength(2);
+  expect(next({ ...a, at: 7 })).toBeUndefined();
+  expect(() => sequence([], 0)).toThrow();
 });

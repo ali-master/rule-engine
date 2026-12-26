@@ -50,3 +50,19 @@ export function stateful<S>(
     },
   };
 }
+
+export function sequence(types: readonly string[], within: number) {
+  duration(within);
+  if (!types.length) throw new RangeError("Empty sequence");
+  const pattern = [...types];
+  let recent: EventData[] = [];
+  return (event: EventData) => {
+    checkTime(event.at, recent.at(-1)?.at);
+    recent = [...recent, structuredClone(event)].slice(-pattern.length);
+    if (
+      event.at - recent[0].at <= within &&
+      pattern.every((type, i) => type === recent[i]?.type)
+    )
+      return structuredClone(recent);
+  };
+}
