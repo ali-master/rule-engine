@@ -368,6 +368,19 @@
         "react-dom": "^19.3.1",
       },
     },
+    "packages/vite": {
+      "name": "@usex/rule-engine-vite",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+      "devDependencies": {
+        "vite": "^8.3.5",
+      },
+      "peerDependencies": {
+        "vite": ">=6",
+      },
+    },
     "packages/vscode": {
       "name": "@usex/rule-engine-vscode",
       "version": "0.0.1",
@@ -1169,6 +1182,8 @@
     "@usex/rule-engine-versions": ["@usex/rule-engine-versions@workspace:packages/versions"],
 
     "@usex/rule-engine-visualizer": ["@usex/rule-engine-visualizer@workspace:packages/visualizer"],
+
+    "@usex/rule-engine-vite": ["@usex/rule-engine-vite@workspace:packages/vite"],
 
     "@usex/rule-engine-vscode": ["@usex/rule-engine-vscode@workspace:packages/vscode"],
 

@@ -1,0 +1,26 @@
+{
+  "name": "@usex/rule-engine-vite",
+  "version": "0.0.1",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "test:types": "bun check",
+    "test:unit": "vitest run",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@usex/rule-engine": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=6"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5"
+  }
+}
