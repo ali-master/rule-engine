@@ -987,3 +987,7 @@ Call `await evaluateScheduled(rule, input, { enabled: true, start, end }, now)` 
 For interactive debugging pass an async onStep callback to trace. Execution waits for it after each recorded step. Reject to stop before further checks. Parent group durations include waiting time. Run the trace tests to verify pause and cancellation.
 
 Mutation cache keys use synchronous SHA-256 through js-sha256 in both browser and server bundles. The browser does not need a Node crypto shim. Run `bun run test:unit test/mutator.spec.ts` to verify in-flight deduplication.
+
+## Phase 23A — Counterfactuals
+
+Use `await counterfactual(rule, input)` for a single flat AND of safe integer comparisons on top-level fields. It intersects equality and order bounds per field, selects the closest valid integer and verifies the candidate with the current engine. Inspect changes (field, from, to), candidate and result. An already matching input needs no changes. Null indicates incompatible bounds or unsuccessful verification. Unsupported shapes throw. Use pure numeric rules without mutations. This targets a route match, not a particular business payload. Run the policy tests.

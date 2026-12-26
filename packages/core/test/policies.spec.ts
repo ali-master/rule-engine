@@ -8,6 +8,7 @@ import {
   evaluateScheduled,
   evaluateComputed,
   decide,
+  counterfactual,
   chainRules,
 } from "@root";
 import { it, expect } from "vitest";
@@ -151,4 +152,25 @@ it("runs scheduled policies only within inclusive start and exclusive end", asyn
   expect(await evaluateScheduled(rule, {}, schedule, 10)).toBeNull();
   expect(await evaluateScheduled(rule, {}, { enabled: false }, 6)).toBeNull();
   expect(() => evaluateScheduled(rule, {}, { start: 10, end: 10 })).toThrow();
+});
+it("verifies nearest integer changes and detects impossible bounds", async () => {
+  const and = [
+    ...route(10).and,
+    { field: "y", operator: Operators.LessThanOrEquals, value: 5 },
+  ];
+  const sample = { x: 2, y: 9 };
+  expect(
+    (await counterfactual({ conditions: { and } }, sample))?.candidate,
+  ).toEqual({ x: 11, y: 5 });
+  expect(sample.x).toBe(2);
+  expect(
+    await counterfactual(
+      {
+        conditions: {
+          and: [...and, { field: "x", operator: Operators.LessThan, value: 8 }],
+        },
+      },
+      sample,
+    ),
+  ).toBeNull();
 });

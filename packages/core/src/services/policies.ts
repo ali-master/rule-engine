@@ -2,6 +2,8 @@ import type { RuleType, EvaluationResult, CriteriaObject } from "@root/types";
 
 import { RuleEngine } from "./rule-engine";
 
+import { Operators } from "@root/enums";
+
 export function prioritize<T>(
   rule: RuleType<T>,
   priorities: readonly number[],
@@ -182,4 +184,64 @@ export function evaluateScheduled(
   )
     return Promise.resolve(null);
   return RuleEngine.getInstance().trace(rule, input);
+}
+export async function counterfactual(rule: RuleType, input: CriteriaObject) {
+  if (Array.isArray(rule.conditions) || !rule.conditions.and)
+    throw new Error("Expected one AND group");
+  const bounds = new Map<string, { low: number; high: number }>();
+  for (const check of rule.conditions.and) {
+    if (
+      !("field" in check) ||
+      typeof check.value !== "number" ||
+      !Number.isSafeInteger(check.value)
+    )
+      throw new Error("Expected integer comparisons");
+    const field = check.field.replace(/^\$\./, "");
+    if (
+      !/^\w+$/.test(field) ||
+      !Object.hasOwn(input, field) ||
+      !Number.isSafeInteger(input[field])
+    )
+      throw new Error("Expected a top-level integer input");
+    const interval = bounds.get(field) ?? {
+      low: Number.MIN_SAFE_INTEGER,
+      high: Number.MAX_SAFE_INTEGER,
+    };
+    switch (check.operator) {
+      case Operators.Equals:
+        interval.low = Math.max(check.value, interval.low);
+        interval.high = Math.min(check.value, interval.high);
+        break;
+      case Operators.GreaterThan:
+      case Operators.GreaterThanOrEquals:
+        interval.low = Math.max(
+          interval.low,
+          check.value + Number(check.operator === Operators.GreaterThan),
+        );
+        break;
+      case Operators.LessThan:
+      case Operators.LessThanOrEquals:
+        interval.high = Math.min(
+          interval.high,
+          check.value - Number(check.operator === Operators.LessThan),
+        );
+        break;
+      default:
+        throw new Error("Unsupported comparison");
+    }
+    bounds.set(field, interval);
+  }
+  const candidate = { ...input };
+  const changes = [];
+  for (const [field, { low, high }] of bounds) {
+    if (low > high) return null;
+    const from = input[field];
+    const to = Math.min(high, Math.max(low, from));
+    if (from !== to) {
+      changes.push({ field, from, to });
+      candidate[field] = to;
+    }
+  }
+  const { result } = await RuleEngine.getInstance().trace(rule, candidate);
+  return result.isPassed ? { changes, candidate, result } : null;
 }
