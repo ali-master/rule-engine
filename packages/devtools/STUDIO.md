@@ -109,3 +109,9 @@ Verify with `bun run test:unit test/plan17.test.tsx`.
 Rules → **Component map**. Spread bindComponent('Checkout','shipping','react') on a JSX element or use v-bind in Vue. Angular and Svelte can call markComponent(element, name, id, framework) from /adapters and run its returned cleanup on teardown. The view tracks marked nodes and opens their registered rule. Disable with inspector.componentMapping set to false.
 
 Verify with `bun run test:unit test/plan18.test.tsx`.
+
+### 19. Execution flash
+
+Set inspector.executionFlash to true. A matched rule briefly outlines its bound elements in mint, a fallback in gold and an error in rose. Reduced-motion mode skips flashes. The Web Animations API leaves existing styles untouched.
+
+Verify with `bun run test:unit test/plan19.test.tsx`.

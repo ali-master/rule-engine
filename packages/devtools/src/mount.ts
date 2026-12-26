@@ -1,3 +1,4 @@
+import { flashPlugin } from "./flash";
 import { watches } from "./watch";
 import type { AssistantRequest } from "./Assistant";
 import { extensions, alerts } from "./plugins";
@@ -10,7 +11,11 @@ export { bindComponent, bindRule } from "./picker";
 export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
-  inspector?: { xray?: boolean; componentMapping?: boolean };
+  inspector?: {
+    xray?: boolean;
+    componentMapping?: boolean;
+    executionFlash?: boolean;
+  };
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];
@@ -62,6 +67,7 @@ export function createDevtools(options: DevtoolsConfig = {}) {
         ? []
         : [
             watches(options.watches),
+            ...(options.inspector?.executionFlash ? [flashPlugin] : []),
             ...(options.plugins ?? []),
             ...(options.alerts ? [alerts(options.alerts)] : []),
           ],
