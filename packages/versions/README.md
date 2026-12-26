@@ -32,3 +32,7 @@ Wrap the store with `authorized(store, authenticatedId, roles)` inside a trusted
 ## Phase 20D — Tenant separation
 
 Use `tenantStore(root, tenantId)` with a server-resolved tenant identifier and wrap that instance with authorized. Tenant ids are 1–100 ASCII letters, digits, underscores or hyphens. Separate directories use hex-encoded ids for case-sensitive isolation. This is logical separation under one filesystem account. Verify membership before choosing a tenant.
+
+## Phase 20E — Environments
+
+Use `environmentStore(root, tenantId, "staging")` for separate development, staging or production histories. Promote by reading a reviewed source version and saving it to the destination with its own expected version. This creates a draft and retains the destination approval process. Check permissions in both environments.

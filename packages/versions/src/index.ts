@@ -216,3 +216,13 @@ export function tenantStore(root: string, tenant: string) {
     join(root, "tenants", Buffer.from(tenant).toString("hex")),
   );
 }
+
+export function environmentStore(
+  root: string,
+  tenant: string,
+  environment: "development" | "staging" | "production",
+) {
+  if (!["development", "staging", "production"].includes(environment))
+    throw new Error("Invalid environment");
+  return tenantStore(join(root, "environments", environment), tenant);
+}
