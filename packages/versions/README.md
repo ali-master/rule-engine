@@ -75,3 +75,12 @@ Call refresh() on startup and on updates. Concurrent calls share a request.
 evaluate(input) requires a verified active rule. Download, signature or rollback
 errors leave the old rule running. An equal revision is a no-op. Use send to
 inject authenticated fetch. Bound response size upstream and monitor version().
+
+## Offline-first runtime
+
+`await offlinePolicy(config, directory)` rechecks the last signed release
+on disk before any network request. Call refresh() separately. Updates replace
+a private checkpoint atomically before switching the active rule. An empty
+cache requires an initial refresh. Corrupt signatures reject startup.
+Use a trusted directory and a single writer per context. Plan key rotation
+and a maximum offline age in the host. Disk deletion resets rollback history.

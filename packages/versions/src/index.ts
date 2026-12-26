@@ -2,6 +2,7 @@ import { verify, sign, randomUUID, createHash } from "node:crypto";
 import {
   writeFile,
   rm,
+  rename,
   readFile,
   readdir,
   mkdir,
@@ -437,4 +438,30 @@ function runtime(
 }
 export function remotePolicy(config: Distribution) {
   return runtime(config);
+}
+export async function offlinePolicy(config: Distribution, directory: string) {
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const name = join(
+    directory,
+    `${createHash("sha256").update(config.context).digest("hex")}.json`,
+  );
+  let saved: Release | undefined;
+  try {
+    saved = JSON.parse(await readFile(name, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  return runtime(config, saved, async (release) => {
+    const temp = join(directory, `${randomUUID()}.tmp`);
+    try {
+      await writeFile(temp, JSON.stringify(release), {
+        flag: "wx",
+        flush: true,
+        mode: 0o600,
+      });
+      await rename(temp, name);
+    } finally {
+      await rm(temp, { force: true });
+    }
+  });
 }

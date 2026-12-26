@@ -14,6 +14,7 @@ import {
   remotePolicy,
   redactTrace,
   proposePolicy,
+  offlinePolicy,
   observeDecision,
   experiment,
   environmentStore,
@@ -247,4 +248,33 @@ it("activates only verified newer remote policies", async () => {
   body.version = 3;
   await expect(remote.refresh()).rejects.toThrow("context");
   expect((await remote.evaluate({ x: 1 })).isPassed).toBe(true);
+});
+it("revalidates persisted releases without networking at startup", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "offline-"));
+  try {
+    const online = await offlinePolicy(
+      { ...config, send: async () => Response.json(release(4)) },
+      dir,
+    );
+    await online.refresh();
+    const offline = await offlinePolicy(
+      {
+        ...config,
+        send: async () => {
+          throw new Error("down");
+        },
+      },
+      dir,
+    );
+    await expect(offline.refresh()).rejects.toThrow("down");
+    expect((await offline.evaluate({ x: 1 })).isPassed).toBe(true);
+    await expect(
+      offlinePolicy(
+        { ...config, key: generateKeyPairSync("ed25519").publicKey },
+        dir,
+      ),
+    ).rejects.toThrow();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
