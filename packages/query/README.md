@@ -1,0 +1,14 @@
+# @usex/rule-engine-query
+
+## SQL predicates
+
+`const {text,values} = sql(rule)` produces a PostgreSQL WHERE expression.
+Append text after WHERE and pass values separately to the driver. Numbering
+starts at $1. Identifiers use a restricted flat grammar and double quotes.
+Authorize fields against your own schema before translation.
+
+All adapters target pass status with OR across routes and support nested
+AND, OR and NOR. Use required non-null scalar fields with matching types,
+exact string comparison and finite numeric ordering. Unsupported predicates
+and dynamic references throw. Messages and selected result values are ignored.
+Check database collation and precision against your engine before deployment.

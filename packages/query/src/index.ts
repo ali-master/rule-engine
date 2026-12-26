@@ -1,0 +1,74 @@
+import { RuleEngine, Operators } from "@usex/rule-engine";
+import type { RuleType, Constraint, Condition } from "@usex/rule-engine";
+const ops = [
+  Operators.Equals,
+  Operators.NotEquals,
+  Operators.GreaterThan,
+  Operators.GreaterThanOrEquals,
+  Operators.LessThan,
+  Operators.LessThanOrEquals,
+];
+const signs = ["=", "<>", ">", ">=", "<", "<="];
+type Gate = "and" | "or" | "none";
+type Scalar = string | number | boolean;
+function safe(key: string) {
+  if (
+    !/^[A-Z_]\w*$/i.test(key) ||
+    key in Object.prototype ||
+    key === "prototype"
+  )
+    throw new Error("Invalid identifier");
+  return key;
+}
+function convert<T>(
+  rule: RuleType,
+  leaf: (field: string, op: number, value: Scalar) => T,
+  join: (gate: Gate, children: T[]) => T,
+) {
+  if (!RuleEngine.validate(rule).isValid) throw new TypeError("Invalid rule");
+  function visit(node: Condition | Constraint): T {
+    if ("field" in node) {
+      const op = ops.indexOf(node.operator);
+      const v = node.value;
+      if (
+        op < 0 ||
+        !(
+          typeof v === "boolean" ||
+          (typeof v === "number" && Number.isFinite(v)) ||
+          (typeof v === "string" && !v.includes("$."))
+        ) ||
+        (op > 1 && typeof v !== "number")
+      )
+        throw new Error("Unsupported predicate");
+      return leaf(safe(node.field), op, v);
+    }
+    const key = node.and ? "and" : node.or ? "or" : "none";
+    return join(key, node[key]!.map(visit));
+  }
+  return Array.isArray(rule.conditions)
+    ? join("or", rule.conditions.map(visit))
+    : visit(rule.conditions);
+}
+function expression(
+  rule: RuleType,
+  bind: (v: Scalar) => string,
+  quote: (k: string) => string,
+) {
+  return convert(
+    rule,
+    (key, i, v) => `${quote(key)} ${signs[i]} ${bind(v)}`,
+    (gate, parts) =>
+      `${gate === "none" ? "NOT " : ""}(${parts.join(
+        gate === "and" ? " AND " : " OR ",
+      )})`,
+  );
+}
+export function sql(rule: RuleType) {
+  const values: Scalar[] = [];
+  const text = expression(
+    rule,
+    (v) => `$${values.push(v)}`,
+    (k) => `"${k}"`,
+  );
+  return { text, values };
+}

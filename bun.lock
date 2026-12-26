@@ -251,6 +251,13 @@
         "@types/semver": "^7.8.0",
       },
     },
+    "packages/query": {
+      "name": "@usex/rule-engine-query",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/react": {
       "name": "@usex/rule-engine-react",
       "version": "0.0.1",
@@ -1091,6 +1098,8 @@
     "@usex/rule-engine-operators": ["@usex/rule-engine-operators@workspace:packages/operators"],
 
     "@usex/rule-engine-playground": ["@usex/rule-engine-playground@workspace:apps/playground"],
+
+    "@usex/rule-engine-query": ["@usex/rule-engine-query@workspace:packages/query"],
 
     "@usex/rule-engine-react": ["@usex/rule-engine-react@workspace:packages/react"],
 
