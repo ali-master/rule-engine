@@ -188,6 +188,26 @@ export class Evaluator<T = any> {
     return results;
   }
 
+  async matches(
+    rule: RuleType,
+    criteria: CriteriaObject,
+    facts?: FactProviders,
+  ) {
+    const matches: EvaluationResult<T>[] = [];
+    const fallback = await asyncResult(
+      this.evaluateRule(
+        this.discovery.getConditions(rule),
+        criteria,
+        rule.default,
+        undefined,
+        matches,
+      ),
+      criteria,
+      facts,
+    );
+    return { matches, fallback };
+  }
+
   async trace(
     rule: RuleType,
     criteria: CriteriaObject,
@@ -227,6 +247,7 @@ export class Evaluator<T = any> {
     criteria: Criteria,
     defaultResult?: EngineResult<T>,
     trace?: Recorder,
+    matches?: EvaluationResult<T>[],
   ): Traversal<T> {
     // We should evaluate all conditions and return the result
     // of the first condition that passes.
@@ -243,7 +264,7 @@ export class Evaluator<T = any> {
       );
       if (evaluationResult.isPassed) {
         const message = (condition?.result as EvaluationResult)?.message;
-        return this.mutateResultMessage(
+        const match = this.mutateResultMessage(
           {
             value: evaluationResult.value,
             isPassed: evaluationResult.isPassed,
@@ -252,6 +273,9 @@ export class Evaluator<T = any> {
           criteria,
           true,
         );
+        if (!matches) return match;
+        matches.push(match);
+        continue;
       }
       // Don't return early on validation errors - continue evaluating other conditions
       // Store the last error message to return if no conditions pass

@@ -1,5 +1,6 @@
-import { RuleEngine, prioritize, Operators } from "@root";
+import { RuleEngine, prioritize, Operators, decide } from "@root";
 import { it, expect } from "vitest";
+
 const engine = RuleEngine.getInstance();
 const route = (value: number) => ({
   and: [{ field: "x", operator: Operators.GreaterThan, value }],
@@ -11,4 +12,19 @@ it("sorts priorities stably without mutating routes", async () => {
   expect((await engine.evaluate(sorted, { x: 4 })).value).toBe(2);
   expect(rule.conditions[0]?.result.value).toBe(1);
   expect(() => prioritize(rule, [1])).toThrow();
+});
+it("selects first, best, all or payloads with consistent fallback", async () => {
+  expect(await decide(rule, { x: 4 })).toMatchObject({ value: 1 });
+  expect(await decide(rule, { x: 4 }, "collect")).toEqual([1, 2, 3]);
+  expect(await decide(rule, { x: 3 }, "all")).toHaveLength(2);
+  expect(await decide(rule, { x: 4 }, (item) => item.value)).toMatchObject({
+    value: 3,
+  });
+  expect(
+    await decide(
+      { ...rule, default: { value: 42 } },
+      { x: 0 },
+      (item) => item.value,
+    ),
+  ).toMatchObject({ isPassed: false, value: 42 });
 });

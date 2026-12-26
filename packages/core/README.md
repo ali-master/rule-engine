@@ -951,3 +951,7 @@ Compile validates a structured clone even in trust mode and throws on invalid st
 ## Phase 16A — Priority
 
 Pass `prioritize(rule, [10, 30, 30])` to the engine and visualizer. Provide one finite priority per top-level route. Higher values run first. Ties keep their previous order. The returned rule shares nested objects with the source and has an ordered conditions array. Trace paths refer to that array. Run `bun run test:unit test/policies.spec.ts` for this and subsequent policy helpers.
+
+## Phase 16B — Decision strategies
+
+Use `await decide(rule, input, strategy)` for a single input. The default "first" returns the first matching result. "all" returns every matching result in route order. "collect" returns only their values. Both return empty arrays on no match. Supply a function such as `result => result.value.points` for the highest finite rank, with ties resolved by order. First and best use the normal fallback. Exhaustive strategies execute every route once in the same mutation and fact context. No result cache is consulted.

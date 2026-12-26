@@ -129,6 +129,22 @@ export class RuleEngine {
     };
   }
 
+  async matches<T>(
+    rule: RuleType<T>,
+    input: CriteriaObject,
+  ): Promise<{
+    matches: EvaluationResult<T>[];
+    fallback: EvaluationResult<T>;
+  }> {
+    if (Array.isArray(input)) throw new TypeError("Expected one input");
+    this.assertValid(rule);
+    return this.evaluator.matches(
+      rule,
+      await this.mutator.mutate(input),
+      this.config.facts,
+    );
+  }
+
   async trace<T = unknown>(
     rule: RuleType,
     criteria: CriteriaObject,

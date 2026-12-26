@@ -1,4 +1,6 @@
-import type { RuleType } from "@root/types";
+import type { RuleType, EvaluationResult, CriteriaObject } from "@root/types";
+
+import { RuleEngine } from "./rule-engine";
 
 export function prioritize<T>(
   rule: RuleType<T>,
@@ -19,4 +21,31 @@ export function prioritize<T>(
       .sort((a, b) => b.priority - a.priority)
       .map((entry) => entry.route),
   };
+}
+
+export async function decide<T>(
+  rule: RuleType<T>,
+  input: CriteriaObject,
+  strategy:
+    | "first"
+    | "all"
+    | "collect"
+    | ((result: EvaluationResult<T>) => number) = "first",
+) {
+  const engine = RuleEngine.getInstance();
+  if (strategy === "first") return (await engine.trace<T>(rule, input)).result;
+  const { matches, fallback } = await engine.matches<T>(rule, input);
+  if (strategy === "all") return matches;
+  if (strategy === "collect") return matches.map((item) => item.value);
+  let best = fallback;
+  let high = -Infinity;
+  for (const match of matches) {
+    const rank = strategy(match);
+    if (!Number.isFinite(rank)) throw new RangeError("Invalid rank");
+    if (rank > high) {
+      high = rank;
+      best = match;
+    }
+  }
+  return best;
 }
