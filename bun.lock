@@ -206,6 +206,7 @@
       "dependencies": {
         "@usex/rule-engine": "workspace:*",
         "@usex/rule-engine-builder": "workspace:*",
+        "@usex/rule-engine-testing": "workspace:*",
         "@usex/rule-engine-visualizer": "workspace:*",
         "lucide-react": "^1.66.0",
       },

@@ -1,3 +1,4 @@
+import { Insights } from "./Insights";
 import { Profiler } from "./Profiler";
 import { Playground } from "./Playground";
 import { Replay } from "./Replay";
@@ -17,6 +18,7 @@ import {
   PanelBottomOpen,
   Minimize2,
   Maximize2,
+  Lightbulb,
   Layers,
   GripVertical,
   Gauge,
@@ -37,6 +39,7 @@ const pages = [
   "Debugger",
   "Performance",
   "Playground",
+  "Insights",
   "Settings",
 ];
 function Spark({ runs }: { runs: readonly Run[] }) {
@@ -297,6 +300,7 @@ function Dock({ recorder, options }: DockProps) {
                     Bug,
                     Gauge,
                     FlaskConical,
+                    Lightbulb,
                     Settings2,
                   ][pages.indexOf(name)] ?? Activity;
                 return (
@@ -361,6 +365,12 @@ function Dock({ recorder, options }: DockProps) {
                     run={selectedRun}
                     runs={runs}
                   />
+                ) : (
+                  <p>Select a rule</p>
+                )
+              ) : tab === "Insights" ? (
+                policy ? (
+                  <Insights state={state} policy={policy} run={selectedRun} />
                 ) : (
                   <p>Select a rule</p>
                 )

@@ -122,3 +122,7 @@ Performance reports nearest-rank P50/P95/P99, cache hits, ordered flame spans, a
 ### Playground
 
 Select a run, then open Playground. The editable JSON starts with the resolved input if available. Run sandbox validates the draft and traces it with a fresh Evaluator. It skips application providers and mutations. Use trusted rules only. This is draft isolation, not a security sandbox for arbitrary code. Redacted or missing values must be supplied manually. Open in Builder loads a separate canvas and undo stack. Apply to draft only updates the JSON. Reset from selection discards local changes. Expand any recent run to compare its environment, rule, input, decisions, output and timing with the baseline.
+
+### Insights
+
+Coverage uses completed retained traces for the selected ID and revision. Bar length indicates visits, while color distinguishes unseen, single-outcome and both-outcome paths. Field dependencies include references to other fields. Duplicate revisions, conflicts, unused rules and repeated masked inputs are review hints. Numeric and boolean samples are hypothetical. Copy Vitest or Jest regression tests from a captured input and restore masked values and any required providers before running them. Generated assertions check the decision even when output recording is off.
