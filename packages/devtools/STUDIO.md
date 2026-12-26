@@ -253,3 +253,9 @@ Verify with `bun run test:unit test/plan41.test.tsx`.
 Assistant → **Natural language drafts**. Describe a rule in Persian, English or another model-supported language. Send only the description. The server action Draft uses draftRule and the client validates the response. Review and copy the candidate before testing. No generated rule runs automatically.
 
 Verify with `bun run test:unit test/plan42.test.tsx`.
+
+### 43. Root cause analysis
+
+Assistant → **Root cause analysis**. Review up to 20 failed and fallback calls for the selected revision. Only error types, failed paths, checking metadata and the masked policy are sent. The assistant is asked for evidence, uncertainty and reproducible checks. Responses are hypotheses.
+
+Verify with `bun run test:unit test/plan43.test.tsx`.

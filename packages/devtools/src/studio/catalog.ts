@@ -41,6 +41,7 @@ import Shadow from "./Shadow";
 import Impact from "./Impact";
 import Chat from "./Chat";
 import Draft from "./Draft";
+import Causes from "./Causes";
 export const catalog: {
   tab: string;
   title: string;
@@ -170,4 +171,9 @@ catalog.push({
   title: "Natural language drafts",
   tab: "Assistant",
   component: Draft,
+});
+catalog.push({
+  title: "Root cause analysis",
+  tab: "Assistant",
+  component: Causes,
 });
