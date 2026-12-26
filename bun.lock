@@ -216,6 +216,7 @@
         "@testing-library/react": "^16.3.3",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
+        "@usex/rule-engine-ai": "workspace:*",
         "@vitejs/devtools-kit": "^0.9.0",
         "devframe": "^1.4.0",
         "happy-dom": "^21.0.4",
@@ -224,12 +225,14 @@
         "vite": "^8.3.5",
       },
       "peerDependencies": {
+        "@usex/rule-engine-ai": "*",
         "@vitejs/devtools-kit": "^0.9.0",
         "devframe": "^1.4.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
       "optionalPeers": [
+        "@usex/rule-engine-ai",
         "@vitejs/devtools-kit",
         "devframe",
       ],

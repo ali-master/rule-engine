@@ -198,3 +198,7 @@ In the browser add `remoteDevtools({ url: "/__rules", token: () => sessionToken 
 ### Inspect page elements
 
 Register a stable ID such as `tools.register(rule, { id: "shipping" })` and use `<button {...bindRule("shipping")}>` in JSX or `data-rule-id="shipping"` in HTML. Choose Inspect element in the dock, hover to preview the latest decision, then click to open Rules without activating the host button. Escape cancels. Unmarked elements keep their normal behavior. Only explicitly marked elements are inspected.
+
+### Optional assistant
+
+Install `@usex/rule-engine-ai` on your server. Import `createAssistant` from `@usex/rule-engine-devtools/ai` there and call `const ask = createAssistant(model, "English")` with an AI SDK LanguageModel. Expose ask through your own authenticated, rate-limited endpoint. Validate the request and restrict allowed rules on your server. Configure the browser with `assistant: request => myClient.ask(request)` to show the Assistant tab. No request runs until you click an action. Explain, Suggest tests, Simplify and Find conflicts send the masked rule. Ask includes a question. Raw executions are excluded. Review provider permissions and rule literals before sending. Results are inert text, never applied or executed.

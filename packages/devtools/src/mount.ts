@@ -1,12 +1,15 @@
+import type { AssistantRequest } from "./Assistant";
 import { extensions, alerts } from "./plugins";
 import type { Extensions, DevtoolsPlugin } from "./plugins";
 import type { Appearance } from "./settings";
 import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
+export type { AssistantRequest } from "./Assistant";
 export { bindRule } from "./picker";
 export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
+  assistant?: (request: AssistantRequest) => Promise<unknown>;
   plugins?: DevtoolsPlugin[];
   alerts?: Parameters<typeof alerts>[0];
   appearance?: Appearance;

@@ -9,7 +9,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts src/devframe.ts src/frame.ts src/bridge.ts src/server.ts src/remote.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm && vite build frame --base ./ --outDir ../dist/frame-ui",
+    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts src/devframe.ts src/frame.ts src/bridge.ts src/server.ts src/remote.ts src/ai.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm && vite build frame --base ./ --outDir ../dist/frame-ui",
     "test:types": "bun check",
     "test:unit": "vitest run --environment happy-dom",
     "lint": "eslint src test demo.tsx vite.config.ts",
@@ -29,7 +29,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "devframe": "^1.4.0",
-    "@vitejs/devtools-kit": "^0.9.0"
+    "@vitejs/devtools-kit": "^0.9.0",
+    "@usex/rule-engine-ai": "*"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
@@ -41,7 +42,8 @@
     "vite": "^8.3.5",
     "@fontsource-variable/inter": "^5.2.5",
     "devframe": "^1.4.0",
-    "@vitejs/devtools-kit": "^0.9.0"
+    "@vitejs/devtools-kit": "^0.9.0",
+    "@usex/rule-engine-ai": "workspace:*"
   },
   "exports": {
     ".": {
@@ -92,6 +94,10 @@
     "./remote": {
       "types": "./dist/remote.d.ts",
       "import": "./dist/remote.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "import": "./dist/ai.js"
     }
   },
   "peerDependenciesMeta": {
@@ -99,6 +105,9 @@
       "optional": true
     },
     "@vitejs/devtools-kit": {
+      "optional": true
+    },
+    "@usex/rule-engine-ai": {
       "optional": true
     }
   }

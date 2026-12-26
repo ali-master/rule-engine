@@ -1,8 +1,10 @@
+import { Assistant } from "./Assistant";
 import { pickRule } from "./picker";
 import {
   X,
   Workflow,
   Trash2,
+  Sparkles,
   Settings2,
   Scan,
   Play,
@@ -54,6 +56,7 @@ const pages = [
   "Playground",
   "Insights",
   "Sessions",
+  "Assistant",
   "Settings",
 ];
 function Spark({ runs }: { runs: readonly Run[] }) {
@@ -85,7 +88,9 @@ function Dock({ recorder, options, sdk }: DockProps) {
   const { layout, change } = preferences;
   const { height, theme } = layout;
   const tabs = [...pages, ...sdk.views.keys()].filter(
-    (page) => options.tabs?.[page.toLowerCase()] !== false,
+    (page) =>
+      (page !== "Assistant" || !!options.assistant) &&
+      options.tabs?.[page.toLowerCase()] !== false,
   );
   const t = (key: string) => options.locale?.messages?.[key] ?? key;
   const setHeight = (height: string) => change({ height });
@@ -414,6 +419,7 @@ function Dock({ recorder, options, sdk }: DockProps) {
                     FlaskConical,
                     Lightbulb,
                     Archive,
+                    Sparkles,
                     Settings2,
                   ][pages.indexOf(name)] ?? Activity;
                 return (
@@ -520,6 +526,16 @@ function Dock({ recorder, options, sdk }: DockProps) {
                       setTab("Rules");
                     }}
                   />
+                ) : tab === "Assistant" ? (
+                  policy && options.assistant ? (
+                    <Assistant
+                      key={policy.revision}
+                      policy={policy}
+                      ask={options.assistant}
+                    />
+                  ) : (
+                    <p>Select a rule</p>
+                  )
                 ) : tab === "Settings" ? (
                   <Settings {...preferences} />
                 ) : tab === "Rules" && policy ? (
