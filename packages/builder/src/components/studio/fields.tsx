@@ -253,6 +253,44 @@ export function Literal({
   );
 }
 
+export function BooleanChoice({
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  disabled: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const t = useLabels();
+  return (
+    <label className="rb-input rb-boolean">
+      <input
+        type="checkbox"
+        autoComplete="off"
+        aria-label={label}
+        disabled={disabled}
+        checked={value}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path pathLength="1" d="m5 10 3.2 3.2 6.8-7" />
+      </svg>
+      {t(value ? "True" : "False")}
+    </label>
+  );
+}
+
 export function Values({
   check,
   field,
@@ -296,9 +334,19 @@ export function Values({
         onChange={onChange}
       />
     );
+  if (typeof value === "boolean" && !field?.values?.length) {
+    return (
+      <BooleanChoice
+        label={t("Value")}
+        disabled={readOnly}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
   const choices =
     field?.values ??
-    (field?.type === "boolean" || typeof value === "boolean"
+    (field?.type === "boolean"
       ? [
           { label: "True", value: true },
           { label: "False", value: false },

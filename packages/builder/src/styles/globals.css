@@ -636,3 +636,26 @@
     translate: 0;
   }
 }
+.rb-switch[data-state="checked"] {
+  background-image: linear-gradient(135deg, #987eff, #603be8);
+  box-shadow: 0 2px 5px #653de733;
+}
+.rb-switch > span {
+  background: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-switch > span {
+    transition:
+      translate 0.26s cubic-bezier(0.25, 1.55, 0.45, 1),
+      scale 0.16s;
+  }
+  .rb-switch:not(:disabled):active > span {
+    scale: 1.1 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-switch,
+  .rb-switch > span {
+    transition: none;
+  }
+}

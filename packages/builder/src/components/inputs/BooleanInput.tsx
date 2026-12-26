@@ -18,10 +18,21 @@ export const BooleanInput: React.FC<BooleanInputProps> = ({
   disabled = false,
   className,
 }) => {
+  const id = React.useId();
   return (
     <div className={cn("flex items-center space-x-2", className)}>
-      <Switch checked={value} onCheckedChange={onChange} disabled={disabled} />
-      {label && <Label className="text-sm font-normal">{label}</Label>}
+      <Switch
+        id={id}
+        aria-label={label || "Value"}
+        checked={value}
+        onCheckedChange={onChange}
+        disabled={disabled}
+      />
+      {label && (
+        <Label htmlFor={id} className="text-sm font-normal">
+          {label}
+        </Label>
+      )}
     </div>
   );
 };

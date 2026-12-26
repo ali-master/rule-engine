@@ -215,3 +215,49 @@ it("keeps typed field choices and literal enum values through picker changes", (
     and: [{ field: "age", value: 0 }],
   });
 });
+
+it("toggles real boolean checks and implicit outcomes without coercing them to strings", () => {
+  useUnifiedRuleStore.getState().resetRule({
+    conditions: {
+      and: [{ field: "active", operator: Operators.Equals, value: true }],
+    },
+  });
+  mount();
+  const check = screen.getByRole("checkbox", {
+    name: "Value",
+  }) as HTMLInputElement;
+  expect(check.checked).toBe(true);
+  fireEvent.click(check);
+  expect(current().conditions).toMatchObject({
+    and: [{ field: "active", value: false }],
+  });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Else" }));
+  expect(current().default?.value).toBe(true);
+  click("Undo");
+  expect(current().default).toBeUndefined();
+});
+it("keeps configured boolean labels and disables read-only outcome checkboxes", () => {
+  useUnifiedRuleStore.getState().resetRule({
+    conditions: {
+      and: [{ field: "active", operator: Operators.Equals, value: false }],
+    },
+  });
+  mount({
+    readOnly: true,
+    fields: [
+      {
+        name: "active",
+        type: "boolean",
+        values: [
+          { value: false, label: "Offline" },
+          { value: true, label: "Online" },
+        ],
+      },
+    ],
+  });
+  expect(screen.getByRole("option", { name: "Offline" })).toBeTruthy();
+  expect(
+    (screen.getByRole("checkbox", { name: "Then" }) as HTMLInputElement)
+      .disabled,
+  ).toBe(true);
+});

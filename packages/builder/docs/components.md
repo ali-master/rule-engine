@@ -694,3 +694,5 @@ For more information, see the [main documentation](../README.md).
 ### Selection controls
 
 The field picker pairs type badges with text labels. Native selects keep keyboard navigation and typeahead. Browsers supporting customizable selects show the animated menu, while other browsers open their platform picker. The legacy Radix menus share the focus treatment, selected mark and motion timing. Enable reduced motion in the operating system to skip picker animations.
+
+Boolean comparisons and outcomes use labeled checkboxes. Press Space, click the check or click the value text to toggle a boolean. Explicit field choices and custom inputs retain their original labels and values. Read-only mode disables changes. Switches and checkbox menu items also respect reduced motion.

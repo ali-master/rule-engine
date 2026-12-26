@@ -1670,3 +1670,128 @@
     animation: re-pop 0.3s ease-out;
   }
 }
+
+.rb-studio .rb-boolean {
+  font-weight: 550;
+  font-family: inherit;
+  gap: 9px;
+  cursor: pointer;
+  user-select: none;
+}
+.rb-boolean input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: inherit;
+}
+.rb-boolean svg,
+.rb-menu-indicator {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: white;
+  border: 1.5px solid var(--rb-quiet, #888ba0);
+  border-radius: 6px;
+  transition:
+    background 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s,
+    scale 0.2s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.rb-boolean svg {
+  pointer-events: none;
+}
+.rb-boolean path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.15s ease-out;
+}
+.rb-boolean input:checked + svg path {
+  stroke-dashoffset: 0;
+  transition-duration: 0.26s;
+}
+.rb-boolean input:checked + svg,
+.rb-menu-check:is([data-state="checked"], [data-state="indeterminate"])
+  .rb-menu-indicator {
+  border-color: transparent;
+  background: linear-gradient(145deg, #9378ff, #603be8) border-box;
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    0 2px 4px #5732ce3b;
+}
+.rb-studio .rb-boolean:has(:checked) {
+  color: var(--rb-accent);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--rb-wash) 65%, var(--rb-paper)),
+    var(--rb-paper)
+  );
+  border-color: color-mix(in srgb, var(--rb-grape) 50%, var(--rb-line));
+}
+.rb-boolean:has(:disabled) {
+  opacity: 0.68;
+  cursor: default;
+}
+.rb-boolean:has(:focus-visible) {
+  outline: 2px solid var(--rb-accent);
+  outline-offset: 2px;
+}
+.rb-boolean:has(:enabled):hover svg {
+  scale: 1.08;
+}
+.rb-boolean:has(:enabled):active svg {
+  scale: 0.88;
+}
+.rb-menu-indicator {
+  position: absolute;
+  inset-inline-start: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+.rb-menu-indicator svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-menu-indicator svg {
+    animation: re-pop 0.28s ease-out;
+  }
+  .rb-boolean:focus-within input:checked + svg {
+    animation: rb-tick 0.34s ease-out;
+  }
+  @keyframes rb-tick {
+    0% {
+      scale: 0.85;
+      box-shadow: 0 0 0 0 #8761ff60;
+    }
+    60% {
+      scale: 1.13;
+    }
+    100% {
+      scale: 1;
+      box-shadow: 0 0 0 7px #8761ff00;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-studio .rb-boolean,
+  .rb-boolean svg,
+  .rb-boolean path,
+  .rb-menu-indicator {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .rb-boolean input:checked + svg,
+  .rb-menu-check .rb-menu-indicator {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+}

@@ -36,6 +36,7 @@ import {
   fieldTransfer,
   createCheck,
   Choice,
+  BooleanChoice,
 } from "./fields";
 
 type Item = Condition | Constraint;
@@ -440,15 +441,12 @@ function Result({
             disabled={readOnly}
           />
         ) : kind === "boolean" ? (
-          <Choice
+          <BooleanChoice
             label={label}
-            value={String(value)}
-            onChange={(v) => setValue(v === "true")}
+            value={Boolean(value)}
+            onChange={setValue}
             disabled={readOnly}
-          >
-            <option>true</option>
-            <option>false</option>
-          </Choice>
+          />
         ) : (
           <input
             autoComplete="off"
