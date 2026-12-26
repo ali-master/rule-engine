@@ -54,7 +54,7 @@ export function DecisionTable({
   columns: readonly DecisionColumn[];
   onApply: (rule: RuleType) => void;
 }): React.JSX.Element {
-  const blank = () => Array.from({ length: columns.length + 1 }).fill("");
+  const blank = () => [...columns.map(() => ""), ""];
   const [rows, setRows] = useState(() => [blank()]);
   const [fallback, setFallback] = useState("");
   const [error, setError] = useState("");
