@@ -349,3 +349,9 @@ Verify with `bun run test:unit test/plan57.test.tsx`.
 Debugger → **Trace notes**. Select a run, choose the whole decision or a specific step and save up to 2,000 characters. Save blank text to delete it. Jump between annotated runs from the index. Notes appear in Rules and travel with ordinary session JSON, but are omitted by Share session. Keep secrets out of notes. The buffer limit, clear and disposal remove local notes.
 
 Verify with `bun run test:unit test/plan58.test.tsx`.
+
+### 59. GitHub issue
+
+Sessions → **GitHub issue**. Select a decision and edit the Markdown draft. It includes a checklist, captured status, environment, timings, a place for expected behavior and an anonymous summary. Rule names and environment labels are visible. Review then save the file. Attach a reviewed session manually if needed. No repository connection, GitHub token or publication is involved.
+
+Verify with `bun run test:unit test/plan59.test.tsx`.
