@@ -1,4 +1,4 @@
-import { stateful, slidingWindow, sequence, pattern } from "../src";
+import { stateful, slidingWindow, sequence, pattern, correlate } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
 
@@ -48,4 +48,11 @@ it("evicts on arrival and idle ticks", () => {
   expect(window(3)).toEqual([b]);
   expect(window(4)).toEqual([]);
   expect(() => window(3)).toThrow();
+});
+it("isolates histories by correlation id", () => {
+  const join = correlate(5, (e) => e.id ?? "");
+  join({ ...a, id: "1" });
+  expect(join({ ...b, id: "2" })).toHaveLength(1);
+  expect(join({ ...b, id: "1" })).toHaveLength(2);
+  expect(() => join(b)).toThrow();
 });

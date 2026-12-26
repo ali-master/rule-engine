@@ -80,3 +80,12 @@ export function slidingWindow(ms: number) {
     return structuredClone(events);
   };
 }
+
+export function correlate(ms: number, key: (e: EventData) => string) {
+  const window = slidingWindow(ms);
+  return (event: EventData) => {
+    const id = key(event);
+    if (!id) throw new Error("Missing correlation key");
+    return window(event.at, event).filter((e) => key(e) === id);
+  };
+}

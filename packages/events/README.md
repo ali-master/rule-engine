@@ -28,3 +28,9 @@ Overlapping matches and exact time boundaries count. Empty patterns reject.
 Use window(event.at, event) for arrivals and window(now) on idle ticks.
 Each call evicts expired entries and returns a detached array for aggregation.
 Time must advance monotonically and match the supplied event.
+
+## Correlation
+
+`const join = correlate(5000, e => e.id ?? "")` groups by a nonempty string.
+join(event) returns the current event with all matching earlier events still
+in the global window. The selector must be pure and time ordered across keys.
