@@ -1,6 +1,6 @@
 import { defineConfig } from "tsup";
-import { createRequire } from "node:module";
-const resolve = createRequire(import.meta.url).resolve;
+import { fileURLToPath } from "node:url";
+const resolve = (id: string) => fileURLToPath(import.meta.resolve(id));
 export default defineConfig({
   noExternal: [/\/styles\?inline$/],
   esbuildPlugins: [

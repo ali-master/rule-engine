@@ -1,3 +1,5 @@
+import { Profiler } from "./Profiler";
+import { Playground } from "./Playground";
 import { Replay } from "./Replay";
 import { Monitor } from "./Monitor";
 import { Explorer, Details } from "./Explorer";
@@ -18,6 +20,7 @@ import {
   Layers,
   GripVertical,
   Gauge,
+  FlaskConical,
   ExternalLink,
   Clock3,
   Bug,
@@ -33,6 +36,7 @@ const pages = [
   "Timeline",
   "Debugger",
   "Performance",
+  "Playground",
   "Settings",
 ];
 function Spark({ runs }: { runs: readonly Run[] }) {
@@ -286,9 +290,15 @@ function Dock({ recorder, options }: DockProps) {
             <nav>
               {tabs.map((name) => {
                 const Icon =
-                  [Activity, Workflow, Clock3, Bug, Gauge, Settings2][
-                    pages.indexOf(name)
-                  ] ?? Activity;
+                  [
+                    Activity,
+                    Workflow,
+                    Clock3,
+                    Bug,
+                    Gauge,
+                    FlaskConical,
+                    Settings2,
+                  ][pages.indexOf(name)] ?? Activity;
                 return (
                   <button
                     key={name}
@@ -327,7 +337,13 @@ function Dock({ recorder, options }: DockProps) {
           <main>
             <Explorer state={state} current={policy} choose={choose} />
             <article>
-              {tab === "Debugger" ? (
+              {tab === "Performance" && runs.length ? (
+                <Profiler
+                  runs={runs}
+                  run={selectedRun}
+                  threshold={options.performance?.slowThreshold ?? 10}
+                />
+              ) : tab === "Debugger" ? (
                 selectedRun ? (
                   <Replay
                     run={selectedRun}
@@ -336,6 +352,17 @@ function Dock({ recorder, options }: DockProps) {
                   />
                 ) : (
                   <p>Select a recorded execution</p>
+                )
+              ) : tab === "Playground" ? (
+                policy ? (
+                  <Playground
+                    key={policy.revision}
+                    policy={policy}
+                    run={selectedRun}
+                    runs={runs}
+                  />
+                ) : (
+                  <p>Select a rule</p>
                 )
               ) : tab === "Settings" ? (
                 <Settings {...preferences} />

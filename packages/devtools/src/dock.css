@@ -762,3 +762,30 @@ input[type="range"] {
 .flame .constraint {
   background: #167e70;
 }
+.drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  min-height: 180px;
+  resize: vertical;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+}
+textarea:focus {
+  outline: 2px solid var(--accent);
+}
+summary {
+  cursor: pointer;
+}

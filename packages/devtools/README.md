@@ -118,3 +118,7 @@ Select a run in Timeline, open Debugger, then use step buttons, scrub or play at
 ### Profiler
 
 Performance reports nearest-rank P50/P95/P99, cache hits, ordered flame spans, aggregate provider, mutation, policy and leaf operator wall times. Group durations already include child work. Categories overlap and should never be summed. The regression label flags a last call above the slow threshold and over 1.5× its previous nonzero cost. Treat it as a lead to investigate.
+
+### Playground
+
+Select a run, then open Playground. The editable JSON starts with the resolved input if available. Run sandbox validates the draft and traces it with a fresh Evaluator. It skips application providers and mutations. Use trusted rules only. This is draft isolation, not a security sandbox for arbitrary code. Redacted or missing values must be supplied manually. Open in Builder loads a separate canvas and undo stack. Apply to draft only updates the JSON. Reset from selection discards local changes. Expand any recent run to compare its environment, rule, input, decisions, output and timing with the baseline.
