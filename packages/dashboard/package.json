@@ -1,0 +1,31 @@
+{
+  "name": "@usex/rule-engine-dashboard",
+  "version": "0.0.1",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "test:types": "bun check",
+    "test:unit": "vitest run --environment happy-dom",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@usex/rule-engine": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@testing-library/react": "^16.3.3",
+    "happy-dom": "^21.0.4",
+    "react-dom": "^19.0.0",
+    "react": "^19.0.0"
+  }
+}
