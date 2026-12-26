@@ -91,3 +91,9 @@ Verify with `bun run test:unit test/plan14.test.tsx`.
 Playground → **Virtual clock**. Pick a local date and time and set an explicit UTC offset such as +03:30. Simulation rewrites the six date-now comparisons on a cloned rule to use that instant and adds clock.now to the input. Supply the correct seasonal offset. Provider clocks and system time stay unchanged.
 
 Verify with `bun run test:unit test/plan15.test.tsx`.
+
+### 16. Rule X-ray
+
+Rules → **Rule X-ray**. Enable the overlay to see all visible elements marked with data-rule-id and their most recent recorded decision. Select a label to open its rule. Scroll, resize and DOM updates reposition labels. Hide overlays or unmount to remove them. inspector.xray enables this initially.
+
+Verify with `bun run test:unit test/plan16.test.tsx`.

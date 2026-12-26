@@ -10,6 +10,7 @@ export { bindRule } from "./picker";
 export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {
+  inspector?: { xray?: boolean };
   linkedTests?: Record<string, string[]>;
   assistant?: (request: AssistantRequest) => Promise<unknown>;
   watches?: import("@usex/rule-engine").Constraint[];

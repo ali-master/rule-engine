@@ -1,3 +1,4 @@
+import { xray } from "./xray";
 import { catalog } from "./studio/catalog";
 import { Assistant } from "./Assistant";
 import { pickRule } from "./picker";
@@ -181,6 +182,17 @@ function Dock({ recorder, options, sdk }: DockProps) {
     setTool("");
     setTab("Rules");
   }
+  useEffect(() => {
+    if (options.inspector?.xray)
+      xray.start(recorder, (id) => {
+        setOpen(true);
+        setSelected("");
+        setPolicyId(id);
+        setTool("");
+        setTab("Rules");
+      });
+    return () => xray.get(recorder)?.stop();
+  }, [recorder, options]);
   const View = sdk.views.get(tab);
   const context = {
     state,
@@ -545,7 +557,10 @@ function Dock({ recorder, options, sdk }: DockProps) {
                         setTab("Rules");
                         setTool("");
                       },
-                      select: choose,
+                      select: (id: string) => {
+                        setOpen(true);
+                        choose(id);
+                      },
                     })}
                   </section>
                 ) : View ? (

@@ -15,6 +15,7 @@ import Alternatives from "./Alternatives";
 import Branches from "./Branches";
 import Batch from "./Batch";
 import Clock from "./Clock";
+import Xray from "./Xray";
 export const catalog: {
   tab: string;
   title: string;
@@ -63,3 +64,4 @@ catalog.push({
   component: Batch,
 });
 catalog.push({ title: "Virtual clock", tab: "Playground", component: Clock });
+catalog.push({ title: "Rule X-ray", tab: "Rules", component: Xray });
