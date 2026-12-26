@@ -171,6 +171,13 @@
         "@usex/rule-engine": "workspace:*",
       },
     },
+    "packages/versions": {
+      "name": "@usex/rule-engine-versions",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+    },
     "packages/visualizer": {
       "name": "@usex/rule-engine-visualizer",
       "version": "0.0.1",
@@ -887,6 +894,8 @@
     "@usex/rule-engine-playground": ["@usex/rule-engine-playground@workspace:apps/playground"],
 
     "@usex/rule-engine-testing": ["@usex/rule-engine-testing@workspace:packages/testing"],
+
+    "@usex/rule-engine-versions": ["@usex/rule-engine-versions@workspace:packages/versions"],
 
     "@usex/rule-engine-visualizer": ["@usex/rule-engine-visualizer@workspace:packages/visualizer"],
 
