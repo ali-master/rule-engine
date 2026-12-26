@@ -9,7 +9,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean",
+    "build": "tsup src/index.ts src/browser.ts --format esm --dts --clean",
     "test:types": "bun check",
     "test:unit": "vitest run",
     "lint": "eslint src test"
@@ -17,5 +17,17 @@
   "dependencies": {
     "@usex/rule-engine": "workspace:*",
     "csv-parse": "^7.0.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   }
 }

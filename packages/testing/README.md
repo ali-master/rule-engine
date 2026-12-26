@@ -68,3 +68,7 @@ Call `await simulateDataset(rule, text, "csv")` for header-based CSV or use "jso
 ## Phase 19I — Mutation testing
 
 Call `await mutationTest(rule, cases)` on a JSON policy and a passing baseline. Each mutant flips one equality or ordering operator to its complement. A failed assertion kills the mutant. A surviving mutant identifies a potential gap. Runtime errors are separate. Unsupported operators are skipped. The source remains unchanged. Each mutant reruns the full suite.
+
+### Browser fixtures
+
+Import `boundaryInputs`, `checks` and `sample` from `@usex/rule-engine-testing/browser` to build input candidates without loading Node utilities or the CSV parser. These helpers never evaluate rules.
