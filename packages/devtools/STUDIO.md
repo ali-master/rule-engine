@@ -181,3 +181,9 @@ Verify with `bun run test:unit test/plan29.test.tsx`.
 Insights → **Complexity score**. Each comparison adds one point, each gate adds two, and nesting adds one per additional gate level per check. Maintainability is 100 minus twice the cost, floored at zero. Coverage counts visited checks of this revision. Timing counts completed calls inside the slow threshold. Unobserved measures display as unknown.
 
 Verify with `bun run test:unit test/plan30.test.tsx`.
+
+### 31. Record as test
+
+Sessions → **Record as test**. Select a completed call with captured input. The fixture uses resolved input and recorded @fact comparisons. Edit the expected decision and optionally include value or message. Save it for the visual runner or copy the generated Vitest case. Unrecorded values stay absent. Cases are in memory for this recorder only.
+
+Verify with `bun run test:unit test/plan31.test.tsx`.
