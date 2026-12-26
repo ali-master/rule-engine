@@ -397,3 +397,9 @@ Verify with `bun run test:unit test/plan65.test.tsx`.
 Import telemetryPlugin from @usex/rule-engine-devtools/mount and pass plugins: [telemetryPlugin({ tracer, meter })] using your configured OpenTelemetry API instances. Each newly buffered decision (including imports) emits a rule.evaluate span, a rule.executions counter and a rule.duration histogram in ms. Error messages, values, names and inputs are excluded. Rule IDs appear only on spans. Configure sampling, exporter and shutdown in the host SDK.
 
 Verify with `bun run test:unit test/plan66.test.tsx`.
+
+### 67. Anomaly detection
+
+Insights → **Anomaly detection**. Select a rule with at least ten calls in the same revision and environment. Compare the latest two equally sized windows (5–50 calls each). Alerts mark pass or error rate movement of 20 percentage points, doubled median latency, and numeric top-level input medians moving by at least 50% of the baseline magnitude (floor 1). Missing values are excluded. This heuristic signals investigation, not statistical significance.
+
+Verify with `bun run test:unit test/plan67.test.tsx`.

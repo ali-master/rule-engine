@@ -61,6 +61,7 @@ import Mapping from "./Mapping";
 import Console from "./Console";
 import Query from "./Query";
 import Shortcuts from "./Shortcuts";
+import Drift from "./Drift";
 export const catalog: {
   tab: string;
   title: string;
@@ -239,3 +240,4 @@ catalog.push({
   tab: "Settings",
   component: Shortcuts,
 });
+catalog.push({ title: "Anomaly detection", tab: "Insights", component: Drift });
