@@ -19,3 +19,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **within-radius** — Compare [longitude, latitude] to a center point with an inclusive km radius.
 
 - **inside-polygon** — Test a point against one ring of at least three longitude/latitude pairs. Includes edges.
+
+- **distance-between** — Require distance to the provided point to be within inclusive min and max kilometers.

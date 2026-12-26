@@ -1,7 +1,12 @@
 import { RuleEngine } from "@usex/rule-engine";
 import type { OperatorsType } from "@usex/rule-engine";
 import { it, expect } from "vitest";
-import { withinRadius, registerExtras, insidePolygon } from "../src";
+import {
+  withinRadius,
+  registerExtras,
+  insidePolygon,
+  distanceBetween,
+} from "../src";
 
 registerExtras();
 function cases(
@@ -33,3 +38,4 @@ cases(
     [0, 3],
   ],
 );
+cases(distanceBetween, [0, 1], [0, 0], { to: [0, 0], min: 110, max: 112 });

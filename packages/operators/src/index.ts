@@ -68,3 +68,18 @@ export const insidePolygon = define(
       coordinates: [[...ring, ring[0]]],
     }),
 );
+
+export const distanceBetween = define(
+  "distance-between",
+  "Require distance to the provided point to be within inclusive min and max kilometers.",
+  point,
+  z.object({
+    to: point,
+    min: z.number().nonnegative(),
+    max: z.number().nonnegative(),
+  }),
+  (p, v) => {
+    const km = distance(p, v.to);
+    return km >= v.min && km <= v.max;
+  },
+);
