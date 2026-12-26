@@ -1,4 +1,5 @@
 import {
+  scoreRules,
   RuleEngine,
   prioritize,
   Operators,
@@ -71,4 +72,16 @@ it("expands local groups, preserving literal payloads and rejecting cycles", asy
     "Circular",
   );
   expect(() => expandRules(template, {})).toThrow();
+});
+it("adds signed weights only for matches", async () => {
+  const report = await scoreRules(
+    [1, 2, 3].map((n, i) => ({
+      rule: { conditions: route(n) },
+      weight: [10, -3, 20][i]!,
+    })),
+    { x: 3 },
+  );
+  expect(report.score).toBe(7);
+  expect(report.contributions.map((c) => c.points)).toEqual([10, -3, 0]);
+  await expect(scoreRules([{ rule, weight: NaN }], {})).rejects.toThrow();
 });

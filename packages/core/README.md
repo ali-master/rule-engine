@@ -963,3 +963,7 @@ Use `await chainRules([eligibility, discount], input)`. From the second step, re
 ## Phase 16D — Local references
 
 Use `expandRules({ conditions: { and: [{ $ref: "adult" }] } }, { adult: ageCheck })` before compiling, rendering or evaluating a rule. Definitions are local condition groups or constraints. Reference objects must have no siblings. Only rule nodes are traversed. Result and comparison values stay literal. Unknown names, cycles, invalid structures, more than 10,000 expanded nodes and depths over 100 reject. No network or filesystem lookup occurs.
+
+## Phase 16E — Weighted scoring
+
+Call `await scoreRules([{ rule: frequent, weight: 5 }, { rule: late, weight: -2 }], input)`. Each matched rule contributes its signed weight once regardless of result payload. Fallback contributes zero. Inspect score and the ordered contributions containing points and result. Empty lists score zero. Nonfinite weights or totals reject. Weights use JavaScript number arithmetic.

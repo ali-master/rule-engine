@@ -100,3 +100,21 @@ export function expandRules(
     throw new Error("Invalid expanded rule");
   return rule;
 }
+
+export async function scoreRules(
+  items: readonly { rule: RuleType; weight: number }[],
+  input: CriteriaObject,
+) {
+  if (items.some((i) => !Number.isFinite(i.weight)))
+    throw new RangeError("Invalid weight");
+  let score = 0;
+  const contributions = [];
+  for (const { rule, weight } of items) {
+    const { result } = await RuleEngine.getInstance().trace(rule, input);
+    const points = result.isPassed ? weight : 0;
+    score += points;
+    if (!Number.isFinite(score)) throw new RangeError("Score overflow");
+    contributions.push({ points, result });
+  }
+  return { score, contributions };
+}
