@@ -71,24 +71,64 @@ export class RuleVersions {
       .map((file) => revision(Number.parseInt(file, 10)))
       .sort((a, b) => a - b);
   }
-  async read(id: string, version: number): Promise<RuleType> {
-    return checked(
-      JSON.parse(
-        await readFile(
-          join(await this.directory(id), `${revision(version)}.json`),
-          "utf8",
-        ),
+  private async snapshot(id: string, version: number) {
+    const data = JSON.parse(
+      await readFile(
+        join(await this.directory(id), `${revision(version)}.json`),
+        "utf8",
       ),
     );
+    return Object.hasOwn(data, "conditions") ? { rule: data } : data;
   }
-  async save(id: string, rule: RuleType, expected: number) {
+  async read(id: string, version: number): Promise<RuleType> {
+    return checked((await this.snapshot(id, version)).rule);
+  }
+  async audit(id: string): Promise<AuditEntry[]> {
+    const entries: AuditEntry[] = [];
+    const directory = await this.directory(id);
+    const files = await readdir(directory);
+    for (const version of await this.history(id)) {
+      const { event } = await this.snapshot(id, version);
+      if (event) entries.push(event);
+      for (const action of stageNames.slice(1)) {
+        const file = `${version}.${action}`;
+        if (files.includes(file))
+          entries.push({
+            ...JSON.parse(await readFile(join(directory, file), "utf8")),
+            version,
+            action,
+          });
+      }
+    }
+    return entries;
+  }
+  save(id: string, rule: RuleType, expected: number, actor = "system") {
+    return this.append(id, rule, expected, actor);
+  }
+  private async append(
+    id: string,
+    rule: RuleType,
+    expected: number,
+    actor: string,
+    from?: number,
+  ) {
+    if (!actor.trim()) throw new Error("Missing actor");
     const version = revision(expected + 1);
     if ((await this.history(id)).at(-1) !== (expected || undefined))
       throw new Error("Version conflict");
     const directory = await this.directory(id);
     const temp = join(directory, `${randomUUID()}.tmp`);
-    const json = JSON.stringify(rule);
-    checked(JSON.parse(json));
+    const snapshot = checked(JSON.parse(JSON.stringify(rule)));
+    const json = JSON.stringify({
+      rule: snapshot,
+      event: {
+        version,
+        actor,
+        from,
+        action: from ? "rollback" : "draft",
+        at: new Date().toISOString(),
+      },
+    });
     try {
       await writeFile(temp, json, { flag: "wx", mode: 0o600 });
       await link(temp, join(directory, `${version}.json`));
@@ -101,7 +141,26 @@ export class RuleVersions {
       await rm(temp, { force: true });
     }
   }
-  async rollback(id: string, target: number, expected: number) {
-    return this.save(id, await this.read(id, target), expected);
+  async rollback(
+    id: string,
+    target: number,
+    expected: number,
+    actor = "system",
+  ) {
+    return this.append(
+      id,
+      await this.read(id, target),
+      expected,
+      actor,
+      target,
+    );
   }
+}
+
+export interface AuditEntry {
+  version: number;
+  action: Stage | "rollback";
+  actor: string;
+  at: string;
+  from?: number;
 }

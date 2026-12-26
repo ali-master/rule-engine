@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { rm, mkdtemp } from "node:fs/promises";
 import { Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
+import type { AuditEntry } from "../src";
 import { stageNames, RuleVersions } from "../src";
 
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
@@ -59,4 +60,17 @@ it("requires ordered approvals per immutable revision", () =>
     expect(await new RuleVersions(root).stage("policy", 1)).toBe("published");
     await store.save("policy", policy, 1);
     expect(await store.stage("policy", 2)).toBe("draft");
+  }));
+it("ties actor, transition and rollback records to snapshots", () =>
+  temporary(async (store) => {
+    await store.save("policy", policy, 0, "alice");
+    await store.advance("policy", 1, "review", "bob");
+    await store.rollback("policy", 1, 1, "chris");
+    const entries: AuditEntry[] = await store.audit("policy");
+    expect(entries.map((x) => [x.action, x.actor, x.from])).toEqual([
+      ["draft", "alice", undefined],
+      ["review", "bob", undefined],
+      ["rollback", "chris", 1],
+    ]);
+    expect(await store.read("policy", 2)).toEqual(policy);
   }));

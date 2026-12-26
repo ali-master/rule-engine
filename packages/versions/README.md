@@ -20,3 +20,7 @@ Save requires the last version you read (zero for a new id). Competing writes us
 ## Phase 20A — Approval workflow
 
 After saving a revision, read `await store.stage(id, version)`. Use `await store.advance(id, version, "review", actor)`, followed by approved and published in order. Only the next transition is allowed. Each version starts in draft. Published is a persistent status for that snapshot, not an external deployment. Application code must decide which published version to serve. Correct a rejected submission by saving a new draft.
+
+## Phase 20B — Audit history
+
+Supply the authenticated actor as the fourth argument of save and rollback. Calls without it record "system". Use `await store.audit(id)` for chronological events within each numbered revision. Draft and rollback entries are committed alongside the JSON snapshot, transitions alongside their stage. Legacy bare JSON snapshots remain readable but have no creation event. Filesystem administrators can modify the log. This is not a tamper-proof ledger.
