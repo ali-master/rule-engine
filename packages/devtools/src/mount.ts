@@ -13,6 +13,7 @@ export * from "./plugins";
 export interface DevtoolsConfig extends RecordingOptions {
   inspector?: {
     xray?: boolean;
+    bindings?: { id: string; component: string; visibleWhen?: boolean }[];
     componentMapping?: boolean;
     executionFlash?: boolean;
   };

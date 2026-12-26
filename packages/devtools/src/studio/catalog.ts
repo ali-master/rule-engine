@@ -18,6 +18,7 @@ import Clock from "./Clock";
 import Xray from "./Xray";
 import Overrides from "./Overrides";
 import Components from "./Components";
+import Hidden from "./Hidden";
 export const catalog: {
   tab: string;
   title: string;
@@ -69,3 +70,4 @@ catalog.push({ title: "Virtual clock", tab: "Playground", component: Clock });
 catalog.push({ title: "Rule X-ray", tab: "Rules", component: Xray });
 catalog.push({ title: "Live overrides", tab: "Rules", component: Overrides });
 catalog.push({ title: "Component map", tab: "Rules", component: Components });
+catalog.push({ title: "Hidden elements", tab: "Rules", component: Hidden });

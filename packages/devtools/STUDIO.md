@@ -115,3 +115,9 @@ Verify with `bun run test:unit test/plan18.test.tsx`.
 Set inspector.executionFlash to true. A matched rule briefly outlines its bound elements in mint, a fallback in gold and an error in rose. Reduced-motion mode skips flashes. The Web Animations API leaves existing styles untouched.
 
 Verify with `bun run test:unit test/plan19.test.tsx`.
+
+### 20. Hidden elements
+
+Rules → **Hidden elements**. For conditional rendering register inspector.bindings with entries such as { id: 'ship', component: 'Checkout', visibleWhen: true }. Mounted controls carrying data-rule-id are checked for disabled or hidden ancestors. Unmounted entries show the expected visibility and last failed comparisons. A binding is necessary to infer the intended condition.
+
+Verify with `bun run test:unit test/plan20.test.tsx`.
