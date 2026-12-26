@@ -16,6 +16,8 @@ import { Decimal } from "decimal.js";
 import ipaddr from "ipaddr.js";
 
 import equal from "fast-deep-equal";
+
+import { mean } from "simple-statistics";
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -253,4 +255,16 @@ export const sumWhere = define(
     }
     return sum.eq(v.total);
   },
+);
+const numbers = z.array(z.number()).min(1);
+const interval = z.object({ min: z.number(), max: z.number() });
+function inRange(value: number, bounds: { min: number; max: number }) {
+  return value >= bounds.min && value <= bounds.max;
+}
+export const average = define(
+  "average",
+  "Require the mean of a nonempty numeric array to fall within inclusive min and max.",
+  numbers,
+  interval,
+  (values, v) => inRange(mean(values), v),
 );

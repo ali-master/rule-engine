@@ -20,6 +20,7 @@ import {
   decimalBetween,
   currencyEquals,
   countWhere,
+  average,
   ageBetween,
 } from "../src";
 
@@ -92,3 +93,4 @@ cases(
   [{ ok: true }],
   { where: { ok: true }, field: "n", total: "3" },
 );
+cases(average, [2, 4], [1, 2], { min: 3, max: 3 });
