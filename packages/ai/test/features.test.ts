@@ -1,4 +1,4 @@
-import { mine, anomalies } from "../src";
+import { mine, drift, anomalies } from "../src";
 import { it, expect } from "vitest";
 import { RuleEngine } from "@usex/rule-engine";
 
@@ -14,4 +14,14 @@ it("flags rare and unseen outcomes", () => {
     anomalies(["a", "a", "b"], ["a", "b", "c"], 0.4).map((r) => r.index),
   ).toEqual([1, 2]);
   expect(() => anomalies([], [])).toThrow();
+});
+it("detects falling pass rate and rejects empty windows", () => {
+  expect(drift([true, true], [false, true], 0.5)).toEqual({
+    before: 1,
+    after: 0.5,
+    delta: -0.5,
+    alert: true,
+  });
+  expect(drift([true], [true]).alert).toBe(false);
+  expect(() => drift([], [false])).toThrow();
 });

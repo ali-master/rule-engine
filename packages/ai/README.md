@@ -54,3 +54,10 @@ the draft before activation. No model or remote call is involved.
 historical frequency is at most 1%, including unseen labels. Each flag
 includes index, label and frequency. Supply a representative nonempty baseline
 and a threshold in [0,1]. Treat flags as review candidates.
+
+## Rule drift
+
+`drift(previous, recent, 0.1)` compares two nonempty pass-flag windows.
+Returns before, after, signed change and a threshold alert in either direction.
+0.1 means ten percentage points. Compare the same policy and cohort.
+This descriptive statistic does not establish significance or cause.

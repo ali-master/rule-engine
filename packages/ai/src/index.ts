@@ -251,3 +251,21 @@ export function anomalies(
     return frequency <= threshold ? [{ index, label, frequency }] : [];
   });
 }
+
+export function drift(
+  baseline: readonly boolean[],
+  current: readonly boolean[],
+  threshold = 0.1,
+) {
+  if (!(threshold >= 0 && threshold <= 1))
+    throw new RangeError("Invalid threshold");
+  const before = rate(baseline);
+  const after = rate(current);
+  const delta = after - before;
+  return {
+    before,
+    after,
+    delta,
+    alert: Math.abs(delta) + Number.EPSILON >= threshold,
+  };
+}
