@@ -307,3 +307,9 @@ Verify with `bun run test:unit test/plan50.test.tsx`.
 Timeline → **Distributed traces**. Provide correlationId(input) on each recorder to return the same opaque request ID at evaluation start. Forward that ID to participating services using your application context. Server and worker session transfers preserve it. Select a group to inspect calls in timestamp order. Cross-device ordering depends on synchronized clocks. Never use credentials as IDs.
 
 Verify with `bun run test:unit test/plan51.test.tsx`.
+
+### 52. Network requests
+
+Timeline → **Network requests**. Wrap a same-origin development request with tracedFetch(tools, id, request) from /mount. The helper adds X-Rule-Trace for your server to propagate and rejects cross-origin URLs and redirects. It records method, pathname, status and elapsed time only, keeping at most 200 entries. Do not include private data in URL paths. Select a linked execution to inspect it.
+
+Verify with `bun run test:unit test/plan52.test.tsx`.

@@ -47,6 +47,7 @@ import Review from "./Review";
 import Desk from "./Desk";
 import Theme from "./Theme";
 import Distributed from "./Distributed";
+import Network from "./Network";
 export const catalog: {
   tab: string;
   title: string;
@@ -194,4 +195,9 @@ catalog.push({
   title: "Distributed traces",
   tab: "Timeline",
   component: Distributed,
+});
+catalog.push({
+  title: "Network requests",
+  tab: "Timeline",
+  component: Network,
 });
