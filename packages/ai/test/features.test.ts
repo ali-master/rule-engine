@@ -1,8 +1,15 @@
-import { semanticIndex, mine, drift, askPolicies, anomalies } from "../src";
+import {
+  semanticIndex,
+  mine,
+  migrateCode,
+  drift,
+  askPolicies,
+  anomalies,
+} from "../src";
 import { it, expect } from "vitest";
 import { RuleEngine } from "@usex/rule-engine";
 
-import { modelReturning } from "./model";
+import { modelReturning, rule as ageRule } from "./model";
 
 const samples = [1, 2, 3, 4].map((x) => ({ input: { x }, passed: x > 2 }));
 it("learns an executable decision boundary and rejects constant data", async () => {
@@ -46,4 +53,16 @@ it("rejects citations outside retrieved evidence", async () => {
   await expect(askPolicies(model, search, "cost", 1)).rejects.toThrow(
     "Unretrieved",
   );
+});
+it("checks translated drafts against caller examples", async () => {
+  const model = modelReturning(JSON.stringify(ageRule));
+  expect(
+    (
+      await migrateCode(model, "if (age >= 18) accept()", [
+        { input: { age: 18 }, passed: true },
+        { input: { age: 17 }, passed: true },
+      ])
+    ).mismatches,
+  ).toEqual([1]);
+  await expect(migrateCode(model, "", [])).rejects.toThrow();
 });

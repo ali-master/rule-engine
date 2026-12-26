@@ -76,3 +76,11 @@ change. Index only text authorized for the current caller and provider.
 sends them and the question to the model and returns answer and sources.
 Missing or unretrieved citations reject. Verify that cited passages actually
 support the answer. Filter the corpus by access rights before indexing.
+
+## Migration assistant
+
+`await migrateCode(model, source, examples)` sends authorized source text to
+the draft generator without executing it. Supply input and expected passed
+for each example. The validated draft and zero-based mismatch indices are
+returned for review. Check boundary examples and result values separately.
+Never send secrets or activate unreviewed output.
