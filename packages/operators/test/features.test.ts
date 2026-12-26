@@ -4,6 +4,7 @@ import { it, expect } from "vitest";
 import {
   withinRadius,
   registerExtras,
+  percentageOf,
   insidePolygon,
   distanceBetween,
   currencyEquals,
@@ -46,3 +47,4 @@ cases(
   { amount: "12.30", currency: "EUR" },
   { amount: "12.3", currency: "USD" },
 );
+cases(percentageOf, "0.03", "0.04", { base: "0.30", percent: 10 });

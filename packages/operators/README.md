@@ -23,3 +23,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **distance-between** — Require distance to the provided point to be within inclusive min and max kilometers.
 
 - **currency-equals** — Compare amount and uppercase three-letter currency without conversion. Prefer decimal strings.
+
+- **percentage-of** — Require the field to equal base times percent divided by 100. Uses decimal.js arithmetic with its default precision.

@@ -97,3 +97,11 @@ export const currencyEquals = define(
   money,
   (a, b) => a.currency === b.currency && new Decimal(a.amount).eq(b.amount),
 );
+
+export const percentageOf = define(
+  "percentage-of",
+  "Require the field to equal base times percent divided by 100. Uses decimal.js arithmetic with its default precision.",
+  decimal,
+  z.object({ base: decimal, percent: decimal }),
+  (a, v) => new Decimal(v.base).mul(v.percent).div(100).eq(a),
+);
