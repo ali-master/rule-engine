@@ -39,9 +39,9 @@ interface Recorder {
 export type FactProviders = Readonly<
   Record<string, (input: Readonly<CriteriaObject>) => unknown>
 >;
-type Traversal<T> = Generator<
+type Traversal<T, R = EvaluationResult<T>> = Generator<
   string | (() => Promise<unknown>),
-  EvaluationResult<T>,
+  R,
   unknown
 >;
 function syncResult<T>(run: Traversal<T>) {
@@ -53,8 +53,8 @@ function syncResult<T>(run: Traversal<T>) {
   return step.value;
 }
 
-async function asyncResult<T>(
-  run: Traversal<T>,
+async function asyncResult<T, R>(
+  run: Traversal<T, R>,
   input: CriteriaObject,
   facts?: FactProviders,
 ) {
@@ -186,6 +186,46 @@ export class Evaluator<T = any> {
     const results = [];
     for (const input of criteria) results.push(await run(input));
     return results;
+  }
+
+  truth(rule: RuleType, input: CriteriaObject, facts?: FactProviders) {
+    return asyncResult(
+      this.truthNode({ or: this.discovery.getConditions(rule) }, input),
+      input,
+      facts,
+    );
+  }
+
+  private *truthNode(
+    node: Condition | Constraint,
+    input: CriteriaObject,
+  ): Traversal<T, boolean | null> {
+    if (this.discovery.isConstraint(node)) {
+      const field = node.field.startsWith("@fact:")
+        ? yield node.field.slice(6)
+        : this.discovery.resolveProperty(node.field, input);
+      const expected = this.resolveConstraintValue(node.value, input);
+      if (
+        field === undefined ||
+        (node.value !== undefined && expected === undefined) ||
+        (Array.isArray(expected) && expected.includes(undefined))
+      )
+        return null;
+      return (yield* this.runOperator(node, input, field, expected)).isPassed;
+    }
+    const gate = this.discovery.conditionType(node)!;
+    let unknown = false;
+    for (const child of node[gate]!) {
+      const value = yield* this.truthNode(child, input);
+      if (value === null) {
+        unknown = true;
+        continue;
+      }
+      if (gate === ConditionTypes.AND && !value) return false;
+      if (gate !== ConditionTypes.AND && value)
+        return gate === ConditionTypes.OR;
+    }
+    return unknown ? null : gate !== ConditionTypes.OR;
   }
 
   async matches(

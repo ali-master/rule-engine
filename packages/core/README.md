@@ -975,3 +975,7 @@ Call `await evaluateWindow(rule, input, events, { now, duration: 60000, where: e
 ## Phase 16G — Computed fields
 
 Call `await evaluateComputed(rule, input, { gross: x => x.price * x.qty, net: x => x.computed.gross - x.discount })`. Reference `$.computed.net` inside the rule. Trusted application callbacks run in Object.entries order before engine mutations. Each receives prior fields in the reserved computed object. Callbacks can return promises and should treat nested inputs as read-only. Failures reject. The return is an execution trace. No expression strings execute.
+
+## Phase 16H — Three-valued logic
+
+Call `await engine.truth(rule, input)` to ask whether any route matches. True and false indicate a definite answer. Null means unknown. An undefined field or unresolved comparison reference makes a leaf unknown, even for an existence check. Explicit null values are passed to operators. False dominates AND, true dominates OR and NONE negates OR. A known answer short-circuits. Unknown never selects a payload. Decide how to handle it explicitly. Ordinary evaluate is unchanged. Run `bun run test:unit test/policies.spec.ts`.

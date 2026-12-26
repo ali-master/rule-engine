@@ -121,3 +121,25 @@ it("derives ordered fields without changing the source", async () => {
   expect(result.result.isPassed).toBe(true);
   expect(input).not.toHaveProperty("computed");
 });
+it("uses three-valued AND, OR and NONE when inputs are missing", async () => {
+  const checks = [
+    { field: "missing", operator: Operators.Equals, value: true },
+    ...route(1).and,
+  ];
+  expect(await engine.truth({ conditions: { and: checks } }, { x: 0 })).toBe(
+    false,
+  );
+  expect(
+    await engine.truth({ conditions: { and: checks } }, { x: 2 }),
+  ).toBeNull();
+  expect(await engine.truth({ conditions: { or: checks } }, { x: 2 })).toBe(
+    true,
+  );
+  expect(await engine.truth({ conditions: { none: checks } }, { x: 2 })).toBe(
+    false,
+  );
+  expect(
+    await engine.truth({ conditions: { none: checks } }, { x: 0 }),
+  ).toBeNull();
+  expect(await engine.truth(rule, {})).toBeNull();
+});

@@ -129,6 +129,16 @@ export class RuleEngine {
     };
   }
 
+  async truth(rule: RuleType, input: CriteriaObject): Promise<boolean | null> {
+    if (Array.isArray(input)) throw new TypeError("Expected one input");
+    this.assertValid(rule);
+    return this.evaluator.truth(
+      rule,
+      await this.mutator.mutate(input),
+      this.config.facts,
+    );
+  }
+
   async matches<T>(
     rule: RuleType<T>,
     input: CriteriaObject,
