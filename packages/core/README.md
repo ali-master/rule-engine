@@ -959,3 +959,7 @@ Use `await decide(rule, input, strategy)` for a single input. The default "first
 ## Phase 16C — Chaining
 
 Use `await chainRules([eligibility, discount], input)`. From the second step, reference `$.previous.value`, `$.previous.isPassed` or `$.previous.message`. The original top-level fields remain available except the reserved previous key. A fallback continues the chain. An exception stops it. The result is an ordered array, empty for an empty chain. Each step is its own uncached engine run.
+
+## Phase 16D — Local references
+
+Use `expandRules({ conditions: { and: [{ $ref: "adult" }] } }, { adult: ageCheck })` before compiling, rendering or evaluating a rule. Definitions are local condition groups or constraints. Reference objects must have no siblings. Only rule nodes are traversed. Result and comparison values stay literal. Unknown names, cycles, invalid structures, more than 10,000 expanded nodes and depths over 100 reject. No network or filesystem lookup occurs.

@@ -64,3 +64,39 @@ export async function chainRules(
   }
   return results;
 }
+
+export function expandRules(
+  template: unknown,
+  definitions: Readonly<Record<string, unknown>>,
+): RuleType {
+  let budget = 10000;
+  function expand(node: unknown, ancestors: string[], depth = 0): unknown {
+    if (--budget < 0 || depth > 100)
+      throw new RangeError("Expansion limit exceeded");
+    if (!node || typeof node !== "object") throw new Error("Invalid node");
+    if ("$ref" in node) {
+      const key = node.$ref;
+      if (
+        typeof key !== "string" ||
+        !Object.hasOwn(definitions, key) ||
+        Object.keys(node).length !== 1
+      )
+        throw new Error("Invalid reference");
+      if (ancestors.includes(key)) throw new Error("Circular reference");
+      return expand(definitions[key], [...ancestors, key], depth + 1);
+    }
+    const copy = { ...node } as Record<string, unknown>;
+    for (const gate of ["and", "or", "none", "conditions"]) {
+      const children = copy[gate];
+      if (children === undefined) continue;
+      copy[gate] = Array.isArray(children)
+        ? children.map((child) => expand(child, ancestors, depth + 1))
+        : expand(children, ancestors, depth + 1);
+    }
+    return copy;
+  }
+  const rule = structuredClone(expand(template, []) as RuleType);
+  if (!RuleEngine.validate(rule).isValid)
+    throw new Error("Invalid expanded rule");
+  return rule;
+}

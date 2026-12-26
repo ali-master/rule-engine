@@ -1,4 +1,11 @@
-import { RuleEngine, prioritize, Operators, decide, chainRules } from "@root";
+import {
+  RuleEngine,
+  prioritize,
+  Operators,
+  expandRules,
+  decide,
+  chainRules,
+} from "@root";
 import { it, expect } from "vitest";
 
 const engine = RuleEngine.getInstance();
@@ -48,4 +55,20 @@ it("passes matched or fallback results downstream without mutating input", async
     ),
   ).toMatchObject([{ isPassed: false }, { isPassed: true }]);
   expect(input).toEqual({ x: 2 });
+});
+it("expands local groups, preserving literal payloads and rejecting cycles", async () => {
+  const template = {
+    conditions: {
+      and: [{ $ref: "one" }],
+      result: { value: { $ref: "literal" } },
+    },
+  };
+  const expanded = expandRules(template, { one: route(1).and[0] });
+  expect((await engine.evaluate(expanded, { x: 2 })).value).toEqual({
+    $ref: "literal",
+  });
+  expect(() => expandRules(template, { one: { $ref: "one" } })).toThrow(
+    "Circular",
+  );
+  expect(() => expandRules(template, {})).toThrow();
 });
