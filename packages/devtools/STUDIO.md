@@ -121,3 +121,9 @@ Verify with `bun run test:unit test/plan19.test.tsx`.
 Rules → **Hidden elements**. For conditional rendering register inspector.bindings with entries such as { id: 'ship', component: 'Checkout', visibleWhen: true }. Mounted controls carrying data-rule-id are checked for disabled or hidden ancestors. Unmounted entries show the expected visibility and last failed comparisons. A binding is necessary to infer the intended condition.
 
 Verify with `bun run test:unit test/plan20.test.tsx`.
+
+### 21. Flame explorer
+
+Performance → **Flame explorer**. Set the start and end percentages to zoom into reconstructed trace time. Click a span to see inclusive and self time or zoom into it. Self time subtracts direct child durations once, clamped to zero for coarse clocks. Positions are inferred from postorder events.
+
+Verify with `bun run test:unit test/plan21.test.tsx`.

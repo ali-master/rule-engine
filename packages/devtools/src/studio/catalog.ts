@@ -19,6 +19,7 @@ import Xray from "./Xray";
 import Overrides from "./Overrides";
 import Components from "./Components";
 import Hidden from "./Hidden";
+import Flame from "./Flame";
 export const catalog: {
   tab: string;
   title: string;
@@ -71,3 +72,4 @@ catalog.push({ title: "Rule X-ray", tab: "Rules", component: Xray });
 catalog.push({ title: "Live overrides", tab: "Rules", component: Overrides });
 catalog.push({ title: "Component map", tab: "Rules", component: Components });
 catalog.push({ title: "Hidden elements", tab: "Rules", component: Hidden });
+catalog.push({ title: "Flame explorer", tab: "Performance", component: Flame });
