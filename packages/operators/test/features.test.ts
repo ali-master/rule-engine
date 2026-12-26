@@ -8,6 +8,7 @@ import {
   standardDeviation,
   some,
   similarity,
+  semverSatisfies,
   registerExtras,
   percentile,
   percentageOf,
@@ -106,3 +107,4 @@ cases(standardDeviation, [1, 3], [2, 2], { min: 1, max: 1 });
 cases(fuzzyMatch, "Henry", "Alice", "Henri");
 cases(similarity, "cat", "dog", { to: "car", min: 0.6 });
 cases(levenshteinDistance, "cat", "dog", { to: "car", max: 1 });
+cases(semverSatisfies, "1.2.3", "2.0.0", "^1.0.0");

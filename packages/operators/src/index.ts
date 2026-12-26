@@ -26,6 +26,8 @@ import {
 
 import { distance as editDistance } from "fastest-levenshtein";
 
+import semver from "semver";
+
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -323,4 +325,12 @@ export const levenshteinDistance = define(
   text,
   z.object({ to: text, max: z.number().int().nonnegative() }),
   (a, v) => editDistance(a, v.to) <= v.max,
+);
+const version = z.string().refine((value) => semver.valid(value) !== null);
+export const semverSatisfies = define(
+  "semver-satisfies",
+  "Check a semantic version against an npm semver range with default prerelease handling.",
+  version,
+  z.string(),
+  (a, range) => semver.satisfies(a, range),
 );
