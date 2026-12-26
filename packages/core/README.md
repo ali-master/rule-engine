@@ -867,3 +867,11 @@ Pass one input object per call. The same validation, mutations and operator eval
 Steps are in completion order. Group paths identify condition objects. Children use JSON paths such as `$.conditions.and[0]`. Missing paths were skipped. Group duration includes children in milliseconds. The synthetic `$.default` marker takes zero time and indicates no match even without a configured fallback. Read the returned result for the final payload and message.
 
 Pass `{ includeValues: true }` as the third argument to include resolved actual and expected values on constraints. They may reference mutable objects. Treat them and the result as sensitive. Test with `bun run test:unit test/trace.spec.ts` in the core package.
+
+## Phase 4 — Static conflicts
+
+Call `detectConflicts(rule)` from @usex/rule-engine after validating the rule. For example, an AND route with age greater than 18 before one with age greater than 60 yields `[{ route: 1, earlier: 0, kind: "shadowed" }]`. Indices are zero-based. The analyzer never runs operators or edits the rule.
+
+A contradiction has no possible matching input. A shadowed route is contained in an earlier route. Overlap means a pair can match together, even when both return the same payload. Inspect results before changing order. Unsupported marks an unanalyzed route. An empty list is not proof of completeness.
+
+Use flat AND routes, independent field names with consistent spelling, finite numeric bounds on numeric fields and literal number, boolean or string equality. Numeric intervals use real-number semantics. Dynamic references, custom predicates, nested groups, OR and NONE are outside this analysis. It compares pairs, not unions of preceding routes. Run `bun run test:unit test/conflicts.spec.ts`.
