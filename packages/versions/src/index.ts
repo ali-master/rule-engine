@@ -22,6 +22,9 @@ function checked(rule: RuleType) {
   return rule;
 }
 
+export const stageNames = ["draft", "review", "approved", "published"] as const;
+type Stage = (typeof stageNames)[number];
+
 export class RuleVersions {
   constructor(private readonly root: string) {}
   private async directory(id: string) {
@@ -29,6 +32,37 @@ export class RuleVersions {
     const directory = join(this.root, id);
     await mkdir(directory, { recursive: true, mode: 0o700 });
     return directory;
+  }
+  async stage(id: string, version: number): Promise<Stage> {
+    await this.read(id, version);
+    const files = await readdir(await this.directory(id));
+    let current: Stage = "draft";
+    for (const stage of stageNames.slice(1)) {
+      if (!files.includes(`${version}.${stage}`)) break;
+      current = stage;
+    }
+    return current;
+  }
+  async advance(id: string, version: number, next: Stage, actor: string) {
+    const stage = await this.stage(id, version);
+    if (
+      !actor.trim() ||
+      !stageNames.includes(next) ||
+      stageNames.indexOf(next) !== stageNames.indexOf(stage) + 1
+    )
+      throw new Error("Invalid transition");
+    const directory = await this.directory(id);
+    const temp = join(directory, `${randomUUID()}.tmp`);
+    try {
+      await writeFile(
+        temp,
+        JSON.stringify({ actor, at: new Date().toISOString() }),
+        { mode: 0o600, flag: "wx" },
+      );
+      await link(temp, join(directory, `${version}.${next}`));
+    } finally {
+      await rm(temp, { force: true });
+    }
   }
   async history(id: string) {
     const files = await readdir(await this.directory(id));

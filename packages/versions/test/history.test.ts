@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { rm, mkdtemp } from "node:fs/promises";
 import { Operators } from "@usex/rule-engine";
 import { it, expect } from "vitest";
-import { RuleVersions } from "../src";
+import { stageNames, RuleVersions } from "../src";
+
 it("retains snapshots across restarts, serializes competing writers and appends rollbacks", async () => {
   const root = await mkdtemp(join(tmpdir(), "versions-"));
   try {
@@ -34,3 +35,28 @@ it("retains snapshots across restarts, serializes competing writers and appends 
     await rm(root, { force: true, recursive: true });
   }
 });
+const policy = {
+  conditions: { and: [{ field: "x", operator: Operators.Equals, value: 1 }] },
+};
+async function temporary(
+  run: (store: RuleVersions, root: string) => Promise<void>,
+) {
+  const root = await mkdtemp(join(tmpdir(), "workflow-"));
+  try {
+    await run(new RuleVersions(root), root);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+}
+it("requires ordered approvals per immutable revision", () =>
+  temporary(async (store, root) => {
+    await store.save("policy", policy, 0);
+    await expect(
+      store.advance("policy", 1, "published", "alice"),
+    ).rejects.toThrow();
+    for (const next of stageNames.slice(1))
+      await store.advance("policy", 1, next, "alice");
+    expect(await new RuleVersions(root).stage("policy", 1)).toBe("published");
+    await store.save("policy", policy, 1);
+    expect(await store.stage("policy", 2)).toBe("draft");
+  }));

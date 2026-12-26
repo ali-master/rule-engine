@@ -16,3 +16,7 @@ const versions = await store.history("shipping");
 Choose a private application-owned directory on a local filesystem supporting hard links. Supply JSON-only rules and ids of 1–100 ASCII letters, digits, underscores or hyphens. Versions start at 1. History returns ascending numbers or an empty array. Missing snapshots reject. Reads and writes validate against registered operators, so initialize custom operators before opening the store.
 
 Save requires the last version you read (zero for a new id). Competing writes use exclusive hard links to publish a completed file. A version conflict means re-read and resolve changes before retrying. Rollback appends a copy. No prior file is overwritten. Restrict access outside the library, protect the directory from external changes and back it up. Files are plain JSON. This is not a distributed store or a guarantee of persistence through power loss.
+
+## Phase 20A — Approval workflow
+
+After saving a revision, read `await store.stage(id, version)`. Use `await store.advance(id, version, "review", actor)`, followed by approved and published in order. Only the next transition is allowed. Each version starts in draft. Published is a persistent status for that snapshot, not an external deployment. Application code must decide which published version to serve. Correct a rejected submission by saving a new draft.
