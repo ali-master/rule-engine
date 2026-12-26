@@ -169,3 +169,9 @@ Verify with `bun run test:unit test/plan27.test.tsx`.
 Insights → **Semantic duplicates**. Choose domains covering all fields. Group rule IDs by ordered decisions, output payloads and messages across the domain, ignoring JSON object key order. Only groups with two or more IDs appear. If evaluation fails the analysis stops.
 
 Verify with `bun run test:unit test/plan28.test.tsx`.
+
+### 29. Contradictions
+
+Insights → **Contradictions**. Combine structural conflict reports with a pairwise scan of selected domains. Reports mutually exclusive policies and the first input where co-matching policies produce different outputs. Review intent since disjoint policies can be deliberate.
+
+Verify with `bun run test:unit test/plan29.test.tsx`.

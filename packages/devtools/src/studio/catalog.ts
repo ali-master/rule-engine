@@ -27,6 +27,7 @@ import Arena from "./Arena";
 import Dead from "./Dead";
 import Unreachable from "./Unreachable";
 import Duplicates from "./Duplicates";
+import Conflicts from "./Conflicts";
 export const catalog: {
   tab: string;
   title: string;
@@ -110,4 +111,9 @@ catalog.push({
   title: "Semantic duplicates",
   tab: "Insights",
   component: Duplicates,
+});
+catalog.push({
+  title: "Contradictions",
+  tab: "Insights",
+  component: Conflicts,
 });
