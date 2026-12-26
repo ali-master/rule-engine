@@ -52,3 +52,7 @@ Use Node Ed25519 KeyObjects with `const envelope = signRule(rule, context, priva
 ## Phase 20I — OpenTelemetry
 
 Configure an OpenTelemetry provider in your host and call `await observeDecision(rule, input, tracer)` for a single uncached decision. The optional tracer defaults to the API's registered tracer. The rule.evaluate span captures duration, match state and step count without payloads or exception text. Failures set error status, propagate and end the span. Exporting and sampling belong to the host.
+
+## Phase 20J — Trace redaction
+
+Pass genuine core traces through `redactTrace(run)` before sending to diagnostic logs. The returned object retains only the match flag and step kind, structural path, pass flag and duration. It drops fields, operators, actual and expected values, messages and output payloads. Treat decisions and timing as potentially sensitive metadata. Never log the original alongside it.

@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { RuleEngine } from "@usex/rule-engine";
-import type { RuleType } from "@usex/rule-engine";
+import type { RuleType, ExecutionTrace } from "@usex/rule-engine";
 
 import type { KeyObject } from "node:crypto";
 
@@ -310,4 +310,15 @@ export function observeDecision(
       span.end();
     }
   });
+}
+export function redactTrace(run: ExecutionTrace) {
+  return {
+    matched: run.result.isPassed,
+    steps: run.steps.map(({ kind, path, isPassed, durationMs }) => ({
+      kind,
+      path,
+      isPassed,
+      durationMs,
+    })),
+  };
 }

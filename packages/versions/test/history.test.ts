@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rm, mkdtemp } from "node:fs/promises";
-import { Operators } from "@usex/rule-engine";
+import { RuleEngine, Operators } from "@usex/rule-engine";
 import { vi, it, expect } from "vitest";
 import type { AuditEntry } from "../src";
 import {
@@ -11,6 +11,7 @@ import {
   signRule,
   RuleVersions,
   rollout,
+  redactTrace,
   observeDecision,
   experiment,
   environmentStore,
@@ -167,4 +168,18 @@ it("ends telemetry spans on success and failure without emitting data", async ()
   expect(JSON.stringify(span.setAttributes.mock.calls)).not.toContain(
     "private",
   );
+});
+it("drops sensitive messages, field names, payloads and values", async () => {
+  const run = await RuleEngine.getInstance().trace(
+    {
+      conditions: {
+        and: [{ field: "secret", operator: Operators.Equals, value: "secret" }],
+        result: { value: "secret", message: "secret" },
+      },
+    },
+    { secret: "secret" },
+    { includeValues: true },
+  );
+  expect(JSON.stringify(redactTrace(run))).not.toContain("secret");
+  expect(run.result.value).toBe("secret");
 });
