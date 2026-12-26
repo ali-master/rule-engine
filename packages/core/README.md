@@ -927,3 +927,13 @@ await engine.evaluate(rule, { accountId: "A1" });
 ```
 
 Register trusted providers at singleton initialization or via configure with your complete configuration. Supply your own ledger service and authorize access inside the provider. The reserved field prefix @fact: names an exact provider. Only a visited comparison loads it. Providers receive the input after mutations and may return values or promises. Each input has its own memoized values, including undefined. Facts do not modify input or populate JSON path references. Unknown providers and service errors reject the run. Configuring facts bypasses result caching. Use trace with includeValues only where authorized. Test with `bun run test:unit test/facts.spec.ts`.
+
+## Phase 9 — Decision explanations
+
+```ts
+import { explain, RuleEngine } from "@usex/rule-engine";
+const trace = await RuleEngine.getInstance().trace(rule, input);
+console.log(explain(trace));
+```
+
+The English report follows completion order, describes each visited comparison, explains the AND, OR or NONE result and identifies the selected route or fallback. A failed check can also mean operator validation failed. A match means a route was selected, regardless of what the payload represents. The report never reevaluates the rule or prints input values, payloads or messages. Field names and paths remain visible. Use text rendering for custom names. Verify with `bun run test:unit test/explain.spec.ts`.
