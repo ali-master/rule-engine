@@ -1,16 +1,10 @@
-import {
-  useSyncExternalStore,
-  useState,
-  useRef,
-  useEffect,
-  createElement,
-} from "react";
-import { Palette, Boundary } from "./Palette";
+import { pickRule } from "./picker";
 import {
   X,
   Workflow,
   Trash2,
   Settings2,
+  Scan,
   Play,
   Pause,
   PanelBottomOpen,
@@ -28,6 +22,14 @@ import {
   Archive,
   Activity,
 } from "lucide-react";
+import {
+  useSyncExternalStore,
+  useState,
+  useRef,
+  useEffect,
+  createElement,
+} from "react";
+import { Palette, Boundary } from "./Palette";
 import type { Slot, Command } from "./plugins";
 import { Sessions } from "./Sessions";
 import { Insights } from "./Insights";
@@ -115,6 +117,23 @@ function Dock({ recorder, options, sdk }: DockProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [policyId, setPolicyId] = useState("");
   const [selected, setSelected] = useState("");
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    if (!picking) return;
+    return pickRule(
+      options.target?.ownerDocument ?? document,
+      recorder,
+      (id) => {
+        setPicking(false);
+        setOpen(true);
+        if (id && recorder.getSnapshot().policies.some((p) => p.id === id)) {
+          setPolicyId(id);
+          setSelected("");
+          setTab("Rules");
+        } else if (id) sdk.notify(`Unknown rule · ${id}`);
+      },
+    );
+  }, [picking, recorder, sdk, options]);
   const [palette, show] = useState(false);
   const [toast, notify] = useState("");
   useEffect(() => {
@@ -312,7 +331,11 @@ function Dock({ recorder, options, sdk }: DockProps) {
           commands={commands}
         />
       )}
-      {!open ? (
+      {picking ? (
+        <button className="toast" onClick={() => setPicking(false)}>
+          Inspect a rule · Esc to cancel
+        </button>
+      ) : !open ? (
         <button
           aria-label="Open Rule DevTools"
           title="Open Rule DevTools"
@@ -407,6 +430,9 @@ function Dock({ recorder, options, sdk }: DockProps) {
             </nav>
             <div className="actions">
               {slot("toolbar")}
+              <button title="Inspect element" onClick={() => setPicking(true)}>
+                <Scan />
+              </button>
               <button title="Commands" onClick={() => show(true)}>
                 <CommandIcon />
               </button>

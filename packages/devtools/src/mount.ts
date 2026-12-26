@@ -3,6 +3,7 @@ import type { Extensions, DevtoolsPlugin } from "./plugins";
 import type { Appearance } from "./settings";
 import { createRecorder } from "./runtime";
 import type { RecordingOptions, Recorder } from "./runtime";
+export { bindRule } from "./picker";
 export * from "./plugins";
 
 export interface DevtoolsConfig extends RecordingOptions {

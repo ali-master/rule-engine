@@ -194,3 +194,7 @@ Instantiate `createDevtoolsServer({ origin: "http://localhost:3000", token })` f
 - Nest can import `RuleDevtoolsModule.register(options)` and inject `RULE_DEVTOOLS` for the same middleware. Module destruction clears the recorder.
 
 In the browser add `remoteDevtools({ url: "/__rules", token: () => sessionToken })` from `/remote` to plugins. Obtain the ephemeral token locally, never in the published bundle or URL. The client polls same-origin loopback with a cursor every second (interval in ms, minimum 250), retries on disconnect, stops on disposal and skips paused recording. A new server instance resets the cursor. Each response contains up to 200 rows within the session size limit. Avoid private workloads and shared servers. All consumers of a token can inspect retained process-wide rule definitions.
+
+### Inspect page elements
+
+Register a stable ID such as `tools.register(rule, { id: "shipping" })` and use `<button {...bindRule("shipping")}>` in JSX or `data-rule-id="shipping"` in HTML. Choose Inspect element in the dock, hover to preview the latest decision, then click to open Rules without activating the host button. Escape cancels. Unmarked elements keep their normal behavior. Only explicitly marked elements are inspected.
