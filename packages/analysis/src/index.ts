@@ -190,3 +190,22 @@ export async function missingFacts(rule: RuleType, input: CriteriaObject) {
     (k) => !Object.hasOwn(input, k),
   );
 }
+
+export function confidence(
+  rule: RuleType,
+  input: CriteriaObject,
+  quality: Record<string, number> = {},
+) {
+  const keys = dependencies(routes(rule));
+  let present = 0;
+  let sum = 0;
+  for (const key of keys) {
+    if (!Object.hasOwn(input, key) || input[key] === undefined) continue;
+    const weight = Object.hasOwn(quality, key) ? quality[key] : 1;
+    if (!Number.isFinite(weight) || weight < 0 || weight > 1)
+      throw new RangeError("Invalid quality");
+    present++;
+    sum += weight;
+  }
+  return { completeness: present / keys.length, score: sum / keys.length };
+}

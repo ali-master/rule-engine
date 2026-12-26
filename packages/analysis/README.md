@@ -43,3 +43,11 @@ policies depending on failure-message order.
 field references in reachable residual branches, in traversal order. Recompute
 after supplying answers. Keys are flat, including literal fact provider names.
 Opaque predicates may require additional data beyond declared dependencies.
+
+## Decision confidence
+
+`confidence(rule, input, {age:0.8})` returns the fraction of declared fields
+present and the mean source quality across all distinct dependencies. Absent or
+undefined values contribute zero. Present fields default to one. Supply finite
+weights between zero and one. This measures evidence coverage, not probability
+of a correct decision.

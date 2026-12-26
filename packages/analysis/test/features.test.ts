@@ -5,6 +5,7 @@ import {
   partial,
   missingFacts,
   equivalent,
+  confidence,
 } from "../src";
 import { it, expect } from "vitest";
 import { Operators } from "@usex/rule-engine";
@@ -74,4 +75,11 @@ it("ignores dead branches and includes dynamic operands once", async () => {
       {},
     ),
   ).toEqual(["x", "y"]);
+});
+it("penalizes incomplete and low quality data", () => {
+  expect(confidence(rule, { x: 1 }, { x: 0.6 })).toEqual({
+    completeness: 0.5,
+    score: 0.3,
+  });
+  expect(() => confidence(rule, { x: 1 }, { x: 2 })).toThrow();
 });
