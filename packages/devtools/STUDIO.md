@@ -277,3 +277,9 @@ Verify with `bun run test:unit test/plan45.test.tsx`.
 Choose dock.variant 'dynamic-island'. The launcher switches to a transient error or slow-call preview using performance.slowThreshold. Click to inspect, or wait four seconds for the compact status. Set dock.adaptive false to keep the compact shape. The checkout demo uses the new variant.
 
 Verify with `bun run test:unit test/plan46.test.tsx`.
+
+### 47. Mini widgets
+
+Set dock.widgets to an array of 'runs', 'errors', 'latency', 'cache' and 'watched'. Add dock.watchedIds for rule-level counters. The collapsible widget tray stays visible while the main panel is closed. Latency uses the last 16 calls.
+
+Verify with `bun run test:unit test/plan47.test.tsx`.

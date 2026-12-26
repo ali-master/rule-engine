@@ -1354,3 +1354,33 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
 .island.slow .logo {
   background: #a96814;
 }
+.widgets {
+  position: fixed;
+  inset: auto 12px 78px auto;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 2147483644;
+  padding: 9px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 42px #12112a26;
+  max-width: 90vw;
+}
+.widgets small {
+  display: block;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.widgets span {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 22px;
+}
+.widgets b {
+  width: 3px;
+  background: var(--mint);
+  border-radius: 2px;
+}

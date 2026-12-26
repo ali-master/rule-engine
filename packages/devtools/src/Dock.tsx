@@ -1,3 +1,4 @@
+import { Widgets } from "./Widgets";
 import { Island } from "./Island";
 import { xray } from "./xray";
 import { catalog } from "./studio/catalog";
@@ -355,6 +356,13 @@ function Dock({ recorder, options, sdk }: DockProps) {
         } as CSSProperties
       }
     >
+      {!open && !picking && !!dock.widgets?.length && (
+        <Widgets
+          widgets={dock.widgets}
+          rows={runs}
+          ids={dock.watchedIds ?? []}
+        />
+      )}
       {toast && (
         <button className="toast" role="status" onClick={() => setToast("")}>
           {toast} ×
