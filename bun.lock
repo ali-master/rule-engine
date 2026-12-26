@@ -190,6 +190,19 @@
         "dmn-moddle": "^11.0.0",
       },
     },
+    "packages/eslint": {
+      "name": "@usex/eslint-plugin-rule-engine",
+      "version": "0.0.1",
+      "dependencies": {
+        "@usex/rule-engine": "workspace:*",
+      },
+      "devDependencies": {
+        "eslint": "^10.0.0",
+      },
+      "peerDependencies": {
+        "eslint": ">=9",
+      },
+    },
     "packages/events": {
       "name": "@usex/rule-engine-events",
       "version": "0.0.1",
@@ -1110,6 +1123,8 @@
     "@typescript/old": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "@typescript/typescript6": ["@typescript/typescript6@6.0.2", "", { "dependencies": { "@typescript/old": "npm:typescript@^6" }, "bin": { "tsc6": "bin/tsc6" } }, "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w=="],
+
+    "@usex/eslint-plugin-rule-engine": ["@usex/eslint-plugin-rule-engine@workspace:packages/eslint"],
 
     "@usex/rule-engine": ["@usex/rule-engine@workspace:packages/core"],
 
