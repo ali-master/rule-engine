@@ -10,6 +10,8 @@ import { z } from "zod";
 import { distance } from "@turf/distance";
 
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
+
+import { Decimal } from "decimal.js";
 const definitions = new Map<OperatorsType, OperatorFactory>();
 function define<A, B>(
   name: string,
@@ -82,4 +84,16 @@ export const distanceBetween = define(
     const km = distance(p, v.to);
     return km >= v.min && km <= v.max;
   },
+);
+const decimal = z.union([z.number(), z.string().regex(/^-?\d+(?:\.\d+)?$/)]);
+const money = z.object({
+  amount: decimal,
+  currency: z.string().regex(/^[A-Z]{3}$/),
+});
+export const currencyEquals = define(
+  "currency-equals",
+  "Compare amount and uppercase three-letter currency without conversion. Prefer decimal strings.",
+  money,
+  money,
+  (a, b) => a.currency === b.currency && new Decimal(a.amount).eq(b.amount),
 );

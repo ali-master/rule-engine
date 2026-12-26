@@ -6,6 +6,7 @@ import {
   registerExtras,
   insidePolygon,
   distanceBetween,
+  currencyEquals,
 } from "../src";
 
 registerExtras();
@@ -39,3 +40,9 @@ cases(
   ],
 );
 cases(distanceBetween, [0, 1], [0, 0], { to: [0, 0], min: 110, max: 112 });
+cases(
+  currencyEquals,
+  { amount: "12.30", currency: "USD" },
+  { amount: "12.30", currency: "EUR" },
+  { amount: "12.3", currency: "USD" },
+);

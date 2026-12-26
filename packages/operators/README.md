@@ -21,3 +21,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **inside-polygon** — Test a point against one ring of at least three longitude/latitude pairs. Includes edges.
 
 - **distance-between** — Require distance to the provided point to be within inclusive min and max kilometers.
+
+- **currency-equals** — Compare amount and uppercase three-letter currency without conversion. Prefer decimal strings.
