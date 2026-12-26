@@ -10,6 +10,7 @@ export { coverageMap } from "./reports";
 export { compareGraphs } from "./reports";
 export { exportSvg } from "./reports";
 export { exportPng } from "./reports";
+export { exportPdf } from "./reports";
 export { RuleVisualizer } from "./RuleVisualizer";
 export type { RuleVisualizerProps } from "./RuleVisualizer";
 export { VisualDiff } from "./VisualDiff";

@@ -48,7 +48,8 @@
   "dependencies": {
     "@usex/rule-engine": "workspace:*",
     "@xyflow/react": "^12.10.0",
-    "lucide-react": "1.66.0"
+    "lucide-react": "1.66.0",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

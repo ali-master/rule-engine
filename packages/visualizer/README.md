@@ -171,3 +171,5 @@ Render `<VisualDiff before={original} after={edited} />` to navigate both revisi
 Use `exportSvg(rule)` for a standalone SVG string of the full structural tree, independent of viewport and collapsed state. Each label is a compact preview of up to 100 characters. Keep the JSON policy as the source of truth. Exported labels may contain sensitive policy values.
 
 In a browser use `const blob = await exportPng(rule)` for a PNG of the same tree. The longest side is capped at 8192 pixels. Create a temporary object URL for downloading and revoke it afterward. Large trees may be easier to read as SVG.
+
+For a browser PDF use `await exportPdf(rule)`. It returns PDF bytes as Uint8Array. The PNG is scaled to A4 width and tiled vertically over multiple pages. Page breaks can cross a node. Use SVG for selectable text.

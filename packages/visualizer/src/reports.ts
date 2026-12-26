@@ -143,3 +143,20 @@ export async function exportPng(rule: RuleType): Promise<Blob> {
     URL.revokeObjectURL(url);
   }
 }
+export async function exportPdf(rule: RuleType): Promise<Uint8Array> {
+  const png = await exportPng(rule);
+  const { PDFDocument, PageSizes } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  const image = await pdf.embedPng(await png.arrayBuffer());
+  const [width, height] = PageSizes.A4;
+  const scaled = image.scale((width - 48) / image.width);
+  for (let offset = 0; offset < scaled.height; offset += height) {
+    const page = pdf.addPage(PageSizes.A4);
+    page.drawImage(image, {
+      x: 24,
+      y: height - scaled.height + offset,
+      ...scaled,
+    });
+  }
+  return pdf.save();
+}

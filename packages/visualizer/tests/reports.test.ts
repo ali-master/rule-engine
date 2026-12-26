@@ -5,6 +5,7 @@ import {
   heatmap,
   exportSvg,
   exportPng,
+  exportPdf,
   coverageMap,
   compareGraphs,
 } from "../src/reports";
@@ -80,4 +81,7 @@ it("escapes diagram text and retains every node", () => {
 });
 it("reports missing browser instead of returning an empty image", async () => {
   await expect(exportPng(policy)).rejects.toThrow("requires a browser");
+});
+it("preserves rendering failures in PDF export", async () => {
+  await expect(exportPdf(policy)).rejects.toThrow("requires a browser");
 });

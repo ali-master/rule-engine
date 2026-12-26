@@ -24,6 +24,7 @@ export default defineConfig({
         },
         rollupOptions: {
           external: [
+            "pdf-lib",
             "@usex/rule-engine",
             "react",
             "react-dom",
