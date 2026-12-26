@@ -160,3 +160,20 @@ const tools = createDevtools({ plugins: [audit] });
 ```
 
 Register synchronously with a unique id and tab title. Slots are widget, toolbar, inspector, visualization, settings and contextMenu (Rule actions). Components and commands receive the current snapshot, optional policy and run, recorder, open and notify. Automatic subscriptions end on destroy. Use only trusted plugins because they run in your application.
+
+### Framework installation
+
+For Vite, add `ruleDevtools({ rules: ["/src/rules/**/*.json"] })` from `@usex/rule-engine-devtools/vite` to plugins. This runs only during serve, deduplicates core, loads the optional default export of a root `rule-engine.config.ts` in the browser, registers matching default-exported rules by filename and disposes on HMR. Use root-relative globs, and set configFile to a different project-relative filename or false. Config is client code. Never put secrets in it.
+
+For manual mounts guard the import with the framework's development flag so production bundlers can drop it. Pick one integration.
+
+| Client                   | Development setup                                                                |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| React or Next App Router | Render RuleDevtools from `/react` in a client component.                         |
+| Vue 3.5+                 | `app.use(vueDevtools(config))`                                                   |
+| Nuxt client plugin       | `export default defineNuxtPlugin(nuxtDevtools(config))`                          |
+| SvelteKit                | `<div use:svelteDevtools={config}></div>`                                        |
+| Angular                  | Call `angularDevtools(inject(DestroyRef), config)()` in the root component.      |
+| Browser                  | `const dispose = installDevtools(config)` and call dispose when leaving the app. |
+
+All helpers except the React component and Vite plugin are from `@usex/rule-engine-devtools/adapters`. They skip server rendering. Framework adapters use the same React-based dock, so install its React peers even for other host frameworks.

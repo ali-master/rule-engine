@@ -1,3 +1,4 @@
+"use client";
 import { useEffect } from "react";
 import { createDevtools } from "./mount";
 import type { DevtoolsConfig } from "./mount";
