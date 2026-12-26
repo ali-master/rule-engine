@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import {
   writeFile,
   rm,
@@ -225,4 +225,29 @@ export function environmentStore(
   if (!["development", "staging", "production"].includes(environment))
     throw new Error("Invalid environment");
   return tenantStore(join(root, "environments", environment), tenant);
+}
+function bucket(experimentId: string, subject: string) {
+  if (!experimentId || !subject)
+    throw new Error("Missing experiment or subject");
+  return (
+    createHash("sha256")
+      .update(JSON.stringify([experimentId, subject]))
+      .digest()
+      .readUInt32BE() /
+    2 ** 32
+  );
+}
+export async function experiment(
+  id: string,
+  subject: string,
+  a: RuleType,
+  b: RuleType,
+  input: Record<string, unknown>,
+) {
+  const variant = bucket(id, subject) < 0.5 ? "A" : "B";
+  const { result } = await RuleEngine.getInstance().trace(
+    variant === "A" ? a : b,
+    input,
+  );
+  return { variant, result };
 }

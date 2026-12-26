@@ -8,6 +8,7 @@ import {
   tenantStore,
   stageNames,
   RuleVersions,
+  experiment,
   environmentStore,
   authorized,
 } from "../src";
@@ -105,3 +106,20 @@ it("isolates releases across environments", () =>
     await prod.save("p", await dev.read("p", 1), 0);
     expect(await prod.stage("p", 1)).toBe("draft");
   }));
+it("assigns stable subjects and executes only the chosen arm", async () => {
+  const run = (subject: string) =>
+    experiment(
+      "shipping",
+      subject,
+      policy,
+      { ...policy, default: { value: 42 } },
+      { x: 0 },
+    );
+  expect(await run("abc")).toEqual(await run("abc"));
+  const samples = await Promise.all(
+    Array.from({ length: 20 }, (_, i) => run(String(i))),
+  );
+  expect(new Set(samples.map((row) => row.variant)).size).toBe(2);
+  for (const sample of samples)
+    expect(sample.result.value).toBe(sample.variant === "A" ? false : 42);
+});

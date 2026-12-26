@@ -36,3 +36,7 @@ Use `tenantStore(root, tenantId)` with a server-resolved tenant identifier and w
 ## Phase 20E — Environments
 
 Use `environmentStore(root, tenantId, "staging")` for separate development, staging or production histories. Promote by reading a reviewed source version and saving it to the destination with its own expected version. This creates a draft and retains the destination approval process. Check permissions in both environments.
+
+## Phase 20F — A/B testing
+
+Use `await experiment("shipping-v1", stableId, control, candidate, input)`. The assignment is deterministic and approximately 50/50 across subjects. Only the assigned rule runs. Aggregate variant and result against your business metric. No identities or outcomes are persisted. Use opaque server-resolved identifiers.
