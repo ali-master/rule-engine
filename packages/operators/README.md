@@ -61,3 +61,5 @@ Register once at startup before validating policies. Existing names are preserve
 - **standard-deviation** — Compare population standard deviation to inclusive min and max.
 
 - **fuzzy-match** — Match normalized Levenshtein similarity of at least 0.8. Inputs are case sensitive and limited to 4096 UTF-16 code units.
+
+- **similarity** — Compare normalized similarity to a minimum in [0, 1] using the target string to.

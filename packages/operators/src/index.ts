@@ -308,3 +308,11 @@ export const fuzzyMatch = define(
   text,
   (a, b) => fuzzy(a, b) >= 0.8,
 );
+
+export const similarity = define(
+  "similarity",
+  "Compare normalized similarity to a minimum in [0, 1] using the target string to.",
+  text,
+  z.object({ to: text, min: z.number().min(0).max(1) }),
+  (a, v) => fuzzy(a, v.to) >= v.min,
+);
