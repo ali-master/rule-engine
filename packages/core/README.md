@@ -991,3 +991,9 @@ Mutation cache keys use synchronous SHA-256 through js-sha256 in both browser an
 ## Phase 23A — Counterfactuals
 
 Use `await counterfactual(rule, input)` for a single flat AND of safe integer comparisons on top-level fields. It intersects equality and order bounds per field, selects the closest valid integer and verifies the candidate with the current engine. Inspect changes (field, from, to), candidate and result. An already matching input needs no changes. Null indicates incompatible bounds or unsuccessful verification. Unsupported shapes throw. Use pure numeric rules without mutations. This targets a route match, not a particular business payload. Run the policy tests.
+
+## Phase 23B — Historical debugging
+
+Use `const snapshot = await engine.capture(rule, input)` on a trusted, structured-cloneable policy. The record contains start time in epoch milliseconds, the policy, original and mutated inputs, check results, resolved operands and original timing. Store it privately with the application version. Records may contain secrets. Avoid recording when data retention is prohibited.
+
+Pass `snapshot.trace` to TraceReplay to inspect steps. Call `await engine.reconstruct(snapshot)` to run the decision traversal again using the saved check results, including time-sensitive and external checks. This avoids live services and clock reads by operators. Register the same operator names for validation. Reconstructed timings are not the historical timings. Mismatched paths and missing or surplus checks reject. Only accept trusted, unmodified records. This replays observations, not the implementation of historical services. Run `bun run test:unit test/facts.spec.ts`.

@@ -37,3 +37,16 @@ it("never falls through to inherited providers or supplied data", async () => {
     ),
   ).rejects.toThrow("Unknown fact");
 });
+it("reconstructs decisions offline from a historical snapshot", async () => {
+  const input = { score: 10 };
+  const snapshot = await engine.capture(rule, input);
+  const calls = score.mock.calls.length;
+  input.score = 0;
+  expect(snapshot.input.score).toBe(10);
+  expect(snapshot.trace.steps[0]?.actual).toBe(10);
+  const replay = await engine.reconstruct(snapshot);
+  expect(replay.result).toEqual(snapshot.trace.result);
+  expect(score.mock.calls).toHaveLength(calls);
+  snapshot.checks.pop();
+  await expect(engine.reconstruct(snapshot)).rejects.toThrow("Mismatched");
+});

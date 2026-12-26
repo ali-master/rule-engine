@@ -30,7 +30,23 @@ export interface ExecutionTrace<T = unknown> {
 }
 
 export type StepHandler = (step: Readonly<TraceStep>) => Promise<void>;
+interface RecordedCheck {
+  path: string;
+  operator: string;
+  field: string;
+  result: EvaluationResult;
+}
+export interface DecisionRecord {
+  at: number;
+  rule: RuleType;
+  input: CriteriaObject;
+  resolved: CriteriaObject;
+  checks: RecordedCheck[];
+  trace: ExecutionTrace;
+}
 interface Recorder {
+  capture?: RecordedCheck[];
+  playback?: RecordedCheck[];
   onStep?: StepHandler;
   steps: TraceStep[];
   includeValues: boolean;
@@ -250,12 +266,34 @@ export class Evaluator<T = any> {
     return { matches, fallback };
   }
 
+  async reconstruct(record: DecisionRecord) {
+    const { rule, resolved, checks } = structuredClone(record);
+    const steps: TraceStep[] = [];
+    const result = await asyncResult(
+      this.evaluateRule(
+        this.discovery.getConditions(rule),
+        resolved,
+        rule.default,
+        {
+          steps,
+          indexed: Array.isArray(rule.conditions),
+          includeValues: false,
+          playback: checks.reverse(),
+        },
+      ),
+      resolved,
+    );
+    if (checks.length) throw new Error("Unused recorded checks");
+    return { result, steps };
+  }
+
   async trace(
     rule: RuleType,
     criteria: CriteriaObject,
     includeValues = false,
     facts?: FactProviders,
     onStep?: StepHandler,
+    capture?: RecordedCheck[],
   ): Promise<ExecutionTrace<T>> {
     const steps: TraceStep[] = [];
     const result = await asyncResult(
@@ -267,6 +305,7 @@ export class Evaluator<T = any> {
           steps,
           includeValues,
           onStep,
+          capture,
           indexed: Array.isArray(rule.conditions),
         },
       ),
@@ -522,6 +561,26 @@ export class Evaluator<T = any> {
     path: string,
   ): Traversal<T> {
     const start = trace ? performance.now() : 0;
+    if (trace?.playback) {
+      const check = trace.playback.pop();
+      if (
+        !check ||
+        check.path !== path ||
+        check.operator !== constraint.operator ||
+        check.field !== constraint.field ||
+        typeof check.result?.isPassed !== "boolean"
+      )
+        throw new Error("Mismatched recorded check");
+      trace.steps.push({
+        kind: "constraint",
+        path,
+        operator: check.operator,
+        field: check.field,
+        isPassed: check.result.isPassed,
+        durationMs: 0,
+      });
+      return check.result;
+    }
     // Resolve field value
     const fieldValue = constraint.field.startsWith("@fact:")
       ? yield constraint.field.slice(6)
@@ -538,6 +597,14 @@ export class Evaluator<T = any> {
       criteria,
       fieldValue,
       constraintValue,
+    );
+    trace?.capture?.push(
+      structuredClone({
+        path,
+        operator: constraint.operator,
+        field: constraint.field,
+        result,
+      }),
     );
     trace?.steps.push({
       kind: "constraint",

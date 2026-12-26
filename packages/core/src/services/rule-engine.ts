@@ -2,6 +2,7 @@ import type {
   StepHandler,
   FactProviders,
   ExecutionTrace,
+  DecisionRecord,
 } from "@root/services/evaluator";
 import { Validator } from "@root/services/validator";
 import { Evaluator } from "@root/services/evaluator";
@@ -157,6 +158,31 @@ export class RuleEngine {
       await this.mutator.mutate(input),
       this.config.facts,
     );
+  }
+
+  async capture(
+    rule: RuleType,
+    input: CriteriaObject,
+  ): Promise<DecisionRecord> {
+    if (Array.isArray(input)) throw new TypeError("Expected one input");
+    this.assertValid(rule);
+    const snapshot = structuredClone({ rule, input });
+    const at = Date.now();
+    const resolved = await this.mutator.mutate(structuredClone(input));
+    const checks: DecisionRecord["checks"] = [];
+    const trace = await this.evaluator.trace(
+      snapshot.rule,
+      resolved,
+      true,
+      this.config.facts,
+      undefined,
+      checks,
+    );
+    return structuredClone({ ...snapshot, at, resolved, checks, trace });
+  }
+  reconstruct(record: DecisionRecord) {
+    this.assertValid(record.rule);
+    return this.evaluator.reconstruct(record);
   }
 
   async trace<T = unknown>(
