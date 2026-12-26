@@ -23,6 +23,7 @@ import Flame from "./Flame";
 import Budgets from "./Budgets";
 import Memory from "./Memory";
 import Optimize from "./Optimize";
+import Arena from "./Arena";
 export const catalog: {
   tab: string;
   title: string;
@@ -90,4 +91,9 @@ catalog.push({
   title: "Optimization suggestions",
   tab: "Performance",
   component: Optimize,
+});
+catalog.push({
+  title: "Benchmark arena",
+  tab: "Performance",
+  component: Arena,
 });

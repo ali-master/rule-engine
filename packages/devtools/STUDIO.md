@@ -145,3 +145,9 @@ Verify with `bun run test:unit test/plan23.test.tsx`.
 Performance → **Optimization suggestions**. Review measured failure rates and cost per comparison. For flat AND gates the highest failure-per-millisecond check is a candidate to move earlier. Suggestions also flag expensive providers and repeated captured inputs. Only reorder independent, pure checks. Benchmark before deploying.
 
 Verify with `bun run test:unit test/plan24.test.tsx`.
+
+### 25. Benchmark arena
+
+Performance → **Benchmark arena**. Run a warmed same-input benchmark in the current browser. Compare evaluator, compiled plan, local memoized result and incremental trace using mean and P95 milliseconds. The local hit includes key serialization. Numbers exclude application I/O, mutations and plan construction. Coarse clocks may report zero.
+
+Verify with `bun run test:unit test/plan25.test.tsx`.
