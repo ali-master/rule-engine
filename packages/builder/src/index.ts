@@ -66,6 +66,7 @@ export {
   operatorCategories,
   operatorConfigs,
 } from "./utils/operators";
+export { sharedDrafts } from "./utils/shared-drafts";
 // Re-export from rule engine
 export { ConditionTypes, Operators } from "@usex/rule-engine";
 export type {

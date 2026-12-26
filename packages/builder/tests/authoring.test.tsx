@@ -10,6 +10,8 @@ import {
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ConstraintEditor } from "../src/components/ConstraintEditor";
+import { encodeStateAsUpdate, Doc, applyUpdate } from "yjs";
+import { sharedDrafts } from "../src/utils/shared-drafts";
 
 const fields = schemaFields({
   properties: {
@@ -101,4 +103,28 @@ it("shows an author note without exposing it in a failure message", async () => 
       { role: "user" },
     ),
   ).not.toHaveProperty("message", "Review quarterly");
+});
+it("preserves concurrent revisions and converges after explicit resolution", () => {
+  const a = new Doc();
+  const b = new Doc();
+  const left = sharedDrafts(a, "shipping");
+  const right = sharedDrafts(b, "shipping");
+  const events: number[] = [];
+  const stop = left.subscribe((rows) => events.push(rows.length));
+  const base = left.publish(ruleTemplate("pricing"), []);
+  applyUpdate(b, encodeStateAsUpdate(a));
+  left.publish(ruleTemplate("discount"), [base]);
+  right.publish(ruleTemplate("access"), [base]);
+  applyUpdate(a, encodeStateAsUpdate(b));
+  expect(left.read()).toHaveLength(2);
+  stop();
+  left.publish(
+    ruleTemplate("validation"),
+    left.read().map((r) => r.id),
+  );
+  applyUpdate(b, encodeStateAsUpdate(a));
+  expect(right.read()).toEqual(left.read());
+  expect(events).toEqual([0, 1, 1, 2]);
+  a.destroy();
+  b.destroy();
 });

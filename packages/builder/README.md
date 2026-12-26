@@ -736,3 +736,20 @@ Call `editChecks(rule, (check, path) => selected.has(path) ? { ...check, field: 
 ## Phase 18F — Inline documentation
 
 Use the Author note field on a constraint in the tree or standard editor. The optional note string travels with the rule JSON independently from the evaluation message. Clearing the field omits the note on JSON export. Do not put secrets in notes. Run the authoring tests to verify read-only display.
+
+## Phase 18G — Collaborative drafts
+
+Use a Yjs Doc connected to an authenticated provider of your choice. Keep one room per access boundary. The adapter shares whole JSON drafts with explicit conflict resolution. Your provider handles transport, persistence and authorization.
+
+```ts
+const session = sharedDrafts(doc, "shipping");
+const unsubscribe = session.subscribe((choices) => {
+  // Render incoming drafts and let the author select or merge concurrent choices.
+  showDrafts(choices);
+});
+const id = session.publish(rule, []);
+session.publish(editedRule, [id]);
+unsubscribe();
+```
+
+Connect publish to a validated editor change, using only the ids of revisions actually edited. Subscribe immediately returns the current choices and observes local and remote transactions. Skip invalid drafts and avoid publishing changes triggered by your subscription. A new draft replaces only the named choices. Simultaneous edits remain as alternatives. Publish a reviewed merge with all resolved ids. A new subscription after disconnection reads the synchronized choices. Run the authoring tests for a two-document update exchange and conflict resolution.
