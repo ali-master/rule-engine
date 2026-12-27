@@ -229,3 +229,9 @@ Verify with `bun run test:unit test/next37.test.tsx`.
 Insights → **Failure behavior**. Set the input field to omit and a provider to interrupt. Compare the sandbox decision with normal, missing-field, provider-error and timeout scenarios. A match is interpreted as allow. Exceptions are reported as unresolved. A provider that is not read is explicitly marked. No application fallback is assumed.
 
 Verify with `bun run test:unit test/next38.test.tsx`.
+
+### 39. Decision integrity
+
+Insights → **Decision integrity**. Capture a baseline and keep the panel open to monitor added, removed and modified definitions, revisions, environment and recording settings. Only differing IDs are shown. This local comparison is not an authenticity certificate.
+
+Verify with `bun run test:unit test/next39.test.tsx`.

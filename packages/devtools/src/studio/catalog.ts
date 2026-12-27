@@ -103,6 +103,7 @@ import Reorder from "./Reorder";
 import Sensitive from "./Sensitive";
 import Permissions from "./Permissions";
 import Failure from "./Failure";
+import Integrity from "./Integrity";
 export const catalog: {
   tab: string;
   title: string;
@@ -462,4 +463,9 @@ catalog.push({
   title: "Failure behavior",
   tab: "Insights",
   component: Failure,
+});
+catalog.push({
+  title: "Decision integrity",
+  tab: "Insights",
+  component: Integrity,
 });
