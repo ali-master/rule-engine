@@ -82,6 +82,7 @@ import Calendar from "./Calendar";
 import BoundaryMap from "./BoundaryMap";
 import Chaos from "./Chaos";
 import Monte from "./Monte";
+import Parallel from "./Parallel";
 export const catalog: {
   tab: string;
   title: string;
@@ -340,4 +341,9 @@ catalog.push({
   title: "Monte Carlo simulation",
   tab: "Playground",
   component: Monte,
+});
+catalog.push({
+  title: "Parallel universe",
+  tab: "Playground",
+  component: Parallel,
 });

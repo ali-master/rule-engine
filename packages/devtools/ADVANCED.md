@@ -103,3 +103,9 @@ Verify with `bun run test:unit test/next16.test.tsx`.
 Playground → **Monte Carlo simulation**. Set 1–10,000 trials and numeric ranges per field. Each field takes [minimum, maximum] and uses independent uniform or triangular draws. Results show counts and empirical percentages per distinct outcome. No population guarantees. Simulations yield every 100 trials.
 
 Verify with `bun run test:unit test/next17.test.tsx`.
+
+### 18. Parallel universe
+
+Playground → **Parallel universe**. Edit input and provide one to eight rule definitions in rules. The default duplicates the selected definition so you can edit a candidate. Calls start together and report outcomes or validation errors by slot without aborting sibling evaluations.
+
+Verify with `bun run test:unit test/next18.test.tsx`.
