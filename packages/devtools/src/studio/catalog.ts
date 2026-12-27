@@ -101,6 +101,7 @@ import CacheLab from "./CacheLab";
 import Costs from "./Costs";
 import Reorder from "./Reorder";
 import Sensitive from "./Sensitive";
+import Permissions from "./Permissions";
 export const catalog: {
   tab: string;
   title: string;
@@ -450,4 +451,9 @@ catalog.push({
   title: "Sensitive data flow",
   tab: "Sessions",
   component: Sensitive,
+});
+catalog.push({
+  title: "Permission matrix",
+  tab: "Insights",
+  component: Permissions,
 });

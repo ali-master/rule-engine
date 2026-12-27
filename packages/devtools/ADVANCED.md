@@ -217,3 +217,9 @@ Verify with `bun run test:unit test/next35.test.tsx`.
 Sessions → **Sensitive data flow**. Enter a dot-separated input path to trace identical primitive values or redaction markers through resolved data, recorded fact operands and output. The view prints paths only. Matching values do not prove provenance. Redacted values cannot be linked across stages.
 
 Verify with `bun run test:unit test/next36.test.tsx`.
+
+### 37. Permission matrix
+
+Insights → **Permission matrix**. Define a list of role, resource, action and expected allow flags. Each row becomes a sandbox input. A match means allow. Compare expected versus actual before applying any policy. Errors never count as a denial or successful comparison.
+
+Verify with `bun run test:unit test/next37.test.tsx`.
