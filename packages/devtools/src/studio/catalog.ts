@@ -98,6 +98,7 @@ import Redundant from "./Redundant";
 import Sampling from "./Sampling";
 import Leaks from "./Leaks";
 import CacheLab from "./CacheLab";
+import Costs from "./Costs";
 export const catalog: {
   tab: string;
   title: string;
@@ -437,3 +438,4 @@ catalog.push({
   tab: "Performance",
   component: CacheLab,
 });
+catalog.push({ title: "Operator costs", tab: "Performance", component: Costs });

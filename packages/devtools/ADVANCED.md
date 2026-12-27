@@ -199,3 +199,9 @@ Verify with `bun run test:unit test/next32.test.tsx`.
 Performance → **Cache intelligence**. Move the capacity slider to simulate LRU eviction across the buffer. Compare observed hit and miss counts with estimated cold and capacity misses. The model keys on environment, ID, revision and input, skipping absent or masked inputs. It does not infer actual cache internals or provider freshness.
 
 Verify with `bun run test:unit test/next33.test.tsx`.
+
+### 34. Operator costs
+
+Performance → **Operator costs**. Sort observed comparisons by total elapsed time, average time or call count. The bars scale to the largest value. Group timers and reused comparisons are excluded to avoid counting nested time twice.
+
+Verify with `bun run test:unit test/next34.test.tsx`.
