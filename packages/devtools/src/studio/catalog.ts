@@ -111,6 +111,7 @@ import Gaps from "./Gaps";
 import Documentation from "./Documentation";
 import FixPreview from "./FixPreview";
 import Team from "./Team";
+import Threads from "./Threads";
 export const catalog: {
   tab: string;
   title: string;
@@ -503,3 +504,8 @@ catalog.push({
   component: FixPreview,
 });
 catalog.push({ title: "Live collaboration", tab: "Sessions", component: Team });
+catalog.push({
+  title: "Threaded comments",
+  tab: "Sessions",
+  component: Threads,
+});

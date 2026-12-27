@@ -283,3 +283,9 @@ Verify with `bun run test:unit test/next46.test.tsx`.
 Enable collaboration.cursors on each participant and set publish for editors. Pointer positions, tab, tool and selected rule ID are shared inside the dock only. Visible peers are restricted to the same tab, tool and rule and expire after five seconds. Use distinct display names. Cursor writes are throttled to two per second.
 
 Verify with `bun run test:unit test/next47.test.tsx`.
+
+### 48. Threaded comments
+
+Sessions → **Threaded comments**. Join a collaboration room. Choose a rule revision and optionally a condition path, then post a comment. Use @name to mention a teammate in the thread. Reply, resolve and reopen are editor operations. Mentions are visible in the room only. Do not include personal data. Messages expire with the shared event buffer.
+
+Verify with `bun run test:unit test/next48.test.tsx`.
