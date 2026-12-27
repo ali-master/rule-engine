@@ -37,3 +37,9 @@ Verify with `bun run test:unit test/next05.test.tsx`.
 Insights → **Automatic bug hunter**. Choose a captured input and specify an optional invariant (always pass, always fail or repeatable only). Probe up to 128 single-field boundary values, nulls and type changes. Failures include the witness and error. Verify custom dependencies before interpreting a sandbox error as a defect.
 
 Verify with `bun run test:unit test/next06.test.tsx`.
+
+### 7. Minimal reproduction
+
+Debugger → **Minimal reproduction**. Start with a captured case that reproduces a surprising outcome. The reducer removes input keys and nested condition array items while preserving validation and the baseline result or error message. It tries up to 256 deletions, reports the retained case and never edits the live rule. A local minimum may still be reducible by changing multiple fields.
+
+Verify with `bun run test:unit test/next07.test.tsx`.

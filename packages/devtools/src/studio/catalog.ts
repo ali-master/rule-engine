@@ -71,6 +71,7 @@ import Stream from "./Stream";
 import Breakpoints from "./Breakpoints";
 import Lens from "./Lens";
 import Hunter from "./Hunter";
+import Shrink from "./Shrink";
 export const catalog: {
   tab: string;
   title: string;
@@ -278,4 +279,9 @@ catalog.push({
   title: "Automatic bug hunter",
   tab: "Insights",
   component: Hunter,
+});
+catalog.push({
+  title: "Minimal reproduction",
+  tab: "Debugger",
+  component: Shrink,
 });
