@@ -97,3 +97,9 @@ Verify with `bun run test:unit test/next15.test.tsx`.
 Playground → **Chaos engineering**. Set input, optional drop (top-level key), provider name without @fact:, response and fault. delay applies delayMs up to 2 seconds. timeout and disconnect inject local provider failures only when read. Missing providers remain unavailable. Application traffic is unaffected.
 
 Verify with `bun run test:unit test/next16.test.tsx`.
+
+### 17. Monte Carlo simulation
+
+Playground → **Monte Carlo simulation**. Set 1–10,000 trials and numeric ranges per field. Each field takes [minimum, maximum] and uses independent uniform or triangular draws. Results show counts and empirical percentages per distinct outcome. No population guarantees. Simulations yield every 100 trials.
+
+Verify with `bun run test:unit test/next17.test.tsx`.

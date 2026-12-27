@@ -81,6 +81,7 @@ import Sunburst from "./Sunburst";
 import Calendar from "./Calendar";
 import BoundaryMap from "./BoundaryMap";
 import Chaos from "./Chaos";
+import Monte from "./Monte";
 export const catalog: {
   tab: string;
   title: string;
@@ -334,4 +335,9 @@ catalog.push({
   title: "Chaos engineering",
   tab: "Playground",
   component: Chaos,
+});
+catalog.push({
+  title: "Monte Carlo simulation",
+  tab: "Playground",
+  component: Monte,
 });
