@@ -49,3 +49,9 @@ Verify with `bun run test:unit test/next07.test.tsx`.
 Insights → **Decision inconsistencies**. Compare repeated executions with identical rule, revision, environment, captured input, resolved input and observed fact operands. Overrides, masked inputs and missing fact values are excluded. Compare only what was recorded. Clock reads and hidden provider state can explain differences.
 
 Verify with `bun run test:unit test/next08.test.tsx`.
+
+### 9. Suspicious conditions
+
+Insights → **Suspicious conditions**. Review repeated comparisons, inverted numeric bounds and strict equality comparisons with mismatched observed primitive types. Each warning includes the condition path. Matches in separate branches may be deliberate.
+
+Verify with `bun run test:unit test/next09.test.tsx`.

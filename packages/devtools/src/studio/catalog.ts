@@ -73,6 +73,7 @@ import Lens from "./Lens";
 import Hunter from "./Hunter";
 import Shrink from "./Shrink";
 import Inconsistent from "./Inconsistent";
+import Suspicious from "./Suspicious";
 export const catalog: {
   tab: string;
   title: string;
@@ -290,4 +291,9 @@ catalog.push({
   title: "Decision inconsistencies",
   tab: "Insights",
   component: Inconsistent,
+});
+catalog.push({
+  title: "Suspicious conditions",
+  tab: "Insights",
+  component: Suspicious,
 });
