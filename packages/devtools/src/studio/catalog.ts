@@ -118,6 +118,7 @@ import Market from "./Market";
 import Adaptive from "./Adaptive";
 import Pip from "./Pip";
 import Scrub from "./Scrub";
+import Guide from "./Guide";
 export const catalog: {
   tab: string;
   title: string;
@@ -537,3 +538,8 @@ catalog.push({
 });
 catalog.push({ title: "Picture in picture", tab: "Overview", component: Pip });
 catalog.push({ title: "Timeline scrubber", tab: "Timeline", component: Scrub });
+catalog.push({
+  title: "Interactive onboarding",
+  tab: "Overview",
+  component: Guide,
+});

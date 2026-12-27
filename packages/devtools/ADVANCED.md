@@ -355,3 +355,9 @@ Verify with `bun run test:unit test/next58.test.tsx`.
 Timeline → **Timeline scrubber**. Adjust the start and end handles to isolate a range in the retained buffer. Zoom the colored markers and select a frame, or loop through the range. Mint is a match, amber a fallback and coral an error. Hold recording first for a fixed range.
 
 Verify with `bun run test:unit test/next59.test.tsx`.
+
+### 60. Interactive onboarding
+
+Overview → **Interactive onboarding**. Start the guided exercise and follow the highlighted controls. Execute a built-in shipping rule below its threshold, move the slider across the boundary and compare the second trace. The exercise works without host inputs. Reset repeats it without writing to the host.
+
+Verify with `bun run test:unit test/next60.test.tsx`.
