@@ -107,6 +107,7 @@ import Integrity from "./Integrity";
 import Retention from "./Retention";
 import Agent from "./Agent";
 import Analytics from "./Analytics";
+import Gaps from "./Gaps";
 export const catalog: {
   tab: string;
   title: string;
@@ -487,3 +488,4 @@ catalog.push({
   tab: "Assistant",
   component: Analytics,
 });
+catalog.push({ title: "AI test gaps", tab: "Assistant", component: Gaps });

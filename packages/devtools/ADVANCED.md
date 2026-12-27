@@ -253,3 +253,9 @@ Verify with `bun run test:unit test/next41.test.tsx`.
 Assistant → **Natural language analytics**. Ask in Persian or English, for example «کدام Ruleها در ۵۰۰ اجرای اخیر بیشتر از ۱۰ میلی‌ثانیه زمان برده‌اند؟» (Which rules exceeded 10 ms in the last 500 calls?). Numeric window and minimum latency filters run locally. The assistant receives the question, selected rule and aggregate table for interpretation. Raw inputs stay local.
 
 Verify with `bun run test:unit test/next42.test.tsx`.
+
+### 43. AI test gaps
+
+Assistant → **AI test gaps**. Save fixtures using Record as test. This view runs those inputs for the selected revision, identifies untested outcomes and requests business scenarios for missing paths. Inspect the outgoing prompt first. The provider receives the rule, uncovered paths and optional business goal, without fixture values.
+
+Verify with `bun run test:unit test/next43.test.tsx`.
