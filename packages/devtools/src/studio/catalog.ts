@@ -126,6 +126,7 @@ import Funnel from "./Funnel";
 import Forecast from "./Forecast";
 import Hub from "./Hub";
 import Incident from "./Incident";
+import Health from "./Health";
 export const catalog: {
   tab: string;
   title: string;
@@ -576,4 +577,9 @@ catalog.push({
   title: "Incident investigation",
   tab: "Sessions",
   component: Incident,
+});
+catalog.push({
+  title: "Decision health center",
+  tab: "Overview",
+  component: Health,
 });

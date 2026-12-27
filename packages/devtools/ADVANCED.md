@@ -415,3 +415,9 @@ Verify with `bun run test:unit test/next68.test.tsx`.
 Sessions → **Incident investigation**. Choose an anchor decision and a time window in seconds. Switch between all nearby calls and the active correlation ID. Expand the incident timeline for timings, failed paths, errors and revision transitions. Add the investigation summary, review and save a local JSON report. IDs and narrative may be sensitive. Inputs and outputs are excluded.
 
 Verify with `bun run test:unit test/next69.test.tsx`.
+
+### 70. Decision health center
+
+Overview → **Decision health center**. Adjust the latency budget and weight sliders. Performance is the percentage within budget. Reliability counts non-error calls. Coverage measures visited leaf paths across registered revisions. Maintainability uses the complexity score. Consistency measures agreement with the first outcome for comparable repeated inputs. Missing metrics are excluded from the weighted average. Zero total weight produces no score. Warnings below 90 suggest the next tool. Scores summarize the retained sample only.
+
+Verify with `bun run test:unit test/next70.test.tsx`.
