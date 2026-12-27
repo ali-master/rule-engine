@@ -301,3 +301,9 @@ Verify with `bun run test:unit test/next49.test.tsx`.
 Sessions → **Review workspace**. Edit a candidate or select a local version. Inspect the diff and run saved tests from the current revision. Connected editors can publish the status and test counts for that exact candidate. Approval requires passing local tests. The latest status is advisory and does not deploy changes or replace server-side approvals.
 
 Verify with `bun run test:unit test/next50.test.tsx`.
+
+### 51. Browser extension
+
+Load extensions/browser as an unpacked Chrome extension or select its manifest as a temporary Firefox add-on. In a trusted development page import exposePanel from @usex/rule-engine-devtools/browser and call const stop = exposePanel(tools, window). Open the browser developer tools and select Rule Engine. The extension polls the fixed opt-in bridge for 100 recent summaries, without host permissions or captured operands. Call stop() on teardown. Page scripts can read the exposed summaries.
+
+Verify with `bun run test:unit test/next51.test.tsx`.
