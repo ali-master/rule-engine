@@ -83,6 +83,7 @@ import BoundaryMap from "./BoundaryMap";
 import Chaos from "./Chaos";
 import Monte from "./Monte";
 import Parallel from "./Parallel";
+import Traffic from "./Traffic";
 export const catalog: {
   tab: string;
   title: string;
@@ -346,4 +347,9 @@ catalog.push({
   title: "Parallel universe",
   tab: "Playground",
   component: Parallel,
+});
+catalog.push({
+  title: "Traffic simulator",
+  tab: "Performance",
+  component: Traffic,
 });

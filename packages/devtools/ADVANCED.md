@@ -109,3 +109,9 @@ Verify with `bun run test:unit test/next17.test.tsx`.
 Playground → **Parallel universe**. Edit input and provide one to eight rule definitions in rules. The default duplicates the selected definition so you can edit a candidate. Calls start together and report outcomes or validation errors by slot without aborting sibling evaluations.
 
 Verify with `bun run test:unit test/next18.test.tsx`.
+
+### 19. Traffic simulator
+
+Performance → **Traffic simulator**. Use an array of stages. Each stage schedules users simultaneous local evaluations for rounds iterations with a gap in ms. Increase users across stages to ramp up or create a burst. Results include throughput, error count and observed p95. This measures one browser event loop with no external requests.
+
+Verify with `bun run test:unit test/next19.test.tsx`.
