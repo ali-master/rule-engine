@@ -127,3 +127,9 @@ Verify with `bun run test:unit test/next20.test.tsx`.
 Timeline → **Session filmstrip**. Start capture on a secure origin, choose the development tab in the browser picker and trigger evaluations. The recorder samples the most recent available video frame on completion. Click a thumbnail to open its decision. Stop releases the stream. Leaving the view also discards up to 40 local thumbnails. Screens may contain sensitive text. Frames are never included in exports.
 
 Verify with `bun run test:unit test/next21.test.tsx`.
+
+### 22. Deterministic replay
+
+Debugger → **Deterministic replay**. Rebuild from the captured timestamp, resolved input and recorded provider values. Expose host randomness as named facts so its recorded draws are reused. Replay freezes six built-in relative date comparisons. Review the reproduced result beside the original. Unknown providers, masked data and unmodified custom clocks cannot be reconstructed.
+
+Verify with `bun run test:unit test/next22.test.tsx`.

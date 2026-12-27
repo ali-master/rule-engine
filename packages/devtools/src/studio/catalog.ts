@@ -86,6 +86,7 @@ import Parallel from "./Parallel";
 import Traffic from "./Traffic";
 import Sensitivity from "./Sensitivity";
 import Filmstrip from "./Filmstrip";
+import Deterministic from "./Deterministic";
 export const catalog: {
   tab: string;
   title: string;
@@ -364,4 +365,9 @@ catalog.push({
   title: "Session filmstrip",
   tab: "Timeline",
   component: Filmstrip,
+});
+catalog.push({
+  title: "Deterministic replay",
+  tab: "Debugger",
+  component: Deterministic,
 });
