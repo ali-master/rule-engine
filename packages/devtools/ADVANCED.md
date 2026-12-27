@@ -403,3 +403,9 @@ Verify with `bun run test:unit test/next66.test.tsx`.
 Import createTenantInspector from the tenants entry in a trusted server. Supply a Map of tenant IDs to { limit, rules: ["ship"] } policies and an asynchronous authorize(request) callback returning the verified tenant ID. Call push(tenant, row) from a trusted tenant-scoped evaluation callback. Mount handle as a GET route for Remote debugging hub. The server never uses query or body tenant IDs. Each tenant has a separate bounded summary buffer, rule allowlist and report. Use purge(id) to discard that buffer. Never attach a global recorder to multiple tenants without server-side attribution.
 
 Verify with `bun run test:unit test/next67.test.tsx`.
+
+### 68. Read-only production observability
+
+Use observeMetrics from @usex/rule-engine-devtools/observe without mounting the development dock. Pass { sampleRate: 0.01, maxPerMinute: 60, limit: 100 } then read observer.snapshot() and call observer.destroy() on shutdown. Only rounded durations, mode, cache state and error flags are stored. No definitions, operands, identifiers, event objects or output values leave the callback. Sampling and a per-minute cap bound retention, but the engine still incurs diagnostics overhead. Measure on representative workloads before rollout.
+
+Verify with `bun run test:unit test/next68.test.tsx`.
