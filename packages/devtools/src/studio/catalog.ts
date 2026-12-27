@@ -117,6 +117,7 @@ import Approvals from "./Approvals";
 import Market from "./Market";
 import Adaptive from "./Adaptive";
 import Pip from "./Pip";
+import Scrub from "./Scrub";
 export const catalog: {
   tab: string;
   title: string;
@@ -535,3 +536,4 @@ catalog.push({
   component: Adaptive,
 });
 catalog.push({ title: "Picture in picture", tab: "Overview", component: Pip });
+catalog.push({ title: "Timeline scrubber", tab: "Timeline", component: Scrub });

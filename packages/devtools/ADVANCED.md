@@ -349,3 +349,9 @@ Verify with `bun run test:unit test/next57.test.tsx`.
 Overview → **Picture in picture**. Click Float monitor on browsers with Document Picture-in-Picture. The floating window subscribes to the recorder and displays counts, latest rule and status. Closing it releases the subscription. Other browsers can open the same compact view in a normal popup without always-on-top behavior.
 
 Verify with `bun run test:unit test/next58.test.tsx`.
+
+### 59. Timeline scrubber
+
+Timeline → **Timeline scrubber**. Adjust the start and end handles to isolate a range in the retained buffer. Zoom the colored markers and select a frame, or loop through the range. Mint is a match, amber a fallback and coral an error. Hold recording first for a fixed range.
+
+Verify with `bun run test:unit test/next59.test.tsx`.
