@@ -1,3 +1,4 @@
+import { NodeGraph } from "./NodeGraph";
 import type { StudioProps } from "./ui";
 import type { TraceStep } from "@usex/rule-engine";
 import { milliseconds, json, display } from "../model";
@@ -18,20 +19,25 @@ export default function Lens({ run }: StudioProps) {
   const s = list[focus] ?? list[0];
   return s ? (
     <div className="scene">
-      <div className="tracks">
-        {list.map((x, i) => (
-          <button
-            key={i}
-            style={{ scale: x === s ? 1.12 : 0.9 }}
-            onFocus={() => setFocus(i)}
-            onPointerEnter={() => setFocus(i)}
-            onClick={() => setFocus(i)}
-            aria-pressed={x === s}
-          >
-            {display(x)}
-          </button>
-        ))}
-      </div>
+      <NodeGraph
+        paths={list.map((x) => x.path)}
+        node={(path) => {
+          const i = list.findIndex((step) => step.path === path);
+          const x = list[i];
+          return (
+            <button
+              key={i}
+              style={{ scale: x === s ? 1.12 : 0.9 }}
+              onFocus={() => setFocus(i)}
+              onPointerEnter={() => setFocus(i)}
+              onClick={() => setFocus(i)}
+              aria-pressed={x === s}
+            >
+              {display(x)}
+            </button>
+          );
+        }}
+      />
       <div className="beam">
         <strong className={s.isPassed ? "ok" : "warn"}>{display(s)}</strong>
         <code>{milliseconds(s.durationMs)} ms</code>

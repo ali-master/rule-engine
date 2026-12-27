@@ -10,17 +10,18 @@ export function retained(refs: WeakRef<Run>[], rows: readonly Run[]) {
   }).length;
 }
 export default function Leaks({ state }: StudioProps) {
-  const refs = useRef<WeakRef<Run>[]>([]);
+  const baselineRef = useRef<WeakRef<Run>[]>([]);
   const [history, setHistory] = useState<
     { heap?: number; outside: number; bytes: number }[]
   >([]);
   function take(reset: boolean) {
-    if (reset) refs.current = state.runs.slice(-500).map((r) => new WeakRef(r));
+    if (reset)
+      baselineRef.current = state.runs.slice(-500).map((r) => new WeakRef(r));
     const f = footprint(state);
     setHistory([
       {
         heap: f.heap,
-        outside: retained(refs.current, state.runs),
+        outside: retained(baselineRef.current, state.runs),
         bytes: f.history,
       },
       ...(reset ? [] : history.slice(0, 29)),

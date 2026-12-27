@@ -1,6 +1,7 @@
 import type { StudioProps } from "./ui";
 import { useState, useEffect } from "react";
 import type { Run } from "../runtime";
+import { SkipForward, SkipBack, Play, Pause, Clapperboard } from "lucide-react";
 import { json, display } from "../model";
 export function frame(r: Run, n: number) {
   return r.trace.steps[Math.max(0, Math.min(r.trace.steps.length - 1, n))];
@@ -28,10 +29,26 @@ function Film({ row }: { row: Run }) {
   }, [index, speed, playing, count]);
   return (
     <>
-      <div className="scene">
-        <small>
-          FRAME {index + 1} / {count} · {s.path}
-        </small>
+      <div className="scene cinema" data-matched={s.isPassed}>
+        <div className="orbit-head">
+          <small>
+            <Clapperboard /> FRAME {index + 1} / {count} · {s.path}
+          </small>
+          <b className={s.isPassed ? "ok" : "warn"}>
+            {s.isPassed ? "Matched" : "Missed"} · {s.durationMs.toFixed(3)} ms
+          </b>
+        </div>
+        <div className="reel">
+          {row.trace.steps.map((step, i) => (
+            <i
+              key={i}
+              style={{
+                opacity: i > index ? 0.25 : 1,
+                background: step.isPassed ? "#45cfaa" : "#f2ae67",
+              }}
+            />
+          ))}
+        </div>
         <div className="tracks">
           {row.trace.steps.map((step, i) => (
             <button
@@ -44,18 +61,36 @@ function Film({ row }: { row: Run }) {
             </button>
           ))}
         </div>
-        <div className="beam" key={index}>
-          <code>{json(s.actual ?? s.kind)}</code>
-          <strong>{s.operator ?? display(s)}</strong>
-          <code>{json(s.expected)}</code>
+        <div
+          className="beam"
+          key={index}
+          style={{ animationDuration: `${1 / speed}s` }}
+        >
+          <code>
+            <small>{s.field ?? "Source"}</small>
+            {s.kind === "constraint"
+              ? s.actual === undefined
+                ? "Not captured"
+                : json(s.actual)
+              : display(s)}
+          </code>
+          <strong>
+            <small>{s.kind}</small>
+            {s.operator ?? (s.isPassed ? "Matched" : "Fallback")}
+          </strong>
+          <code>
+            <small>{s.kind === "constraint" ? "Expected" : "Outcome"}</small>
+            {s.kind === "constraint"
+              ? s.expected === undefined
+                ? "—"
+                : json(s.expected)
+              : json(s.isPassed)}
+          </code>
         </div>
-        <b className={s.isPassed ? "ok" : "warn"}>
-          {s.isPassed ? "Matched" : "Missed"} · {s.durationMs.toFixed(3)} ms
-        </b>
       </div>
       <div className="tools">
         <button disabled={!index} onClick={() => setIndex(index - 1)}>
-          ← Back
+          <SkipBack /> Back
         </button>
         <button
           className="primary"
@@ -64,13 +99,14 @@ function Film({ row }: { row: Run }) {
             setPlaying(!playing);
           }}
         >
+          {playing ? <Pause /> : <Play />}
           {playing ? "Pause" : "Play"}
         </button>
         <button
           disabled={index >= count - 1}
           onClick={() => setIndex(index + 1)}
         >
-          Next →
+          Next <SkipForward />
         </button>
         {[0.5, 1, 2, 4].map((v) => (
           <button

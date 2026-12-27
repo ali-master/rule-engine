@@ -1808,3 +1808,368 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
     transition: none;
   }
 }
+.orbit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.orbit-head small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.orbit-head span {
+  font-size: 12px;
+  color: var(--accent);
+}
+.orbital {
+  position: relative;
+  max-width: 660px;
+  margin: auto;
+  background: radial-gradient(ellipse at center, var(--soft), transparent 66%);
+}
+.orbital canvas {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.orbit-grid,
+.orbit-grid:before,
+.orbit-grid:after {
+  position: absolute;
+  inset: 10% 12%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 25%, transparent);
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
+.orbit-grid:before,
+.orbit-grid:after {
+  content: "";
+  inset: 16%;
+  transform: rotate(26deg);
+}
+.orbit-grid:after {
+  inset: 32%;
+  border-style: solid;
+}
+.studio button.star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.star i {
+  background: var(--accent);
+  height: 12px;
+  width: 12px;
+  border-radius: 100%;
+  border: 2px solid var(--ink);
+  box-shadow:
+    0 0 0 7px var(--soft),
+    0 0 26px var(--accent);
+}
+.star span {
+  position: absolute;
+  inset-block-start: 24px;
+  min-width: 110px;
+  width: max-content;
+  max-width: 155px;
+  text-align: center;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font-weight: 650;
+  transition: transform 0.2s;
+  overflow-wrap: anywhere;
+}
+.star:is(:hover, :focus) span {
+  border-color: var(--accent);
+  transform: translateY(4px);
+}
+.star small,
+.cinema .beam small {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.cinema {
+  --pulse: #f6af66;
+}
+.cinema[data-matched="true"] {
+  --pulse: #40cfac;
+}
+.cinema .beam {
+  padding: 36px 0;
+  animation-name: none;
+}
+.cinema .beam:after {
+  background: var(--pulse);
+  box-shadow: 0 0 18px var(--pulse);
+  animation-duration: inherit;
+}
+.cinema .beam:before {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pulse) 0 4px,
+    transparent 4px 8px
+  );
+}
+.cinema .beam > * {
+  padding: 18px 22px;
+  min-width: 110px;
+  max-width: 32%;
+  font-size: 18px;
+  line-height: 1.55;
+  text-align: center;
+  overflow: auto;
+  max-height: 180px;
+  white-space: pre-wrap;
+  animation: enterView 0.28s ease-out;
+}
+.cinema .beam strong {
+  background: var(--card);
+  border-color: var(--pulse);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--pulse) 15%, transparent);
+  font-size: 16px;
+}
+.cinema .tracks button {
+  margin-inline-end: 8px;
+  position: relative;
+  border-radius: 11px;
+}
+.cinema .tracks button:not(:last-child):after {
+  content: "›";
+  position: absolute;
+  inset-inline-end: -15px;
+  color: var(--muted);
+}
+.reel {
+  display: flex;
+  gap: 5px;
+  margin-block: 16px 3px;
+}
+.reel i {
+  flex: 1;
+  height: 5px;
+  border-radius: 8px;
+  transition: opacity 0.3s;
+}
+.studio .health-board {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  align-items: center;
+  gap: 26px;
+}
+.health-board section {
+  text-align: center;
+}
+.dial {
+  position: relative;
+  max-width: 238px;
+  margin: auto;
+}
+.dial svg {
+  width: 100%;
+  height: auto;
+  transform: rotate(126deg);
+  stroke: var(--line);
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.dial circle:nth-child(2) {
+  stroke: var(--accent);
+  transition: stroke-dasharray 0.5s ease;
+}
+.dial circle:last-child {
+  stroke-width: 3;
+  stroke: var(--muted);
+}
+.dial div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+}
+.dial strong {
+  font-size: clamp(34px, 6cqw, 65px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.health-board section label {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+}
+.health-board .heat {
+  background: none;
+  border: none;
+  padding: 0;
+  grid-template-columns: minmax(108px, 1fr) 2fr 48px;
+  font-weight: 650;
+  margin: 0;
+}
+.health-board .tools {
+  font-size: 11px;
+  gap: 10px;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.health-board .tools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.health-board .tools small {
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+.factors > div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.factors > div:last-child {
+  border: 0;
+}
+.studio input[type="range"] {
+  cursor: pointer;
+  accent-color: var(--accent);
+  height: 12px;
+}
+.factors input[type="range"] {
+  width: 80px;
+}
+@container workspace (width<670px) {
+  .studio .health-board {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .dial {
+    width: 155px;
+  }
+  .cinema .beam {
+    gap: 10px;
+  }
+  .cinema .beam > * {
+    padding: 9px 5px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .orbital .star span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema .beam > * {
+    animation: none;
+  }
+  .dial circle:nth-child(2) {
+    transition: none;
+  }
+}
+.node-tree {
+  display: flex;
+  padding: 16px;
+  overflow: auto;
+  --wire: color-mix(in srgb,var(--accent) 54%,transparent);
+}
+.node-tree ul {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+}
+.node-tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 10px 0;
+}
+.node-tree li:before,
+.node-tree li:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 18px;
+  border-top: 1px solid var(--wire);
+}
+.node-tree li:before {
+  right: 50%;
+  border-inline-end: 1px solid var(--wire);
+}
+.node-tree li:after {
+  left: 50%;
+}
+.node-tree li:first-child:before,
+.node-tree li:last-child:after {
+  border-top: 0;
+}
+.node-tree li ul {
+  position: relative;
+  margin-top: 18px;
+}
+.node-tree li ul:before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  top: -18px;
+  left: 50%;
+  border-inline-start: 1px solid var(--wire);
+}
+.node-tree > ul > li:before,
+.node-tree > ul > li:after {
+  display: none;
+}
+.node-tree button {
+  background: var(--card);
+  border-radius: 11px;
+  min-width: 100px;
+}
+.node-tree button[aria-pressed="true"] {
+  background: var(--soft);
+  box-shadow: 0 0 23px var(--soft);
+}
+.node-tree small {
+  display: block;
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 5px;
+}
+.knob {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  margin-block: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+}
+.knob .tools {
+  margin: 0;
+}
+.studio .deck .knob button {
+  padding: 7px;
+}
+.knob input {
+  width: 100%;
+  min-width: 0;
+}
+.knob button[aria-pressed="true"] {
+  box-shadow: inset 0 0 14px var(--soft);
+}

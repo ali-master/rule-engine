@@ -1,3 +1,4 @@
+import { NodeGraph } from "./NodeGraph";
 import type { StudioProps } from "./ui";
 import type { TraceStep, RuleType } from "@usex/rule-engine";
 import { checks } from "@usex/rule-engine-testing/browser";
@@ -15,14 +16,20 @@ export default function Breakpoints({ run }: StudioProps) {
   const resumeRef = useRef<(ok: boolean) => void>(() => {});
   useEffect(() => () => resumeRef.current(false), []);
   if (!run?.input) return <p>Capture input first.</p>;
+  const labels = new Map(
+    checks(run.rule).leaves.map((x) => [x.path, x.check.field]),
+  );
   return (
     <>
       <div className="scene">
         <small>Arm a node · sandbox</small>
-        <div className="tracks">
-          {points(run.rule).map((p) => (
+        <NodeGraph
+          paths={points(run.rule)}
+          node={(p) => (
             <button
               key={p}
+              title={p}
+              aria-label={`Breakpoint ${p}`}
               disabled={!!paused}
               aria-pressed={armed.includes(p)}
               onClick={() =>
@@ -33,10 +40,14 @@ export default function Breakpoints({ run }: StudioProps) {
                 )
               }
             >
-              {paused?.path === p ? "▶" : armed.includes(p) ? "●" : "○"} {p}
+              {paused?.path === p ? "▶" : armed.includes(p) ? "●" : "○"}{" "}
+              <span>
+                {labels.get(p) ?? "Group"}
+                <small>{p}</small>
+              </span>
             </button>
-          ))}
-        </div>
+          )}
+        />
       </div>
       {paused && (
         <>

@@ -229,6 +229,16 @@ function Dock({ recorder, options, sdk }: DockProps) {
           "Context chat",
           "Natural language drafts",
           "Share session",
+          "Decision cinema",
+          "Visual breakpoints",
+          "Presentation mode",
+          "Threaded comments",
+          "Incident investigation",
+          "AI fix preview",
+          "Review workspace",
+          "Timeline branching",
+          "Chaos engineering",
+          "Parallel universe",
         ].includes(title)
       )
         setSelected(selectedRun.key);

@@ -2,6 +2,68 @@
 
 Start in a development build. Open the dock with Alt+R and search by title with Mod+K. Use trusted definitions and synthetic inputs. Experiments run locally unless a transport or assistant is configured. A finite sample describes only tested cases. Run commands from packages/devtools.
 
+## First investigation
+
+1. Open the [demo](./README.md#preview) with `/?panel`. Change the checkout total, then select the shipping evaluation. In **Decision cinema**, advance one step at a time. Hover or focus a node in the lens to inspect its value. Group nodes represent the nearest recorded parent.
+2. In **Visual breakpoints**, arm a condition and click **Start sandbox**. Compare the paused actual value with its expected threshold. Continue to the next armed step or stop. Capture inputs only for development data you are permitted to inspect.
+3. In the experiment forms, edit the visible parameters or expand **Experiment settings · JSON** for arrays and nested values. Both editors share the same draft. **Reset** restores the starting parameters. Run again after editing to get a new result.
+4. Open **Decision health center**. Adjust the latency budget and change a factor’s weight to zero to exclude it. A dash means no weighted measurement is available. Compare scores using the same sample and weights.
+
+| Tools                                              | Sections |
+| -------------------------------------------------- | -------- |
+| Playback, debugging and diagnosis                  | 1–10     |
+| Interactive visualizations and sandbox experiments | 11–20    |
+| Session recording and UI correlation               | 21–30    |
+| Performance and data controls                      | 31–40    |
+| Assistant and team reviews                         | 41–50    |
+| Extensions, automation and workspace controls      | 51–60    |
+| Business metrics and operations                    | 61–70    |
+
+## Development setup
+
+Use the [mount instructions](./README.md#quick-start) for the standard dock. For the browser extension, opt in only on a trusted development page.
+
+```ts
+if (import.meta.env.DEV) {
+  const { createDevtools } = await import("@usex/rule-engine-devtools/mount");
+  const { exposePanel } = await import("@usex/rule-engine-devtools/browser");
+  const tools = createDevtools({ recording: { captureInputs: true } });
+  const stop = exposePanel(tools, window);
+  import.meta.hot?.dispose(() => {
+    stop();
+    tools.destroy();
+  });
+}
+```
+
+For shared sessions, mount one handler per authorized team. The adapter below assumes the host supplies `verifyMembership` and `getShortLivedToken`. Never derive the member’s role from posted data.
+
+```ts
+// Server module, mounted at /debug/team for GET and POST
+import { createRoom } from "@usex/rule-engine-devtools/room";
+export const handle = createRoom(async (request) => {
+  const member = await verifyMembership(request, "team");
+  if (!member) return undefined;
+  return { name: member.name, role: member.canEdit ? "editor" : "viewer" };
+});
+```
+
+```ts
+// Client module, with publishing disabled for viewers
+const tools = createDevtools({
+  collaboration: { endpoint: "/debug/team", token: getShortLivedToken },
+});
+```
+
+Use a sanitized recording for local tools. Run each command separately after building the package. The second command waits for an MCP client on standard input.
+
+```sh
+node bin/cli.mjs monitor ./session.json --once
+node bin/mcp.mjs ./session.json list inspect trace
+```
+
+## Feature reference
+
 ### 1. Decision cinema
 
 Debugger → **Decision cinema**. Select a recorded run and press Play. Step back, jump to a node or choose a speed. The illuminated path follows recorded completion order, including group results. Playback is illustrative and does not repeat application calls. Empty traces have no frames.

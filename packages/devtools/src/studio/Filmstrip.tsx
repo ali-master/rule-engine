@@ -9,12 +9,14 @@ export function appendFrame(
 }
 export default function Filmstrip({ recorder, state, inspect }: StudioProps) {
   const [frames, setFrames] = useState<{ key: string; url: string }[]>([]);
+  const [pending, setPending] = useState(false);
   const [live, setLive] = useState(false);
   const [error, setError] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const stopRef = useRef(() => {});
   useEffect(() => () => stopRef.current(), []);
   async function start() {
+    setPending(true);
     const video = videoRef.current!;
     try {
       const media = await navigator.mediaDevices.getDisplayMedia({
@@ -64,13 +66,18 @@ export default function Filmstrip({ recorder, state, inspect }: StudioProps) {
     } catch (e) {
       stopRef.current();
       setError(String(e));
+    } finally {
+      setPending(false);
     }
   }
   return (
     <>
       <video muted hidden ref={videoRef} />
       <p>Share only your development tab. Captures visible text.</p>
-      <button onClick={live ? () => stopRef.current() : start}>
+      <button
+        disabled={pending}
+        onClick={live ? () => stopRef.current() : start}
+      >
         {live ? "Stop capture" : "Start capture"}
       </button>
       {error && <p role="alert">{error}</p>}

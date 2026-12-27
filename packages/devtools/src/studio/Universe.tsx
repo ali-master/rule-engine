@@ -7,11 +7,19 @@ export function universe(state: Snapshot, angle: number) {
   const groups = [...new Set(points.map((p) => p.group))];
   const stars = points.map((p, i) => {
     const a = angle + (2 * Math.PI * groups.indexOf(p.group)) / groups.length;
-    const b = i * 2.4 + angle;
-    const x = 0.57 * Math.cos(a) + 0.21 * Math.sin(b);
-    const y = 0.36 * Math.cos(b * 2) + 0.18 * Math.sin(a);
-    const z = 0.53 * Math.sin(a) + 0.2 * Math.cos(b);
-    return { ...p, xyz: [x, y, z, p.size] };
+    const single = groups.length === 1;
+    const radius = single ? (points.length === 1 ? 0 : 0.62) : 0.2;
+    const b = (i * 2 * Math.PI) / points.length + angle;
+    const x = (single ? 0 : 0.51 * Math.cos(a)) + radius * Math.sin(b);
+    const y = (single ? 0 : 0.43 * Math.sin(a)) + radius * Math.cos(b);
+    const z = 0.38 * Math.sin(a) + 0.21 * Math.cos(b + angle);
+    const w = 1.1 + z * 0.43;
+    return {
+      ...p,
+      left: 50 + (50 * x) / w,
+      top: 50 - (50 * y) / w,
+      xyz: [x, y, z, p.size],
+    };
   });
   return {
     stars,
@@ -21,6 +29,7 @@ export function universe(state: Snapshot, angle: number) {
   };
 }
 export default function Universe({ state, select }: StudioProps) {
+  const [focus, setFocus] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [angle, setAngle] = useState(0);
   const { stars, links } = useMemo(
@@ -31,7 +40,7 @@ export default function Universe({ state, select }: StudioProps) {
     const canvas = canvasRef.current!;
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      canvas.hidden = true;
+      canvas.style.visibility = "hidden";
       return;
     }
     const program = gl.createProgram()!;
@@ -45,11 +54,11 @@ export default function Universe({ state, select }: StudioProps) {
     }
     shader(
       gl.VERTEX_SHADER,
-      "attribute vec4 a;varying float t;void main(){float w=1.1+a.z*.43;gl_Position=vec4(a.xyz,w);gl_PointSize=a.w*2.2/w;t=a.z;}",
+      "attribute vec4 a;varying float t;void main(){float w=1.1+a.z*.43;gl_Position=vec4(a.xyz,w);gl_PointSize=a.w*4.5/w;t=a.z;}",
     );
     shader(
       gl.FRAGMENT_SHADER,
-      "precision mediump float;uniform bool dotMode;varying float t;void main(){float d=dotMode?length(gl_PointCoord-.5):.0;if(d>.5)discard;gl_FragColor=vec4(mix(vec3(.29,1.,.82),vec3(.69,.49,1.),.5+t*.6),dotMode?1.-d:.28);}",
+      "precision mediump float;uniform bool dotMode;varying float t;void main(){float d=dotMode?length(gl_PointCoord-.5):.0;if(d>.5)discard;gl_FragColor=vec4(mix(vec3(.29,1.,.82),vec3(.69,.49,1.),.5+t*.6),dotMode?smoothstep(0.,.45,.5-d):.52);}",
     );
     gl.linkProgram(program);
     gl.useProgram(program);
@@ -77,13 +86,50 @@ export default function Universe({ state, select }: StudioProps) {
   }, [stars, links]);
   return (
     <div className="scene">
-      <canvas
-        ref={canvasRef}
-        width={760}
-        height={420}
-        style={{ width: "100%" }}
-        aria-label="Rule clusters"
-      />
+      <div className="orbit-head">
+        <small>
+          {stars.length} rules · {links.length / 2} shared connections
+        </small>
+        <span>
+          {stars.find((x) => x.id === focus)?.name ?? "Hover to inspect"}
+        </span>
+      </div>
+      <div className="orbital">
+        <div className="orbit-grid" aria-hidden="true" />
+        <canvas
+          ref={canvasRef}
+          width={760}
+          height={420}
+          style={{ width: "100%" }}
+          aria-label="Rule clusters"
+        />
+        {stars.map((s, i) => (
+          <button
+            type="button"
+            className="star"
+            key={s.id}
+            aria-label={`Inspect ${s.name}`}
+            onPointerEnter={() => setFocus(s.id)}
+            onFocus={() => setFocus(s.id)}
+            onClick={() => select(s.id)}
+            style={{
+              left: `${s.left}%`,
+              top: `${s.top}%`,
+              zIndex: s.id === focus ? 3 : 1,
+            }}
+          >
+            <i />
+            {(stars.length <= 9 || focus === s.id) && (
+              <span>
+                <small>
+                  {String(i + 1).padStart(2, "0")} · {s.group}
+                </small>
+                {s.name}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
       <label>
         Orbit
         <input
