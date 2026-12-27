@@ -247,3 +247,9 @@ Verify with `bun run test:unit test/next40.test.tsx`.
 Assistant → **AI debugging agent**. Requires assistant. Review the selected definition and step outcomes. Start launches two requests, one for at most 12 structured cases and one for diagnosis from the local comparison verdicts. Generated inputs are interpreted only as JSON. No shell, source code, live providers or edits are available to the model.
 
 Verify with `bun run test:unit test/next41.test.tsx`.
+
+### 42. Natural language analytics
+
+Assistant → **Natural language analytics**. Ask in Persian or English, for example «کدام Ruleها در ۵۰۰ اجرای اخیر بیشتر از ۱۰ میلی‌ثانیه زمان برده‌اند؟» (Which rules exceeded 10 ms in the last 500 calls?). Numeric window and minimum latency filters run locally. The assistant receives the question, selected rule and aggregate table for interpretation. Raw inputs stay local.
+
+Verify with `bun run test:unit test/next42.test.tsx`.

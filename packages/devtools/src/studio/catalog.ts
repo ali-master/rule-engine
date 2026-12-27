@@ -106,6 +106,7 @@ import Failure from "./Failure";
 import Integrity from "./Integrity";
 import Retention from "./Retention";
 import Agent from "./Agent";
+import Analytics from "./Analytics";
 export const catalog: {
   tab: string;
   title: string;
@@ -480,4 +481,9 @@ catalog.push({
   title: "AI debugging agent",
   tab: "Assistant",
   component: Agent,
+});
+catalog.push({
+  title: "Natural language analytics",
+  tab: "Assistant",
+  component: Analytics,
 });
