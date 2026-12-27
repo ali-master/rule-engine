@@ -361,3 +361,9 @@ Verify with `bun run test:unit test/next59.test.tsx`.
 Overview → **Interactive onboarding**. Start the guided exercise and follow the highlighted controls. Execute a built-in shipping rule below its threshold, move the slider across the boundary and compare the second trace. The exercise works without host inputs. Reset repeats it without writing to the host.
 
 Verify with `bun run test:unit test/next60.test.tsx`.
+
+### 61. Business impact dashboard
+
+Insights → **Business impact dashboard**. Select a rule, enter a numeric input path and specify the rate and fixed contribution per match. A 0.15 rate models a 15% discount. Totals exclude errors, overrides and nonnumeric amounts. Negative values represent costs. The match rate includes all successful decisions. Figures describe recorded traffic only.
+
+Verify with `bun run test:unit test/next61.test.tsx`.

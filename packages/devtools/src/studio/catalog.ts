@@ -119,6 +119,7 @@ import Adaptive from "./Adaptive";
 import Pip from "./Pip";
 import Scrub from "./Scrub";
 import Guide from "./Guide";
+import ImpactKpi from "./ImpactKpi";
 export const catalog: {
   tab: string;
   title: string;
@@ -542,4 +543,9 @@ catalog.push({
   title: "Interactive onboarding",
   tab: "Overview",
   component: Guide,
+});
+catalog.push({
+  title: "Business impact dashboard",
+  tab: "Insights",
+  component: ImpactKpi,
 });
