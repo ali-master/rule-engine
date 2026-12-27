@@ -1,0 +1,16 @@
+{
+  "name": "usex-rule-inspector",
+  "publisher": "usex",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./index.cjs",
+  "activationEvents": ["onCommand:usex.loadRecording"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "usex.loadRecording",
+        "title": "Rule Engine: Load recording"
+      }
+    ]
+  }
+}

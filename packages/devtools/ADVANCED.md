@@ -307,3 +307,9 @@ Verify with `bun run test:unit test/next50.test.tsx`.
 Load extensions/browser as an unpacked Chrome extension or select its manifest as a temporary Firefox add-on. In a trusted development page import exposePanel from @usex/rule-engine-devtools/browser and call const stop = exposePanel(tools, window). Open the browser developer tools and select Rule Engine. The extension polls the fixed opt-in bridge for 100 recent summaries, without host permissions or captured operands. Call stop() on teardown. Page scripts can read the exposed summaries.
 
 Verify with `bun run test:unit test/next51.test.tsx`.
+
+### 52. VS Code extension
+
+Build with bun run build:editor. Start VS Code with --extensionDevelopmentPath=/absolute/path/to/packages/devtools/dist/vscode. Place a comment containing @rule ship on a source line. Run Rule Engine: Load recording and choose a trusted session JSON file. The editor displays the most recent revision's status, latency, failures and visited leaf coverage. Reload after exporting a new session. No file is changed and no network request is made.
+
+Verify with `bun run test:unit test/next52.test.tsx`.
