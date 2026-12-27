@@ -133,3 +133,9 @@ Verify with `bun run test:unit test/next21.test.tsx`.
 Debugger → **Deterministic replay**. Rebuild from the captured timestamp, resolved input and recorded provider values. Expose host randomness as named facts so its recorded draws are reused. Replay freezes six built-in relative date comparisons. Review the reproduced result beside the original. Unknown providers, masked data and unmodified custom clocks cannot be reconstructed.
 
 Verify with `bun run test:unit test/next22.test.tsx`.
+
+### 23. Timeline branching
+
+Timeline → **Timeline branching**. Set start to a retained run key and patch to top-level input replacements. Fork the next 100 calls into an isolated sequence, carrying the patch forward. Each step uses that event's own captured input and observed providers. Edit and repeat to explore a different future. Missing dependencies are reported per event.
+
+Verify with `bun run test:unit test/next23.test.tsx`.

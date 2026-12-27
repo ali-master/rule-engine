@@ -87,6 +87,7 @@ import Traffic from "./Traffic";
 import Sensitivity from "./Sensitivity";
 import Filmstrip from "./Filmstrip";
 import Deterministic from "./Deterministic";
+import Forks from "./Forks";
 export const catalog: {
   tab: string;
   title: string;
@@ -370,4 +371,9 @@ catalog.push({
   title: "Deterministic replay",
   tab: "Debugger",
   component: Deterministic,
+});
+catalog.push({
+  title: "Timeline branching",
+  tab: "Timeline",
+  component: Forks,
 });
