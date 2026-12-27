@@ -85,3 +85,9 @@ Verify with `bun run test:unit test/next13.test.tsx`.
 Timeline → **Execution calendar**. The heat grid ends on the most recent recorded UTC day. Select calls, errors or outcome transitions for each rule. Click a day for exact counts and jump to a decision. Days outside the current recorder or imported session have no samples.
 
 Verify with `bun run test:unit test/next14.test.tsx`.
+
+### 15. Decision boundary map
+
+Insights → **Decision boundary map**. Choose two distinct input paths and numeric endpoints. Sweep 21 values per axis over the captured input. Mint tiles match and amber tiles fall back. Hover or focus to inspect coordinates. Replace masked fields before interpreting the map. Only sampled grid points are evaluated.
+
+Verify with `bun run test:unit test/next15.test.tsx`.

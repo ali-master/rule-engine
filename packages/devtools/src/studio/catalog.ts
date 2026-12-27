@@ -79,6 +79,7 @@ import Universe from "./Universe";
 import Sankey from "./Sankey";
 import Sunburst from "./Sunburst";
 import Calendar from "./Calendar";
+import BoundaryMap from "./BoundaryMap";
 export const catalog: {
   tab: string;
   title: string;
@@ -322,4 +323,9 @@ catalog.push({
   title: "Execution calendar",
   tab: "Timeline",
   component: Calendar,
+});
+catalog.push({
+  title: "Decision boundary map",
+  tab: "Insights",
+  component: BoundaryMap,
 });
