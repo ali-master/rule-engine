@@ -74,6 +74,7 @@ import Hunter from "./Hunter";
 import Shrink from "./Shrink";
 import Inconsistent from "./Inconsistent";
 import Suspicious from "./Suspicious";
+import Recommend from "./Recommend";
 export const catalog: {
   tab: string;
   title: string;
@@ -296,4 +297,9 @@ catalog.push({
   title: "Suspicious conditions",
   tab: "Insights",
   component: Suspicious,
+});
+catalog.push({
+  title: "Debug recommendations",
+  tab: "Debugger",
+  component: Recommend,
 });

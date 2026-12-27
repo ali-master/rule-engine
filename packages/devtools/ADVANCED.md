@@ -55,3 +55,9 @@ Verify with `bun run test:unit test/next08.test.tsx`.
 Insights → **Suspicious conditions**. Review repeated comparisons, inverted numeric bounds and strict equality comparisons with mismatched observed primitive types. Each warning includes the condition path. Matches in separate branches may be deliberate.
 
 Verify with `bun run test:unit test/next09.test.tsx`.
+
+### 10. Debug recommendations
+
+Debugger → **Debug recommendations**. Get next steps ranked by failure, inconsistent outcomes, suspicious checks, missing input and unvisited paths for the selected revision. Each action opens a relevant dock tab and identifies the suggested tool. No requests are sent.
+
+Verify with `bun run test:unit test/next10.test.tsx`.
