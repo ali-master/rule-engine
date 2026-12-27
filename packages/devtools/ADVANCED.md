@@ -205,3 +205,9 @@ Verify with `bun run test:unit test/next33.test.tsx`.
 Performance → **Operator costs**. Sort observed comparisons by total elapsed time, average time or call count. The bars scale to the largest value. Group timers and reused comparisons are excluded to avoid counting nested time twice.
 
 Verify with `bun run test:unit test/next34.test.tsx`.
+
+### 35. Optimization preview
+
+Performance → **Optimization preview**. Select a flat AND or OR of literal built-in comparisons. The candidate puts frequently decisive checks first. Run the sandbox on up to 100 captured cases, five passes each. Only candidates matching every observed result are exposed for manual review. Results include parsing overhead and cannot establish general equivalence.
+
+Verify with `bun run test:unit test/next35.test.tsx`.

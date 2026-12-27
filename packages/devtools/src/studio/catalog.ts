@@ -99,6 +99,7 @@ import Sampling from "./Sampling";
 import Leaks from "./Leaks";
 import CacheLab from "./CacheLab";
 import Costs from "./Costs";
+import Reorder from "./Reorder";
 export const catalog: {
   tab: string;
   title: string;
@@ -439,3 +440,8 @@ catalog.push({
   component: CacheLab,
 });
 catalog.push({ title: "Operator costs", tab: "Performance", component: Costs });
+catalog.push({
+  title: "Optimization preview",
+  tab: "Performance",
+  component: Reorder,
+});
