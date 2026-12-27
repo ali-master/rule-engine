@@ -97,6 +97,7 @@ import StateLinks from "./StateLinks";
 import Redundant from "./Redundant";
 import Sampling from "./Sampling";
 import Leaks from "./Leaks";
+import CacheLab from "./CacheLab";
 export const catalog: {
   tab: string;
   title: string;
@@ -430,4 +431,9 @@ catalog.push({
   title: "Memory leak investigation",
   tab: "Performance",
   component: Leaks,
+});
+catalog.push({
+  title: "Cache intelligence",
+  tab: "Performance",
+  component: CacheLab,
 });

@@ -193,3 +193,9 @@ Verify with `bun run test:unit test/next31.test.tsx`.
 Performance → **Memory leak investigation**. Take a baseline, repeat an interaction and sample after clearing or evicting old runs. Weak references track up to 500 original run objects without retaining them. Live objects outside the recorder and positive heap growth are leads only. Garbage collection timing and page-wide memory vary.
 
 Verify with `bun run test:unit test/next32.test.tsx`.
+
+### 33. Cache intelligence
+
+Performance → **Cache intelligence**. Move the capacity slider to simulate LRU eviction across the buffer. Compare observed hit and miss counts with estimated cold and capacity misses. The model keys on environment, ID, revision and input, skipping absent or masked inputs. It does not infer actual cache internals or provider freshness.
+
+Verify with `bun run test:unit test/next33.test.tsx`.
