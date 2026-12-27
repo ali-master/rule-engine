@@ -105,6 +105,7 @@ import Permissions from "./Permissions";
 import Failure from "./Failure";
 import Integrity from "./Integrity";
 import Retention from "./Retention";
+import Agent from "./Agent";
 export const catalog: {
   tab: string;
   title: string;
@@ -474,4 +475,9 @@ catalog.push({
   title: "Data retention",
   tab: "Settings",
   component: Retention,
+});
+catalog.push({
+  title: "AI debugging agent",
+  tab: "Assistant",
+  component: Agent,
 });

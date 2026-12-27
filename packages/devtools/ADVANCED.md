@@ -241,3 +241,9 @@ Verify with `bun run test:unit test/next39.test.tsx`.
 Settings → **Data retention**. Set recording.maxAgeMs and recording.maxExecutions in the recorder config. Apply a lifetime in minutes and a count limit from this panel to prune immediately and continue automatic cleanup. Zero minutes disables expiry. Purge clears captured runs including notes. Expired data cannot be restored. Local history, exported files and other applications have independent storage.
 
 Verify with `bun run test:unit test/next40.test.tsx`.
+
+### 41. AI debugging agent
+
+Assistant → **AI debugging agent**. Requires assistant. Review the selected definition and step outcomes. Start launches two requests, one for at most 12 structured cases and one for diagnosis from the local comparison verdicts. Generated inputs are interpreted only as JSON. No shell, source code, live providers or edits are available to the model.
+
+Verify with `bun run test:unit test/next41.test.tsx`.
