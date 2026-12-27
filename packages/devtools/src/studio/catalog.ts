@@ -92,6 +92,7 @@ import Cross from "./Cross";
 import Collections from "./Collections";
 import Overlay from "./Overlay";
 import Renders from "./Renders";
+import Interactions from "./Interactions";
 export const catalog: {
   tab: string;
   title: string;
@@ -400,4 +401,9 @@ catalog.push({
   title: "Render correlation",
   tab: "Performance",
   component: Renders,
+});
+catalog.push({
+  title: "Interaction recorder",
+  tab: "Timeline",
+  component: Interactions,
 });

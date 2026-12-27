@@ -163,3 +163,9 @@ Verify with `bun run test:unit test/next26.test.tsx`.
 Performance → **Render correlation**. Import renderAdapter from the mount entry. Pass renderAdapter(tools, "ship") to React Profiler onRender or call the returned callback from a Vue update hook with ("Cart","update",elapsedMs). The latest preceding execution of that ID within 250 ms of the render window is linked. The in-memory activity buffer holds 250 events. Proximity does not establish causality.
 
 Verify with `bun run test:unit test/next27.test.tsx`.
+
+### 28. Interaction recorder
+
+Timeline → **Interaction recorder**. Start recording and interact with the host document. Clicks, form changes, hash changes and history traversal use only event type and an optional data-rule-id. Input values, text, URL and keystrokes are excluded. The next 1,000 ms or next action bounds the possible decisions. Stop or leave the view to detach.
+
+Verify with `bun run test:unit test/next28.test.tsx`.
