@@ -1,3 +1,4 @@
+import { recent, rank } from "./spotlight";
 import { useState, useRef, useEffect, Component } from "react";
 import type { ReactNode } from "react";
 import type { ViewProps, Command } from "./plugins";
@@ -29,9 +30,9 @@ export function Palette({
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const filtered = commands
-    .filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
-    .slice(0, 40);
+  const [queue, setQueue] = useState<Command[]>([]);
+  const history = recent.get(context.recorder) ?? [];
+  const filtered = rank(commands, query, history);
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -45,7 +46,18 @@ export function Palette({
   async function choose(c: Command) {
     close();
     try {
-      await c.execute(context);
+      for (const action of [...queue, c]) {
+        await action.execute(context);
+        recent.set(
+          context.recorder,
+          [
+            action.title,
+            ...(recent.get(context.recorder) ?? []).filter(
+              (t) => t !== action.title,
+            ),
+          ].slice(0, 12),
+        );
+      }
     } catch (e) {
       context.notify(String(e));
     }
@@ -64,6 +76,12 @@ export function Palette({
           e.target === ref.current?.querySelector("input")
         ) {
           e.preventDefault();
+          if (e.shiftKey) {
+            if (queue.length < 6) setQueue([...queue, filtered[index]]);
+            setIndex(0);
+            setQuery("");
+            return;
+          }
           void choose(filtered[index]);
         }
         if (["ArrowDown", "ArrowUp"].includes(e.key) && filtered.length) {
@@ -86,6 +104,18 @@ export function Palette({
           }}
         />
       </label>
+      <div className="scene">
+        <small>
+          {queue.length
+            ? queue.map((c) => c.title).join(" → ")
+            : "Shift + Enter to queue"}
+        </small>
+        <h3>{filtered[index]?.title}</h3>
+        <p>
+          {context.policy?.name} · {context.state.runs.length} runs ·{" "}
+          {context.state.paused ? "Paused" : "Live"}
+        </p>
+      </div>
       {filtered.map((c, i) => (
         <button key={i} aria-pressed={i === index} onClick={() => choose(c)}>
           {c.title}

@@ -337,3 +337,9 @@ Verify with `bun run test:unit test/next55.test.tsx`.
 Overview → **Adaptive workspace**. Open this workspace and enable Follow workload. The most recent five calls choose debugging on errors, performance on slow calls, testing for trace work and monitoring otherwise. Author mode selects draft and checks. Lock the layout before editing because a preset switch resets local pane state.
 
 Verify with `bun run test:unit test/next56.test.tsx`.
+
+### 57. Spotlight command center
+
+Open Mod+K, type a substring or initials, and use the arrows to preview the highlighted command and selection. Shift+Enter queues up to six actions. Enter executes the queue and final command in order. A failure stops subsequent actions. Dismiss to cancel. Successful titles rank first on reopening within this recorder.
+
+Verify with `bun run test:unit test/next57.test.tsx`.
