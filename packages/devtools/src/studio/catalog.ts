@@ -76,6 +76,7 @@ import Inconsistent from "./Inconsistent";
 import Suspicious from "./Suspicious";
 import Recommend from "./Recommend";
 import Universe from "./Universe";
+import Sankey from "./Sankey";
 export const catalog: {
   tab: string;
   title: string;
@@ -309,3 +310,4 @@ catalog.push({
   tab: "Overview",
   component: Universe,
 });
+catalog.push({ title: "Sankey decisions", tab: "Insights", component: Sankey });

@@ -67,3 +67,9 @@ Verify with `bun run test:unit test/next10.test.tsx`.
 Overview → **Decision universe**. Rotate the WebGL scene with the orbit slider. Group names define clusters, shared fields form links and point size reflects call count. Select a rule by its labelled legend. The graph displays the first 80 policies. The legend works without WebGL.
 
 Verify with `bun run test:unit test/next11.test.tsx`.
+
+### 12. Sankey decisions
+
+Insights → **Sankey decisions**. Follow the selected rule from its entry through distinct visited paths to match, fallback or error. Ribbon thickness represents share of retained calls. Hover a ribbon or open the path legend for exact counts and step sequences.
+
+Verify with `bun run test:unit test/next12.test.tsx`.
