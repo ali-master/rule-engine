@@ -391,3 +391,9 @@ Verify with `bun run test:unit test/next64.test.tsx`.
 Insights → **Business forecast**. Edit a candidate, choose the order amount field and the fraction paid per successful decision. Compare historical and candidate match rates, eligible cases and modeled costs for the last 500 calls. Skipped calls include missing amounts, overrides, masked data and replay errors. This is a fixed-sample comparison with no behavioral forecast.
 
 Verify with `bun run test:unit test/next65.test.tsx`.
+
+### 66. Remote debugging hub
+
+Sessions → **Remote debugging hub**. Configure remotes as an array of { name, endpoint, token: async () => shortLivedToken }. Each endpoint must be a same-origin HTTPS route (or local loopback) that validates the token and proxies an authorized service. Return { rows: [{ id, duration, passed, error }] } with at most 200 rows. Connect fetches immediately and polls every five seconds. Stop aborts requests. No raw inputs, credentials or remote commands are retained.
+
+Verify with `bun run test:unit test/next66.test.tsx`.

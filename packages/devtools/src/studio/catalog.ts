@@ -124,6 +124,7 @@ import CostEstimate from "./CostEstimate";
 import Cohorts from "./Cohorts";
 import Funnel from "./Funnel";
 import Forecast from "./Forecast";
+import Hub from "./Hub";
 export const catalog: {
   tab: string;
   title: string;
@@ -564,4 +565,9 @@ catalog.push({
   title: "Business forecast",
   tab: "Insights",
   component: Forecast,
+});
+catalog.push({
+  title: "Remote debugging hub",
+  tab: "Sessions",
+  component: Hub,
 });

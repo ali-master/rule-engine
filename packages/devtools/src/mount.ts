@@ -16,6 +16,7 @@ export type { AssistantRequest } from "./Assistant";
 export interface DevtoolsConfig extends RecordingOptions {
   collaboration?: import("./team").Collaboration;
   marketplace?: import("./studio/Market").Listing[];
+  remotes?: import("./studio/Hub").Endpoint[];
   inspector?: {
     xray?: boolean;
     bindings?: { id: string; component: string; visibleWhen?: boolean }[];
