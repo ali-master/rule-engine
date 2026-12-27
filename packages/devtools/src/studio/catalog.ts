@@ -84,6 +84,7 @@ import Chaos from "./Chaos";
 import Monte from "./Monte";
 import Parallel from "./Parallel";
 import Traffic from "./Traffic";
+import Sensitivity from "./Sensitivity";
 export const catalog: {
   tab: string;
   title: string;
@@ -352,4 +353,9 @@ catalog.push({
   title: "Traffic simulator",
   tab: "Performance",
   component: Traffic,
+});
+catalog.push({
+  title: "Sensitivity analysis",
+  tab: "Insights",
+  component: Sensitivity,
 });

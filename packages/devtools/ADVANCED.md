@@ -115,3 +115,9 @@ Verify with `bun run test:unit test/next18.test.tsx`.
 Performance → **Traffic simulator**. Use an array of stages. Each stage schedules users simultaneous local evaluations for rounds iterations with a gap in ms. Increase users across stages to ramp up or create a burst. Results include throughput, error count and observed p95. This measures one browser event loop with no external requests.
 
 Verify with `bun run test:unit test/next19.test.tsx`.
+
+### 20. Sensitivity analysis
+
+Insights → **Sensitivity analysis**. Provide a map of field paths to candidate arrays. Each comparison changes exactly one field on the same captured baseline. Rankings measure the fraction of alternatives that change the decision or output. They depend on your chosen alternatives.
+
+Verify with `bun run test:unit test/next20.test.tsx`.
