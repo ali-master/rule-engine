@@ -379,3 +379,9 @@ Verify with `bun run test:unit test/next62.test.tsx`.
 Insights → **Cohort analysis**. Group the selected rule's eligible decisions by a recorded input path such as member or order.type. Use non-sensitive dimensions only. Each bar reports matches over the group's eligible calls. Unavailable or compound fields share an Unknown group.
 
 Verify with `bun run test:unit test/next63.test.tsx`.
+
+### 64. Decision funnel
+
+Insights → **Decision funnel**. Enter comma-separated rule IDs in execution order. Each correlation ID counts as one journey. A stage advances only on its first matching call if successful. Missing stages, errors and fallbacks stop progression. Uncorrelated runs are excluded.
+
+Verify with `bun run test:unit test/next64.test.tsx`.
