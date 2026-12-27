@@ -96,6 +96,7 @@ import Interactions from "./Interactions";
 import StateLinks from "./StateLinks";
 import Redundant from "./Redundant";
 import Sampling from "./Sampling";
+import Leaks from "./Leaks";
 export const catalog: {
   tab: string;
   title: string;
@@ -424,4 +425,9 @@ catalog.push({
   title: "CPU sampling",
   tab: "Performance",
   component: Sampling,
+});
+catalog.push({
+  title: "Memory leak investigation",
+  tab: "Performance",
+  component: Leaks,
 });

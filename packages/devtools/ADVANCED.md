@@ -187,3 +187,9 @@ Verify with `bun run test:unit test/next30.test.tsx`.
 Performance → **CPU sampling**. Paste a Chrome CPU profile (nodes, samples and timeDeltas). Enter the exact wrapper function name used exclusively for this rule. The table aggregates sampled leaf time under that frame by operator or function. Time deltas are converted from microseconds. Names lost to minification and overlapping samples limit attribution.
 
 Verify with `bun run test:unit test/next31.test.tsx`.
+
+### 32. Memory leak investigation
+
+Performance → **Memory leak investigation**. Take a baseline, repeat an interaction and sample after clearing or evicting old runs. Weak references track up to 500 original run objects without retaining them. Live objects outside the recorder and positive heap growth are leads only. Garbage collection timing and page-wide memory vary.
+
+Verify with `bun run test:unit test/next32.test.tsx`.
