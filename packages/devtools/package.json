@@ -9,7 +9,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts src/devframe.ts src/frame.ts src/bridge.ts src/server.ts src/remote.ts src/ai.ts src/quality.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm && vite build frame --base ./ --outDir ../dist/frame-ui",
+    "build": "tsup src/index.ts src/react.tsx src/mount.ts src/runtime.ts src/session.ts src/vite.ts src/adapters.ts src/devframe.ts src/frame.ts src/bridge.ts src/server.ts src/remote.ts src/ai.ts src/quality.ts src/room.ts --loader .css=text --format esm --dts --clean && tsup src/styles.css --format esm && vite build frame --base ./ --outDir ../dist/frame-ui",
     "test:types": "bun check",
     "test:unit": "vitest run --environment happy-dom",
     "lint": "eslint src test demo.tsx vite.config.ts",
@@ -108,6 +108,10 @@
     "./quality": {
       "types": "./dist/quality.d.ts",
       "import": "./dist/quality.js"
+    },
+    "./room": {
+      "types": "./dist/room.d.ts",
+      "import": "./dist/room.js"
     }
   },
   "peerDependenciesMeta": {

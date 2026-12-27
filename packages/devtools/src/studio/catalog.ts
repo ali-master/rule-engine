@@ -110,6 +110,7 @@ import Analytics from "./Analytics";
 import Gaps from "./Gaps";
 import Documentation from "./Documentation";
 import FixPreview from "./FixPreview";
+import Team from "./Team";
 export const catalog: {
   tab: string;
   title: string;
@@ -501,3 +502,4 @@ catalog.push({
   tab: "Assistant",
   component: FixPreview,
 });
+catalog.push({ title: "Live collaboration", tab: "Sessions", component: Team });

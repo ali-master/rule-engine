@@ -1,0 +1,47 @@
+import { z } from "zod";
+export const payload = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("run"),
+    id: z.string().max(120),
+    passed: z.boolean(),
+    duration: z.number().nonnegative(),
+    steps: z.array(z.boolean()).max(200),
+  }),
+]);
+export interface Member {
+  name: string;
+  role: "viewer" | "editor";
+}
+export interface Packet {
+  seq: number;
+  by: string;
+  data: z.infer<typeof payload>;
+}
+export function createRoom(
+  authorize: (req: Request) => Promise<Member | undefined> | Member | undefined,
+) {
+  let seq = 0;
+  const rows: Packet[] = [];
+  return async (req: Request) => {
+    const member = await authorize(req);
+    const reply = (body: unknown, status = 200) =>
+      Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+    if (!member) return reply(null, 403);
+    if (req.method === "GET") {
+      const after = Number(new URL(req.url).searchParams.get("after"));
+      return reply(rows.filter((x) => x.seq > after));
+    }
+    if (req.method !== "POST" || member.role !== "editor")
+      return reply(null, 403);
+    const body = await req.text();
+    if (body.length > 16384) return reply(null, 413);
+    try {
+      const data = payload.parse(JSON.parse(body));
+      rows.push({ seq: ++seq, by: member.name.slice(0, 64), data });
+      if (rows.length > 500) rows.shift();
+      return reply({ seq });
+    } catch {
+      return reply(null, 400);
+    }
+  };
+}

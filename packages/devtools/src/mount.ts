@@ -1,3 +1,4 @@
+import { collaboration } from "./team";
 import { historyPlugin } from "./history";
 import { budgetPlugin } from "./budgets";
 import { flashPlugin } from "./flash";
@@ -13,6 +14,7 @@ export { traceChange } from "./activity";
 export type { AssistantRequest } from "./Assistant";
 
 export interface DevtoolsConfig extends RecordingOptions {
+  collaboration?: import("./team").Collaboration;
   inspector?: {
     xray?: boolean;
     bindings?: { id: string; component: string; visibleWhen?: boolean }[];
@@ -99,6 +101,9 @@ export function createDevtools(options: DevtoolsConfig = {}) {
         ? []
         : [
             watches(options.watches),
+            ...(options.collaboration
+              ? [collaboration(options.collaboration)]
+              : []),
             ...(options.history ? [historyPlugin(options.history)] : []),
             ...(options.performance?.budgets
               ? [budgetPlugin(options.performance.budgets)]

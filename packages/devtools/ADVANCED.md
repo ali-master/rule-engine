@@ -271,3 +271,9 @@ Verify with `bun run test:unit test/next44.test.tsx`.
 Assistant → **AI fix preview**. Describe a correction, review the rule and request a draft. The assistant must return a validated draft. Compare structural changes and up to 50 captured examples. Request suggested tests separately. Reject clears the draft. Accept downloads a JSON copy for review and leaves the application unchanged.
 
 Verify with `bun run test:unit test/next45.test.tsx`.
+
+### 46. Live collaboration
+
+Sessions → **Live collaboration**. Create one server handler per room with createRoom from @usex/rule-engine-devtools/room. Pass a host authorization callback that verifies the bearer token and room membership, returning { name, role: "editor" } or { name, role: "viewer" } or undefined. Mount the returned Web Request handler behind HTTPS with request body limits. Configure collaboration: { endpoint: "/debug/team", token: getShortLivedToken, publish: true } in the host. Viewers omit publish. Each client polls every 750 ms. Editors can stream rule IDs, timing and up to 200 comparison flags including imported runs. Keep IDs non-sensitive. The in-memory server keeps 500 events until restart. No credentials are persisted.
+
+Verify with `bun run test:unit test/next46.test.tsx`.
