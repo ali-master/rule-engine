@@ -331,3 +331,9 @@ Verify with `bun run test:unit test/next54.test.tsx`.
 Settings → **Plugin marketplace**. Browse the bundled summary plugin or register trusted lazy modules in marketplace with { id, title, permission: "summary" | "trace", load: () => import("./Report") }. The default React export receives rows. Summary rows contain ID, duration and outcome. Trace adds steps and result. Review access, enable a module, then remove to unmount. Installation is scoped to the current recorder. Plugins run in the page and must be trusted. No remote scripts are downloaded by URL.
 
 Verify with `bun run test:unit test/next55.test.tsx`.
+
+### 56. Adaptive workspace
+
+Overview → **Adaptive workspace**. Open this workspace and enable Follow workload. The most recent five calls choose debugging on errors, performance on slow calls, testing for trace work and monitoring otherwise. Author mode selects draft and checks. Lock the layout before editing because a preset switch resets local pane state.
+
+Verify with `bun run test:unit test/next56.test.tsx`.

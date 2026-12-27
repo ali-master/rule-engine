@@ -115,6 +115,7 @@ import Threads from "./Threads";
 import Present from "./Present";
 import Approvals from "./Approvals";
 import Market from "./Market";
+import Adaptive from "./Adaptive";
 export const catalog: {
   tab: string;
   title: string;
@@ -526,4 +527,9 @@ catalog.push({
   title: "Plugin marketplace",
   tab: "Settings",
   component: Market,
+});
+catalog.push({
+  title: "Adaptive workspace",
+  tab: "Overview",
+  component: Adaptive,
 });
