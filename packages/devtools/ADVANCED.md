@@ -157,3 +157,9 @@ Verify with `bun run test:unit test/next25.test.tsx`.
 Rules → **UI decision overlay**. Use data-rule-id or bindRule on UI elements. Start labels to show actual DOM state and the latest matching decision with its first failed comparison. Hidden nodes appear in the panel because they have no visible anchor. Timing and association are evidence, not proof of cause. Stop or leave the view to remove labels.
 
 Verify with `bun run test:unit test/next26.test.tsx`.
+
+### 27. Render correlation
+
+Performance → **Render correlation**. Import renderAdapter from the mount entry. Pass renderAdapter(tools, "ship") to React Profiler onRender or call the returned callback from a Vue update hook with ("Cart","update",elapsedMs). The latest preceding execution of that ID within 250 ms of the render window is linked. The in-memory activity buffer holds 250 events. Proximity does not establish causality.
+
+Verify with `bun run test:unit test/next27.test.tsx`.
