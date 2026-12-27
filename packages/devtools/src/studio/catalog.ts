@@ -77,6 +77,7 @@ import Suspicious from "./Suspicious";
 import Recommend from "./Recommend";
 import Universe from "./Universe";
 import Sankey from "./Sankey";
+import Sunburst from "./Sunburst";
 export const catalog: {
   tab: string;
   title: string;
@@ -311,3 +312,8 @@ catalog.push({
   component: Universe,
 });
 catalog.push({ title: "Sankey decisions", tab: "Insights", component: Sankey });
+catalog.push({
+  title: "Decision sunburst",
+  tab: "Insights",
+  component: Sunburst,
+});

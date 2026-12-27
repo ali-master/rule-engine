@@ -73,3 +73,9 @@ Verify with `bun run test:unit test/next11.test.tsx`.
 Insights → **Sankey decisions**. Follow the selected rule from its entry through distinct visited paths to match, fallback or error. Ribbon thickness represents share of retained calls. Hover a ribbon or open the path legend for exact counts and step sequences.
 
 Verify with `bun run test:unit test/next12.test.tsx`.
+
+### 13. Decision sunburst
+
+Insights → **Decision sunburst**. Each concentric ring follows the nested group and comparison paths in the selected definition. Sibling segments have equal angular spans. Click a segment or its label to drill into the subtree. Root restores the full graph.
+
+Verify with `bun run test:unit test/next13.test.tsx`.
