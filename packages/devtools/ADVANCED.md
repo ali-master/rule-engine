@@ -235,3 +235,9 @@ Verify with `bun run test:unit test/next38.test.tsx`.
 Insights → **Decision integrity**. Capture a baseline and keep the panel open to monitor added, removed and modified definitions, revisions, environment and recording settings. Only differing IDs are shown. This local comparison is not an authenticity certificate.
 
 Verify with `bun run test:unit test/next39.test.tsx`.
+
+### 40. Data retention
+
+Settings → **Data retention**. Set recording.maxAgeMs and recording.maxExecutions in the recorder config. Apply a lifetime in minutes and a count limit from this panel to prune immediately and continue automatic cleanup. Zero minutes disables expiry. Purge clears captured runs including notes. Expired data cannot be restored. Local history, exported files and other applications have independent storage.
+
+Verify with `bun run test:unit test/next40.test.tsx`.

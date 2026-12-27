@@ -27,6 +27,7 @@ export interface RecordingOptions {
   recording?: {
     enabled?: boolean;
     maxExecutions?: number;
+    maxAgeMs?: number;
     captureInputs?: boolean;
     captureOutputs?: boolean;
     sampleRate?: number;
@@ -319,9 +320,48 @@ export function createRecorder(config: RecordingOptions = {}) {
     }
     return match;
   }
+  let age = 0;
+  let countLimit = limit;
+  let expiry: ReturnType<typeof setTimeout> | undefined;
+  function retain(rows: readonly Run[]) {
+    clearTimeout(expiry);
+    const now = Date.now();
+    const keep = (age ? rows.filter((x) => x.at + age > now) : rows).slice(
+      -countLimit,
+    );
+    if (age && keep.length && !disposed) {
+      const delay = keep.reduce(
+        (n, x) => Math.min(n, x.at + age - now),
+        2147483647,
+      );
+      expiry = setTimeout(
+        () => {
+          if (!disposed) publish({ runs: retain(snapshot.runs) });
+        },
+        Math.max(1, delay),
+      );
+      expiry.unref?.();
+    }
+    return keep;
+  }
+  function setRetention(ms: number, count: number) {
+    if (
+      !Number.isFinite(ms) ||
+      ms < 0 ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > limit
+    )
+      throw new Error("Invalid retention limits");
+    age = ms;
+    countLimit = count;
+    publish({ runs: retain(snapshot.runs) });
+    return { age, count };
+  }
+  if (r.maxAgeMs) setRetention(r.maxAgeMs, limit);
   function commit(runs: Run[]) {
     if (!snapshot.paused && !disposed)
-      publish({ runs: [...snapshot.runs, ...runs].slice(-limit) });
+      publish({ runs: retain([...snapshot.runs, ...runs]) });
   }
   function observe(e: Readonly<EvaluationEvent>) {
     if (snapshot.paused || disposed) return;
@@ -513,6 +553,8 @@ export function createRecorder(config: RecordingOptions = {}) {
       }
     },
     limit,
+    setRetention,
+    retention: () => ({ age, count: countLimit }),
     getSnapshot: () => snapshot,
     subscribe(fn: () => void) {
       listeners.add(fn);
@@ -532,6 +574,7 @@ export function createRecorder(config: RecordingOptions = {}) {
     },
     destroy() {
       disposed = true;
+      clearTimeout(expiry);
       off();
       stopOverride?.();
       overrides.clear();

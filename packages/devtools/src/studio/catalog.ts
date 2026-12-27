@@ -104,6 +104,7 @@ import Sensitive from "./Sensitive";
 import Permissions from "./Permissions";
 import Failure from "./Failure";
 import Integrity from "./Integrity";
+import Retention from "./Retention";
 export const catalog: {
   tab: string;
   title: string;
@@ -468,4 +469,9 @@ catalog.push({
   title: "Decision integrity",
   tab: "Insights",
   component: Integrity,
+});
+catalog.push({
+  title: "Data retention",
+  tab: "Settings",
+  component: Retention,
 });
