@@ -102,6 +102,7 @@ import Costs from "./Costs";
 import Reorder from "./Reorder";
 import Sensitive from "./Sensitive";
 import Permissions from "./Permissions";
+import Failure from "./Failure";
 export const catalog: {
   tab: string;
   title: string;
@@ -456,4 +457,9 @@ catalog.push({
   title: "Permission matrix",
   tab: "Insights",
   component: Permissions,
+});
+catalog.push({
+  title: "Failure behavior",
+  tab: "Insights",
+  component: Failure,
 });

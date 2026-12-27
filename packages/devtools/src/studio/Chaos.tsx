@@ -1,6 +1,6 @@
 import type { StudioProps } from "./ui";
 import type { RuleType } from "@usex/rule-engine";
-import { Evaluator } from "@usex/rule-engine";
+import { RuleEngine, Evaluator } from "@usex/rule-engine";
 import { z } from "zod";
 import { Lab } from "./Lab";
 const scenario = z.object({
@@ -12,6 +12,7 @@ const scenario = z.object({
   delayMs: z.int().min(0).max(2000),
 });
 export async function chaos(rule: RuleType, c: z.infer<typeof scenario>) {
+  if (!RuleEngine.validate(rule).isValid) throw new Error("Invalid rule");
   const input = { ...c.input };
   delete input[c.drop];
   return new Evaluator().trace(rule, input, true, {

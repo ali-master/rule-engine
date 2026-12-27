@@ -22,11 +22,11 @@ export function archive(row: Run) {
     ),
     "fixture.json": strToU8(JSON.stringify(data, null, 2)),
     "decision.test.js": strToU8(`import {it,expect} from "vitest"
-import {Evaluator} from "@usex/rule-engine"
+import {Evaluator,RuleEngine} from "@usex/rule-engine"
 import t from "./fixture.json"
 it(t.name,async()=>{
  const providers=Object.fromEntries(Object.entries(t.facts).map(([k,v])=>[k,()=>v]))
- const trace=await new Evaluator().trace(t.rule,t.input,true,providers)
+ expect(RuleEngine.validate(t.rule).isValid).toBe(true);const trace=await new Evaluator().trace(t.rule,t.input,true,providers)
  expect(trace.result).toMatchObject(t.expected)
 })`),
     "README.md": strToU8(

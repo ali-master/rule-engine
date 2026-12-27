@@ -223,3 +223,9 @@ Verify with `bun run test:unit test/next36.test.tsx`.
 Insights → **Permission matrix**. Define a list of role, resource, action and expected allow flags. Each row becomes a sandbox input. A match means allow. Compare expected versus actual before applying any policy. Errors never count as a denial or successful comparison.
 
 Verify with `bun run test:unit test/next37.test.tsx`.
+
+### 38. Failure behavior
+
+Insights → **Failure behavior**. Set the input field to omit and a provider to interrupt. Compare the sandbox decision with normal, missing-field, provider-error and timeout scenarios. A match is interpreted as allow. Exceptions are reported as unresolved. A provider that is not read is explicitly marked. No application fallback is assumed.
+
+Verify with `bun run test:unit test/next38.test.tsx`.

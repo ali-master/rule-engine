@@ -30,9 +30,9 @@ export function fixture(r: Run) {
 export type Case = ReturnType<typeof fixture>;
 export const suites = new WeakMap<Recorder, Case[]>();
 export function source(t: Case) {
-  return `import { it, expect } from "vitest";\nimport { Evaluator } from "@usex/rule-engine";\nconst t = JSON.parse(${JSON.stringify(
+  return `import { it, expect } from "vitest";\nimport { Evaluator, RuleEngine } from "@usex/rule-engine";\nconst t = JSON.parse(${JSON.stringify(
     JSON.stringify(t),
-  )});\nit(t.name, async () => {\n  const facts = Object.fromEntries(Object.entries(t.facts).map(([k,v])=>[k,()=>v]));\n  const trace = await new Evaluator().trace(t.rule,t.input,true,facts);\n  expect(trace.result).toMatchObject(t.expected);\n});`;
+  )});\nit(t.name, async () => {\n  const facts = Object.fromEntries(Object.entries(t.facts).map(([k,v])=>[k,()=>v]));\n  expect(RuleEngine.validate(t.rule).isValid).toBe(true);const trace = await new Evaluator().trace(t.rule,t.input,true,facts);\n  expect(trace.result).toMatchObject(t.expected);\n});`;
 }
 export default function RecordTest({ run, recorder }: StudioProps) {
   if (!run || run.error || run.overridden || !run.input)
