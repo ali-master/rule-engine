@@ -100,6 +100,7 @@ import Leaks from "./Leaks";
 import CacheLab from "./CacheLab";
 import Costs from "./Costs";
 import Reorder from "./Reorder";
+import Sensitive from "./Sensitive";
 export const catalog: {
   tab: string;
   title: string;
@@ -444,4 +445,9 @@ catalog.push({
   title: "Optimization preview",
   tab: "Performance",
   component: Reorder,
+});
+catalog.push({
+  title: "Sensitive data flow",
+  tab: "Sessions",
+  component: Sensitive,
 });

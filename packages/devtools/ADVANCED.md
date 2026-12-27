@@ -211,3 +211,9 @@ Verify with `bun run test:unit test/next34.test.tsx`.
 Performance → **Optimization preview**. Select a flat AND or OR of literal built-in comparisons. The candidate puts frequently decisive checks first. Run the sandbox on up to 100 captured cases, five passes each. Only candidates matching every observed result are exposed for manual review. Results include parsing overhead and cannot establish general equivalence.
 
 Verify with `bun run test:unit test/next35.test.tsx`.
+
+### 36. Sensitive data flow
+
+Sessions → **Sensitive data flow**. Enter a dot-separated input path to trace identical primitive values or redaction markers through resolved data, recorded fact operands and output. The view prints paths only. Matching values do not prove provenance. Redacted values cannot be linked across stages.
+
+Verify with `bun run test:unit test/next36.test.tsx`.
