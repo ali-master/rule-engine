@@ -116,6 +116,7 @@ import Present from "./Present";
 import Approvals from "./Approvals";
 import Market from "./Market";
 import Adaptive from "./Adaptive";
+import Pip from "./Pip";
 export const catalog: {
   tab: string;
   title: string;
@@ -533,3 +534,4 @@ catalog.push({
   tab: "Overview",
   component: Adaptive,
 });
+catalog.push({ title: "Picture in picture", tab: "Overview", component: Pip });

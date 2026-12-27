@@ -343,3 +343,9 @@ Verify with `bun run test:unit test/next56.test.tsx`.
 Open Mod+K, type a substring or initials, and use the arrows to preview the highlighted command and selection. Shift+Enter queues up to six actions. Enter executes the queue and final command in order. A failure stops subsequent actions. Dismiss to cancel. Successful titles rank first on reopening within this recorder.
 
 Verify with `bun run test:unit test/next57.test.tsx`.
+
+### 58. Picture in picture
+
+Overview → **Picture in picture**. Click Float monitor on browsers with Document Picture-in-Picture. The floating window subscribes to the recorder and displays counts, latest rule and status. Closing it releases the subscription. Other browsers can open the same compact view in a normal popup without always-on-top behavior.
+
+Verify with `bun run test:unit test/next58.test.tsx`.
