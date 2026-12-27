@@ -259,3 +259,9 @@ Verify with `bun run test:unit test/next42.test.tsx`.
 Assistant → **AI test gaps**. Save fixtures using Record as test. This view runs those inputs for the selected revision, identifies untested outcomes and requests business scenarios for missing paths. Inspect the outgoing prompt first. The provider receives the rule, uncovered paths and optional business goal, without fixture values.
 
 Verify with `bun run test:unit test/next43.test.tsx`.
+
+### 44. Decision documentation
+
+Assistant → **Decision documentation**. Choose Engineering, QA or Product. Preview the rule and up to five recent path summaries, request a Markdown explanation and review before exporting. Examples contain decision flags, not captured inputs. Provider output stays plain text.
+
+Verify with `bun run test:unit test/next44.test.tsx`.
