@@ -265,3 +265,9 @@ Verify with `bun run test:unit test/next43.test.tsx`.
 Assistant → **Decision documentation**. Choose Engineering, QA or Product. Preview the rule and up to five recent path summaries, request a Markdown explanation and review before exporting. Examples contain decision flags, not captured inputs. Provider output stays plain text.
 
 Verify with `bun run test:unit test/next44.test.tsx`.
+
+### 45. AI fix preview
+
+Assistant → **AI fix preview**. Describe a correction, review the rule and request a draft. The assistant must return a validated draft. Compare structural changes and up to 50 captured examples. Request suggested tests separately. Reject clears the draft. Accept downloads a JSON copy for review and leaves the application unchanged.
+
+Verify with `bun run test:unit test/next45.test.tsx`.
