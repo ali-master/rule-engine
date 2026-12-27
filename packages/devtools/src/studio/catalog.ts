@@ -78,6 +78,7 @@ import Recommend from "./Recommend";
 import Universe from "./Universe";
 import Sankey from "./Sankey";
 import Sunburst from "./Sunburst";
+import Calendar from "./Calendar";
 export const catalog: {
   tab: string;
   title: string;
@@ -316,4 +317,9 @@ catalog.push({
   title: "Decision sunburst",
   tab: "Insights",
   component: Sunburst,
+});
+catalog.push({
+  title: "Execution calendar",
+  tab: "Timeline",
+  component: Calendar,
 });

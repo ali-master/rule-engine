@@ -79,3 +79,9 @@ Verify with `bun run test:unit test/next12.test.tsx`.
 Insights → **Decision sunburst**. Each concentric ring follows the nested group and comparison paths in the selected definition. Sibling segments have equal angular spans. Click a segment or its label to drill into the subtree. Root restores the full graph.
 
 Verify with `bun run test:unit test/next13.test.tsx`.
+
+### 14. Execution calendar
+
+Timeline → **Execution calendar**. The heat grid ends on the most recent recorded UTC day. Select calls, errors or outcome transitions for each rule. Click a day for exact counts and jump to a decision. Days outside the current recorder or imported session have no samples.
+
+Verify with `bun run test:unit test/next14.test.tsx`.
