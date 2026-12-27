@@ -47,10 +47,11 @@ export function createDevtoolsServer(options: ServerOptions) {
       requestURL.searchParams.get("instance") === instance
         ? Number(requestURL.searchParams.get("after"))
         : 0;
-    const rows = recorder
-      .getSnapshot()
-      .runs.filter((r) => Number(r.key) > after)
-      .slice(0, 200);
+    const runs = recorder.getSnapshot().runs;
+    const rows =
+      requestURL.searchParams.get("tail") === "1"
+        ? runs.slice(-200)
+        : runs.filter((r) => Number(r.key) > after).slice(0, 200);
     try {
       return new Response(exportSession(rows), { headers });
     } catch {

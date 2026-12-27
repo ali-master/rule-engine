@@ -25,5 +25,6 @@ export function localURL(raw: string) {
     url.password
   )
     throw new Error("Expected a loopback URL");
+  url.searchParams.set("tail", "1");
   return url;
 }

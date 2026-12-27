@@ -384,7 +384,7 @@ Verify with `bun run test:unit test/next53.test.tsx`.
 
 ### 54. CLI live monitor
 
-After building, run node bin/cli.mjs monitor session.json or use the installed rule-devtools monitor session.json command. Re-export the same recording to refresh every second. For the existing local server use monitor http://127.0.0.1:PORT/path with USEX_RULE_TOKEN set in the environment. Type a substring to filter, :all to reset or :q to stop. Use --once in CI. Only summaries are printed.
+After building, run node bin/cli.mjs monitor session.json or use the installed rule-devtools monitor session.json command. Re-export the same recording to refresh every second. For the existing local server use monitor http://127.0.0.1:PORT/path with USEX_RULE_TOKEN set in the environment. Type a substring to filter, :all to reset or :q to stop. Use --once in CI. The loopback monitor requests the newest 200 executions (`tail=1`) on each poll. File monitoring searches the whole recording. Both print up to 24 matching summaries.
 
 Verify with `bun run test:unit test/next54.test.tsx`.
 
