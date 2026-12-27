@@ -175,3 +175,9 @@ Verify with `bun run test:unit test/next28.test.tsx`.
 Rules → **State dependencies**. Wrap an isolated update with await traceChange(tools, "cart.total", async () => update()). The activity records which new executions completed during that update and intersects their dependencies with the supplied path. Include asynchronous rendering in the callback. Concurrent updates can overlap. Values are never logged.
 
 Verify with `bun run test:unit test/next29.test.tsx`.
+
+### 30. Redundant evaluations
+
+Performance → **Redundant evaluations**. Find repeated non-cached evaluations within 250 ms with identical resolved inputs, revision, environment and results. Calls with provider dependencies, redaction, failures and overrides are excluded. Compare adjacent state updates in State dependencies before removing a call.
+
+Verify with `bun run test:unit test/next30.test.tsx`.
