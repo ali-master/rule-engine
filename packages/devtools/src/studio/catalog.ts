@@ -90,6 +90,7 @@ import Deterministic from "./Deterministic";
 import Forks from "./Forks";
 import Cross from "./Cross";
 import Collections from "./Collections";
+import Overlay from "./Overlay";
 export const catalog: {
   tab: string;
   title: string;
@@ -388,4 +389,9 @@ catalog.push({
   title: "Bookmark collections",
   tab: "Sessions",
   component: Collections,
+});
+catalog.push({
+  title: "UI decision overlay",
+  tab: "Rules",
+  component: Overlay,
 });

@@ -151,3 +151,9 @@ Verify with `bun run test:unit test/next24.test.tsx`.
 Sessions → **Bookmark collections**. Name a collection and choose Add decision. A run can appear once in each named collection. Click a saved entry to inspect or remove it individually. Collections stay local to the recorder across tab changes. Evicted runs appear disabled and are omitted from ordinary session exports.
 
 Verify with `bun run test:unit test/next25.test.tsx`.
+
+### 26. UI decision overlay
+
+Rules → **UI decision overlay**. Use data-rule-id or bindRule on UI elements. Start labels to show actual DOM state and the latest matching decision with its first failed comparison. Hidden nodes appear in the panel because they have no visible anchor. Timing and association are evidence, not proof of cause. Stop or leave the view to remove labels.
+
+Verify with `bun run test:unit test/next26.test.tsx`.
