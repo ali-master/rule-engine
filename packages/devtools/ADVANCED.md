@@ -397,3 +397,9 @@ Verify with `bun run test:unit test/next65.test.tsx`.
 Sessions → **Remote debugging hub**. Configure remotes as an array of { name, endpoint, token: async () => shortLivedToken }. Each endpoint must be a same-origin HTTPS route (or local loopback) that validates the token and proxies an authorized service. Return { rows: [{ id, duration, passed, error }] } with at most 200 rows. Connect fetches immediately and polls every five seconds. Stop aborts requests. No raw inputs, credentials or remote commands are retained.
 
 Verify with `bun run test:unit test/next66.test.tsx`.
+
+### 67. Multi-tenant inspector
+
+Import createTenantInspector from the tenants entry in a trusted server. Supply a Map of tenant IDs to { limit, rules: ["ship"] } policies and an asynchronous authorize(request) callback returning the verified tenant ID. Call push(tenant, row) from a trusted tenant-scoped evaluation callback. Mount handle as a GET route for Remote debugging hub. The server never uses query or body tenant IDs. Each tenant has a separate bounded summary buffer, rule allowlist and report. Use purge(id) to discard that buffer. Never attach a global recorder to multiple tenants without server-side attribution.
+
+Verify with `bun run test:unit test/next67.test.tsx`.
