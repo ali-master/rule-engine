@@ -113,6 +113,7 @@ import FixPreview from "./FixPreview";
 import Team from "./Team";
 import Threads from "./Threads";
 import Present from "./Present";
+import Approvals from "./Approvals";
 export const catalog: {
   tab: string;
   title: string;
@@ -514,4 +515,9 @@ catalog.push({
   title: "Presentation mode",
   tab: "Debugger",
   component: Present,
+});
+catalog.push({
+  title: "Review workspace",
+  tab: "Sessions",
+  component: Approvals,
 });

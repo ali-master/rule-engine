@@ -295,3 +295,9 @@ Verify with `bun run test:unit test/next48.test.tsx`.
 Debugger → **Presentation mode**. Choose a recorded trace and start presentation. The modal isolates one check at a time with enlarged labels and a progress strip. Move with arrow keys or the on-screen controls. Escape or Close returns to the dock. Only path flags and timing appear.
 
 Verify with `bun run test:unit test/next49.test.tsx`.
+
+### 50. Review workspace
+
+Sessions → **Review workspace**. Edit a candidate or select a local version. Inspect the diff and run saved tests from the current revision. Connected editors can publish the status and test counts for that exact candidate. Approval requires passing local tests. The latest status is advisory and does not deploy changes or replace server-side approvals.
+
+Verify with `bun run test:unit test/next50.test.tsx`.

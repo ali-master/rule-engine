@@ -1,6 +1,13 @@
 import { z } from "zod";
 export const payload = z.discriminatedUnion("kind", [
   z.object({
+    kind: z.literal("review"),
+    key: z.string().max(80),
+    status: z.enum(["Pending", "Approved", "Changes requested"]),
+    total: z.int().nonnegative(),
+    passed: z.int().nonnegative(),
+  }),
+  z.object({
     kind: z.literal("comment"),
     target: z.string().max(2048),
     thread: z.string().max(64),
