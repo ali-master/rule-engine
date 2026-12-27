@@ -68,6 +68,7 @@ import Gates from "./Gates";
 import Cinema from "./Cinema";
 import Cascade from "./Cascade";
 import Stream from "./Stream";
+import Breakpoints from "./Breakpoints";
 export const catalog: {
   tab: string;
   title: string;
@@ -264,4 +265,9 @@ catalog.push({
   title: "Live decision stream",
   tab: "Timeline",
   component: Stream,
+});
+catalog.push({
+  title: "Visual breakpoints",
+  tab: "Debugger",
+  component: Breakpoints,
 });

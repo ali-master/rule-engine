@@ -19,3 +19,9 @@ Verify with `bun run test:unit test/next02.test.tsx`.
 Timeline → **Live decision stream**. Newest decisions enter from above. Filter by rule, environment or outcome, hold a snapshot without pausing recording and open a retained row for details. The view renders at most 120 matches. An evicted item cannot be inspected.
 
 Verify with `bun run test:unit test/next03.test.tsx`.
+
+### 4. Visual breakpoints
+
+Debugger → **Visual breakpoints**. Click nodes to arm them before starting the sandbox. Continue resumes until the next visited breakpoint. Stop or leave the view to cancel. Short-circuited checks are never reached. Requires recorded input and a self-contained rule.
+
+Verify with `bun run test:unit test/next04.test.tsx`.
