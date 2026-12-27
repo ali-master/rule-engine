@@ -319,3 +319,9 @@ Verify with `bun run test:unit test/next52.test.tsx`.
 Point a local stdio client at node bin/mcp.mjs /path/session.json list inspect trace. Optional tool suffixes are explain, simulate, benchmark, generateTests and compareSessions. The latter takes a second recording as JSON text in the other argument. No filesystem tool is exposed. With no suffixes only rules.list is registered. Use trusted recordings and approve each additional capability explicitly. Inspection and fixtures can expose captured data. For embedded transports use createRuleServer(rows, allowed) from the mcp entry.
 
 Verify with `bun run test:unit test/next53.test.tsx`.
+
+### 54. CLI live monitor
+
+After building, run node bin/cli.mjs monitor session.json or use the installed rule-devtools monitor session.json command. Re-export the same recording to refresh every second. For the existing local server use monitor http://127.0.0.1:PORT/path with USEX_RULE_TOKEN set in the environment. Type a substring to filter, :all to reset or :q to stop. Use --once in CI. Only summaries are printed.
+
+Verify with `bun run test:unit test/next54.test.tsx`.

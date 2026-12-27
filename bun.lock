@@ -203,6 +203,9 @@
     "packages/devtools": {
       "name": "@usex/rule-engine-devtools",
       "version": "0.0.1",
+      "bin": {
+        "rule-devtools": "bin/cli.mjs",
+      },
       "dependencies": {
         "@jridgewell/trace-mapping": "^0.3.31",
         "@modelcontextprotocol/sdk": "^1.32.3",
