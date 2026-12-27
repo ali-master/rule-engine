@@ -1670,3 +1670,141 @@ article[data-view="Sessions"] > .tools:has([aria-pressed]) button:last-child {
     transition: none;
   }
 }
+.scene {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 70% 0%,
+      color-mix(in srgb, var(--accent) 15%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px,
+    var(--bg);
+  margin-block: 12px;
+  overflow: auto;
+  isolation: isolate;
+}
+.scene small,
+.vitals dt {
+  font:
+    600 11px/1.45 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tracks,
+.beam,
+.vitals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  overflow: auto;
+}
+.tracks button,
+.beam > * {
+  flex: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  max-width: 230px;
+  overflow-wrap: anywhere;
+}
+.tracks button[aria-pressed="true"],
+.beam strong {
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--soft);
+  background: var(--soft);
+}
+.beam {
+  position: relative;
+  justify-content: space-between;
+  gap: 30px;
+}
+.beam:before,
+.beam:after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--accent);
+  width: 100%;
+  z-index: -1;
+  opacity: 0.5;
+}
+.beam:after {
+  width: 12px;
+  height: 12px;
+  top: calc(50% - 5px);
+  border-radius: 50%;
+  opacity: 1;
+  box-shadow: 0 0 16px var(--accent);
+  animation: transit 1s ease-in-out both;
+}
+@keyframes transit {
+  to {
+    inset-inline-start: 98%;
+  }
+}
+.vitals {
+  flex-wrap: wrap;
+}
+.vitals > div {
+  flex: 1;
+  min-width: 106px;
+  background: linear-gradient(130deg, var(--card), var(--soft));
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+}
+.vitals dd {
+  font:
+    650 20px/1.6 ui-monospace,
+    monospace;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.studio .deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+}
+.studio .deck button {
+  justify-content: space-between;
+  padding: 15px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.studio .chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  overflow: visible;
+}
+.studio .barline {
+  height: 9px;
+  border-radius: 20px;
+  min-width: 2px;
+  background: linear-gradient(90deg, var(--accent), #35c8b3);
+  transition: width 0.35s ease;
+}
+.studio .scale {
+  flex: 1;
+  background: var(--line);
+  border-radius: 12px;
+  min-width: 64px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam:after {
+    animation: none;
+  }
+  .studio .barline {
+    transition: none;
+  }
+}
