@@ -72,6 +72,7 @@ import Breakpoints from "./Breakpoints";
 import Lens from "./Lens";
 import Hunter from "./Hunter";
 import Shrink from "./Shrink";
+import Inconsistent from "./Inconsistent";
 export const catalog: {
   tab: string;
   title: string;
@@ -284,4 +285,9 @@ catalog.push({
   title: "Minimal reproduction",
   tab: "Debugger",
   component: Shrink,
+});
+catalog.push({
+  title: "Decision inconsistencies",
+  tab: "Insights",
+  component: Inconsistent,
 });

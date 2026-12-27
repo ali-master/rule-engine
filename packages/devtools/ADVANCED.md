@@ -43,3 +43,9 @@ Verify with `bun run test:unit test/next06.test.tsx`.
 Debugger → **Minimal reproduction**. Start with a captured case that reproduces a surprising outcome. The reducer removes input keys and nested condition array items while preserving validation and the baseline result or error message. It tries up to 256 deletions, reports the retained case and never edits the live rule. A local minimum may still be reducible by changing multiple fields.
 
 Verify with `bun run test:unit test/next07.test.tsx`.
+
+### 8. Decision inconsistencies
+
+Insights → **Decision inconsistencies**. Compare repeated executions with identical rule, revision, environment, captured input, resolved input and observed fact operands. Overrides, masked inputs and missing fact values are excluded. Compare only what was recorded. Clock reads and hidden provider state can explain differences.
+
+Verify with `bun run test:unit test/next08.test.tsx`.
