@@ -69,6 +69,7 @@ import Cinema from "./Cinema";
 import Cascade from "./Cascade";
 import Stream from "./Stream";
 import Breakpoints from "./Breakpoints";
+import Lens from "./Lens";
 export const catalog: {
   tab: string;
   title: string;
@@ -271,3 +272,4 @@ catalog.push({
   tab: "Debugger",
   component: Breakpoints,
 });
+catalog.push({ title: "Debug lens", tab: "Debugger", component: Lens });

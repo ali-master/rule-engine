@@ -25,3 +25,9 @@ Verify with `bun run test:unit test/next03.test.tsx`.
 Debugger → **Visual breakpoints**. Click nodes to arm them before starting the sandbox. Continue resumes until the next visited breakpoint. Stop or leave the view to cancel. Short-circuited checks are never reached. Requires recorded input and a self-contained rule.
 
 Verify with `bun run test:unit test/next04.test.tsx`.
+
+### 5. Debug lens
+
+Debugger → **Debug lens**. Hover, focus or tap a node to magnify its values and elapsed time. The chain uses trace order, with unavailable operands left out. Move with Tab to inspect without a mouse.
+
+Verify with `bun run test:unit test/next05.test.tsx`.
