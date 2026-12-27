@@ -4,6 +4,7 @@ import type { DevtoolsPlugin } from "./plugins";
 import type { Recorder } from "./runtime";
 import { z } from "zod";
 export interface Collaboration {
+  cursors?: boolean;
   endpoint: string;
   token: () => Promise<string> | string;
   publish?: boolean;

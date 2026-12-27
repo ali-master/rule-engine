@@ -1,3 +1,4 @@
+import { Cursors } from "./Cursors";
 import { nav } from "./studio/Shortcuts";
 import { Widgets } from "./Widgets";
 import { Island } from "./Island";
@@ -642,6 +643,13 @@ function Dock({ recorder, options, sdk }: DockProps) {
               choose={choose}
             />
             <article key={tab} data-view={tab}>
+              {options.collaboration?.cursors && (
+                <Cursors
+                  recorder={recorder}
+                  config={options.collaboration}
+                  view={JSON.stringify([tab, tool, policy?.id])}
+                />
+              )}
               {tools.length > 0 && (
                 <div className="rail">
                   <div

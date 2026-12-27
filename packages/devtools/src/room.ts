@@ -1,6 +1,14 @@
 import { z } from "zod";
 export const payload = z.discriminatedUnion("kind", [
   z.object({
+    kind: z.literal("cursor"),
+    view: z.string().max(512),
+    at: z.number(),
+    client: z.string().max(64),
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  }),
+  z.object({
     kind: z.literal("run"),
     id: z.string().max(120),
     passed: z.boolean(),
