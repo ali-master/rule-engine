@@ -93,6 +93,7 @@ import Collections from "./Collections";
 import Overlay from "./Overlay";
 import Renders from "./Renders";
 import Interactions from "./Interactions";
+import StateLinks from "./StateLinks";
 export const catalog: {
   tab: string;
   title: string;
@@ -406,4 +407,9 @@ catalog.push({
   title: "Interaction recorder",
   tab: "Timeline",
   component: Interactions,
+});
+catalog.push({
+  title: "State dependencies",
+  tab: "Rules",
+  component: StateLinks,
 });

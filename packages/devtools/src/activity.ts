@@ -1,6 +1,7 @@
 import type { Recorder } from "./runtime";
 export interface EventMark {
-  kind: "Render" | "Action";
+  kind: "Render" | "Action" | "State";
+  keys?: string[];
   label: string;
   at: number;
   ms: number;
@@ -50,4 +51,27 @@ export function renderAdapter(recorder: Recorder, rule: string) {
         rule,
       });
   };
+}
+export async function traceChange<T>(
+  r: Recorder,
+  path: string,
+  fn: () => T | Promise<T>,
+) {
+  const existing = new Set(r.getSnapshot().runs.map((row) => row.key));
+  const at = Date.now();
+  try {
+    return await fn();
+  } finally {
+    if (!r.getSnapshot().paused)
+      activity(r).add({
+        kind: "State",
+        label: path.slice(0, 120),
+        at,
+        ms: Date.now() - at,
+        keys: r
+          .getSnapshot()
+          .runs.filter((row) => !existing.has(row.key))
+          .map((row) => row.key),
+      });
+  }
 }

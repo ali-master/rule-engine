@@ -169,3 +169,9 @@ Verify with `bun run test:unit test/next27.test.tsx`.
 Timeline → **Interaction recorder**. Start recording and interact with the host document. Clicks, form changes, hash changes and history traversal use only event type and an optional data-rule-id. Input values, text, URL and keystrokes are excluded. The next 1,000 ms or next action bounds the possible decisions. Stop or leave the view to detach.
 
 Verify with `bun run test:unit test/next28.test.tsx`.
+
+### 29. State dependencies
+
+Rules → **State dependencies**. Wrap an isolated update with await traceChange(tools, "cart.total", async () => update()). The activity records which new executions completed during that update and intersects their dependencies with the supplied path. Include asynchronous rendering in the callback. Concurrent updates can overlap. Values are never logged.
+
+Verify with `bun run test:unit test/next29.test.tsx`.
