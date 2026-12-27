@@ -88,6 +88,7 @@ import Sensitivity from "./Sensitivity";
 import Filmstrip from "./Filmstrip";
 import Deterministic from "./Deterministic";
 import Forks from "./Forks";
+import Cross from "./Cross";
 export const catalog: {
   tab: string;
   title: string;
@@ -376,4 +377,9 @@ catalog.push({
   title: "Timeline branching",
   tab: "Timeline",
   component: Forks,
+});
+catalog.push({
+  title: "Cross-session comparison",
+  tab: "Sessions",
+  component: Cross,
 });

@@ -139,3 +139,9 @@ Verify with `bun run test:unit test/next22.test.tsx`.
 Timeline → **Timeline branching**. Set start to a retained run key and patch to top-level input replacements. Fork the next 100 calls into an isolated sequence, carrying the patch forward. Each step uses that event's own captured input and observed providers. Edit and repeat to explore a different future. Missing dependencies are reported per event.
 
 Verify with `bun run test:unit test/next23.test.tsx`.
+
+### 24. Cross-session comparison
+
+Sessions → **Cross-session comparison**. Paste two exported version 1 recordings in the left and right editors. Alignment uses the correlation ID, rule ID and occurrence within the session. The first changed result, visited path, missing or extra call is reported. Timing noise is ignored. Use stable IDs across recordings.
+
+Verify with `bun run test:unit test/next24.test.tsx`.
