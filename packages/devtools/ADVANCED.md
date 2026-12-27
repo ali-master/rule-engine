@@ -181,3 +181,9 @@ Verify with `bun run test:unit test/next29.test.tsx`.
 Performance → **Redundant evaluations**. Find repeated non-cached evaluations within 250 ms with identical resolved inputs, revision, environment and results. Calls with provider dependencies, redaction, failures and overrides are excluded. Compare adjacent state updates in State dependencies before removing a call.
 
 Verify with `bun run test:unit test/next30.test.tsx`.
+
+### 31. CPU sampling
+
+Performance → **CPU sampling**. Paste a Chrome CPU profile (nodes, samples and timeDeltas). Enter the exact wrapper function name used exclusively for this rule. The table aggregates sampled leaf time under that frame by operator or function. Time deltas are converted from microseconds. Names lost to minification and overlapping samples limit attribution.
+
+Verify with `bun run test:unit test/next31.test.tsx`.

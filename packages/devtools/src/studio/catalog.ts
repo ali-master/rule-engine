@@ -95,6 +95,7 @@ import Renders from "./Renders";
 import Interactions from "./Interactions";
 import StateLinks from "./StateLinks";
 import Redundant from "./Redundant";
+import Sampling from "./Sampling";
 export const catalog: {
   tab: string;
   title: string;
@@ -418,4 +419,9 @@ catalog.push({
   title: "Redundant evaluations",
   tab: "Performance",
   component: Redundant,
+});
+catalog.push({
+  title: "CPU sampling",
+  tab: "Performance",
+  component: Sampling,
 });
