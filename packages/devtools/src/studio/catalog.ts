@@ -80,6 +80,7 @@ import Sankey from "./Sankey";
 import Sunburst from "./Sunburst";
 import Calendar from "./Calendar";
 import BoundaryMap from "./BoundaryMap";
+import Chaos from "./Chaos";
 export const catalog: {
   tab: string;
   title: string;
@@ -328,4 +329,9 @@ catalog.push({
   title: "Decision boundary map",
   tab: "Insights",
   component: BoundaryMap,
+});
+catalog.push({
+  title: "Chaos engineering",
+  tab: "Playground",
+  component: Chaos,
 });

@@ -91,3 +91,9 @@ Verify with `bun run test:unit test/next14.test.tsx`.
 Insights → **Decision boundary map**. Choose two distinct input paths and numeric endpoints. Sweep 21 values per axis over the captured input. Mint tiles match and amber tiles fall back. Hover or focus to inspect coordinates. Replace masked fields before interpreting the map. Only sampled grid points are evaluated.
 
 Verify with `bun run test:unit test/next15.test.tsx`.
+
+### 16. Chaos engineering
+
+Playground → **Chaos engineering**. Set input, optional drop (top-level key), provider name without @fact:, response and fault. delay applies delayMs up to 2 seconds. timeout and disconnect inject local provider failures only when read. Missing providers remain unavailable. Application traffic is unaffected.
+
+Verify with `bun run test:unit test/next16.test.tsx`.
