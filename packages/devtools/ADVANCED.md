@@ -121,3 +121,9 @@ Verify with `bun run test:unit test/next19.test.tsx`.
 Insights → **Sensitivity analysis**. Provide a map of field paths to candidate arrays. Each comparison changes exactly one field on the same captured baseline. Rankings measure the fraction of alternatives that change the decision or output. They depend on your chosen alternatives.
 
 Verify with `bun run test:unit test/next20.test.tsx`.
+
+### 21. Session filmstrip
+
+Timeline → **Session filmstrip**. Start capture on a secure origin, choose the development tab in the browser picker and trigger evaluations. The recorder samples the most recent available video frame on completion. Click a thumbnail to open its decision. Stop releases the stream. Leaving the view also discards up to 40 local thumbnails. Screens may contain sensitive text. Frames are never included in exports.
+
+Verify with `bun run test:unit test/next21.test.tsx`.

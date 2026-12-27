@@ -85,6 +85,7 @@ import Monte from "./Monte";
 import Parallel from "./Parallel";
 import Traffic from "./Traffic";
 import Sensitivity from "./Sensitivity";
+import Filmstrip from "./Filmstrip";
 export const catalog: {
   tab: string;
   title: string;
@@ -358,4 +359,9 @@ catalog.push({
   title: "Sensitivity analysis",
   tab: "Insights",
   component: Sensitivity,
+});
+catalog.push({
+  title: "Session filmstrip",
+  tab: "Timeline",
+  component: Filmstrip,
 });
