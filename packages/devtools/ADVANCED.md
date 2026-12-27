@@ -367,3 +367,9 @@ Verify with `bun run test:unit test/next60.test.tsx`.
 Insights → **Business impact dashboard**. Select a rule, enter a numeric input path and specify the rate and fixed contribution per match. A 0.15 rate models a 15% discount. Totals exclude errors, overrides and nonnumeric amounts. Negative values represent costs. The match rate includes all successful decisions. Figures describe recorded traffic only.
 
 Verify with `bun run test:unit test/next61.test.tsx`.
+
+### 62. Rule cost calculator
+
+Performance → **Rule cost calculator**. Enter prices per million calls, elapsed second and Fact invocation in a single currency. The calculation uses observed wall time, not billed CPU. Parallel calls are counted individually. Results are per-rule estimates, without volume tiers or taxes.
+
+Verify with `bun run test:unit test/next62.test.tsx`.

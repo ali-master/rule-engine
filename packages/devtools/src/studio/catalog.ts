@@ -120,6 +120,7 @@ import Pip from "./Pip";
 import Scrub from "./Scrub";
 import Guide from "./Guide";
 import ImpactKpi from "./ImpactKpi";
+import CostEstimate from "./CostEstimate";
 export const catalog: {
   tab: string;
   title: string;
@@ -548,4 +549,9 @@ catalog.push({
   title: "Business impact dashboard",
   tab: "Insights",
   component: ImpactKpi,
+});
+catalog.push({
+  title: "Rule cost calculator",
+  tab: "Performance",
+  component: CostEstimate,
 });
