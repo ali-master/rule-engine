@@ -70,6 +70,7 @@ import Cascade from "./Cascade";
 import Stream from "./Stream";
 import Breakpoints from "./Breakpoints";
 import Lens from "./Lens";
+import Hunter from "./Hunter";
 export const catalog: {
   tab: string;
   title: string;
@@ -273,3 +274,8 @@ catalog.push({
   component: Breakpoints,
 });
 catalog.push({ title: "Debug lens", tab: "Debugger", component: Lens });
+catalog.push({
+  title: "Automatic bug hunter",
+  tab: "Insights",
+  component: Hunter,
+});

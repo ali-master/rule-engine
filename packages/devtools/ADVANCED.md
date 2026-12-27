@@ -31,3 +31,9 @@ Verify with `bun run test:unit test/next04.test.tsx`.
 Debugger → **Debug lens**. Hover, focus or tap a node to magnify its values and elapsed time. The chain uses trace order, with unavailable operands left out. Move with Tab to inspect without a mouse.
 
 Verify with `bun run test:unit test/next05.test.tsx`.
+
+### 6. Automatic bug hunter
+
+Insights → **Automatic bug hunter**. Choose a captured input and specify an optional invariant (always pass, always fail or repeatable only). Probe up to 128 single-field boundary values, nulls and type changes. Failures include the witness and error. Verify custom dependencies before interpreting a sandbox error as a defect.
+
+Verify with `bun run test:unit test/next06.test.tsx`.
