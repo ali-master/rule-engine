@@ -75,6 +75,7 @@ import Shrink from "./Shrink";
 import Inconsistent from "./Inconsistent";
 import Suspicious from "./Suspicious";
 import Recommend from "./Recommend";
+import Universe from "./Universe";
 export const catalog: {
   tab: string;
   title: string;
@@ -302,4 +303,9 @@ catalog.push({
   title: "Debug recommendations",
   tab: "Debugger",
   component: Recommend,
+});
+catalog.push({
+  title: "Decision universe",
+  tab: "Overview",
+  component: Universe,
 });

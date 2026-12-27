@@ -61,3 +61,9 @@ Verify with `bun run test:unit test/next09.test.tsx`.
 Debugger → **Debug recommendations**. Get next steps ranked by failure, inconsistent outcomes, suspicious checks, missing input and unvisited paths for the selected revision. Each action opens a relevant dock tab and identifies the suggested tool. No requests are sent.
 
 Verify with `bun run test:unit test/next10.test.tsx`.
+
+### 11. Decision universe
+
+Overview → **Decision universe**. Rotate the WebGL scene with the orbit slider. Group names define clusters, shared fields form links and point size reflects call count. Select a rule by its labelled legend. The graph displays the first 80 policies. The legend works without WebGL.
+
+Verify with `bun run test:unit test/next11.test.tsx`.
