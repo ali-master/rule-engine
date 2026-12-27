@@ -325,3 +325,9 @@ Verify with `bun run test:unit test/next53.test.tsx`.
 After building, run node bin/cli.mjs monitor session.json or use the installed rule-devtools monitor session.json command. Re-export the same recording to refresh every second. For the existing local server use monitor http://127.0.0.1:PORT/path with USEX_RULE_TOKEN set in the environment. Type a substring to filter, :all to reset or :q to stop. Use --once in CI. Only summaries are printed.
 
 Verify with `bun run test:unit test/next54.test.tsx`.
+
+### 55. Plugin marketplace
+
+Settings → **Plugin marketplace**. Browse the bundled summary plugin or register trusted lazy modules in marketplace with { id, title, permission: "summary" | "trace", load: () => import("./Report") }. The default React export receives rows. Summary rows contain ID, duration and outcome. Trace adds steps and result. Review access, enable a module, then remove to unmount. Installation is scoped to the current recorder. Plugins run in the page and must be trusted. No remote scripts are downloaded by URL.
+
+Verify with `bun run test:unit test/next55.test.tsx`.

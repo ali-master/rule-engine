@@ -114,6 +114,7 @@ import Team from "./Team";
 import Threads from "./Threads";
 import Present from "./Present";
 import Approvals from "./Approvals";
+import Market from "./Market";
 export const catalog: {
   tab: string;
   title: string;
@@ -520,4 +521,9 @@ catalog.push({
   title: "Review workspace",
   tab: "Sessions",
   component: Approvals,
+});
+catalog.push({
+  title: "Plugin marketplace",
+  tab: "Settings",
+  component: Market,
 });
