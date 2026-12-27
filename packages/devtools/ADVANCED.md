@@ -373,3 +373,9 @@ Verify with `bun run test:unit test/next61.test.tsx`.
 Performance → **Rule cost calculator**. Enter prices per million calls, elapsed second and Fact invocation in a single currency. The calculation uses observed wall time, not billed CPU. Parallel calls are counted individually. Results are per-rule estimates, without volume tiers or taxes.
 
 Verify with `bun run test:unit test/next62.test.tsx`.
+
+### 63. Cohort analysis
+
+Insights → **Cohort analysis**. Group the selected rule's eligible decisions by a recorded input path such as member or order.type. Use non-sensitive dimensions only. Each bar reports matches over the group's eligible calls. Unavailable or compound fields share an Unknown group.
+
+Verify with `bun run test:unit test/next63.test.tsx`.

@@ -121,6 +121,7 @@ import Scrub from "./Scrub";
 import Guide from "./Guide";
 import ImpactKpi from "./ImpactKpi";
 import CostEstimate from "./CostEstimate";
+import Cohorts from "./Cohorts";
 export const catalog: {
   tab: string;
   title: string;
@@ -555,3 +556,4 @@ catalog.push({
   tab: "Performance",
   component: CostEstimate,
 });
+catalog.push({ title: "Cohort analysis", tab: "Insights", component: Cohorts });
