@@ -145,3 +145,9 @@ Verify with `bun run test:unit test/next23.test.tsx`.
 Sessions → **Cross-session comparison**. Paste two exported version 1 recordings in the left and right editors. Alignment uses the correlation ID, rule ID and occurrence within the session. The first changed result, visited path, missing or extra call is reported. Timing noise is ignored. Use stable IDs across recordings.
 
 Verify with `bun run test:unit test/next24.test.tsx`.
+
+### 25. Bookmark collections
+
+Sessions → **Bookmark collections**. Name a collection and choose Add decision. A run can appear once in each named collection. Click a saved entry to inspect or remove it individually. Collections stay local to the recorder across tab changes. Evicted runs appear disabled and are omitted from ordinary session exports.
+
+Verify with `bun run test:unit test/next25.test.tsx`.

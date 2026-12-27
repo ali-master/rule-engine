@@ -89,6 +89,7 @@ import Filmstrip from "./Filmstrip";
 import Deterministic from "./Deterministic";
 import Forks from "./Forks";
 import Cross from "./Cross";
+import Collections from "./Collections";
 export const catalog: {
   tab: string;
   title: string;
@@ -382,4 +383,9 @@ catalog.push({
   title: "Cross-session comparison",
   tab: "Sessions",
   component: Cross,
+});
+catalog.push({
+  title: "Bookmark collections",
+  tab: "Sessions",
+  component: Collections,
 });
