@@ -1,35 +1,44 @@
 import { z } from "zod";
-export const payload = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("review"),
-    key: z.string().max(80),
-    status: z.enum(["Pending", "Approved", "Changes requested"]),
-    total: z.int().nonnegative(),
-    passed: z.int().nonnegative(),
-  }),
-  z.object({
-    kind: z.literal("comment"),
-    target: z.string().max(2048),
-    thread: z.string().max(64),
-    text: z.string().max(1000),
-    resolved: z.boolean(),
-  }),
-  z.object({
-    kind: z.literal("cursor"),
-    view: z.string().max(512),
-    at: z.number(),
-    client: z.string().max(64),
-    x: z.number().min(0).max(1),
-    y: z.number().min(0).max(1),
-  }),
-  z.object({
-    kind: z.literal("run"),
-    id: z.string().max(120),
-    passed: z.boolean(),
-    duration: z.number().nonnegative(),
-    steps: z.array(z.boolean()).max(200),
-  }),
-]);
+export const payload = z
+  .discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("review"),
+      key: z.string().max(80),
+      status: z.enum(["Pending", "Approved", "Changes requested"]),
+      total: z.int().nonnegative(),
+      passed: z.int().nonnegative(),
+    }),
+    z.object({
+      kind: z.literal("comment"),
+      target: z.string().max(2048),
+      thread: z.string().max(64),
+      text: z.string().max(1000),
+      resolved: z.boolean(),
+    }),
+    z.object({
+      kind: z.literal("cursor"),
+      view: z.string().max(512),
+      at: z.number(),
+      client: z.string().max(64),
+      x: z.number().min(0).max(1),
+      y: z.number().min(0).max(1),
+    }),
+    z.object({
+      kind: z.literal("run"),
+      id: z.string().max(120),
+      passed: z.boolean(),
+      duration: z.number().nonnegative(),
+      steps: z.array(z.boolean()).max(200),
+    }),
+  ])
+  .refine(
+    (data) =>
+      data.kind !== "review" ||
+      (data.passed <= data.total &&
+        (data.status !== "Approved" ||
+          (data.total > 0 && data.total === data.passed))),
+    "Invalid review evidence",
+  );
 export interface Member {
   name: string;
   role: "viewer" | "editor";

@@ -360,7 +360,7 @@ Verify with `bun run test:unit test/next49.test.tsx`.
 
 ### 50. Review workspace
 
-Sessions → **Review workspace**. Edit a candidate or select a local version. Inspect the diff and run saved tests from the current revision. Connected editors can publish the status and test counts for that exact candidate. Approval requires passing local tests. The latest status is advisory and does not deploy changes or replace server-side approvals.
+Sessions → **Review workspace**. Edit a candidate or select a local version. Inspect the diff and run saved tests from the current revision. Connected editors can publish the status and test counts for that exact candidate. Approval requires passing local tests. The room rejects approvals with missing or failing counts, and rejects passed counts above the total. Counts are reported by the editor and are not independently verified by the room. The latest status is advisory and does not deploy changes or replace server-side approvals.
 
 Verify with `bun run test:unit test/next50.test.tsx`.
 
