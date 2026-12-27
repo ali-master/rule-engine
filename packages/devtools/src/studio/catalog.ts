@@ -112,6 +112,7 @@ import Documentation from "./Documentation";
 import FixPreview from "./FixPreview";
 import Team from "./Team";
 import Threads from "./Threads";
+import Present from "./Present";
 export const catalog: {
   tab: string;
   title: string;
@@ -508,4 +509,9 @@ catalog.push({
   title: "Threaded comments",
   tab: "Sessions",
   component: Threads,
+});
+catalog.push({
+  title: "Presentation mode",
+  tab: "Debugger",
+  component: Present,
 });

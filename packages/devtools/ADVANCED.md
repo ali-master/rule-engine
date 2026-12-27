@@ -289,3 +289,9 @@ Verify with `bun run test:unit test/next47.test.tsx`.
 Sessions → **Threaded comments**. Join a collaboration room. Choose a rule revision and optionally a condition path, then post a comment. Use @name to mention a teammate in the thread. Reply, resolve and reopen are editor operations. Mentions are visible in the room only. Do not include personal data. Messages expire with the shared event buffer.
 
 Verify with `bun run test:unit test/next48.test.tsx`.
+
+### 49. Presentation mode
+
+Debugger → **Presentation mode**. Choose a recorded trace and start presentation. The modal isolates one check at a time with enlarged labels and a progress strip. Move with arrow keys or the on-screen controls. Escape or Close returns to the dock. Only path flags and timing appear.
+
+Verify with `bun run test:unit test/next49.test.tsx`.
