@@ -313,3 +313,9 @@ Verify with `bun run test:unit test/next51.test.tsx`.
 Build with bun run build:editor. Start VS Code with --extensionDevelopmentPath=/absolute/path/to/packages/devtools/dist/vscode. Place a comment containing @rule ship on a source line. Run Rule Engine: Load recording and choose a trusted session JSON file. The editor displays the most recent revision's status, latency, failures and visited leaf coverage. Reload after exporting a new session. No file is changed and no network request is made.
 
 Verify with `bun run test:unit test/next52.test.tsx`.
+
+### 53. MCP server
+
+Point a local stdio client at node bin/mcp.mjs /path/session.json list inspect trace. Optional tool suffixes are explain, simulate, benchmark, generateTests and compareSessions. The latter takes a second recording as JSON text in the other argument. No filesystem tool is exposed. With no suffixes only rules.list is registered. Use trusted recordings and approve each additional capability explicitly. Inspection and fixtures can expose captured data. For embedded transports use createRuleServer(rows, allowed) from the mcp entry.
+
+Verify with `bun run test:unit test/next53.test.tsx`.
