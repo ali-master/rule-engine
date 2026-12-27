@@ -123,6 +123,7 @@ import ImpactKpi from "./ImpactKpi";
 import CostEstimate from "./CostEstimate";
 import Cohorts from "./Cohorts";
 import Funnel from "./Funnel";
+import Forecast from "./Forecast";
 export const catalog: {
   tab: string;
   title: string;
@@ -559,3 +560,8 @@ catalog.push({
 });
 catalog.push({ title: "Cohort analysis", tab: "Insights", component: Cohorts });
 catalog.push({ title: "Decision funnel", tab: "Insights", component: Funnel });
+catalog.push({
+  title: "Business forecast",
+  tab: "Insights",
+  component: Forecast,
+});

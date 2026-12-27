@@ -385,3 +385,9 @@ Verify with `bun run test:unit test/next63.test.tsx`.
 Insights → **Decision funnel**. Enter comma-separated rule IDs in execution order. Each correlation ID counts as one journey. A stage advances only on its first matching call if successful. Missing stages, errors and fallbacks stop progression. Uncorrelated runs are excluded.
 
 Verify with `bun run test:unit test/next64.test.tsx`.
+
+### 65. Business forecast
+
+Insights → **Business forecast**. Edit a candidate, choose the order amount field and the fraction paid per successful decision. Compare historical and candidate match rates, eligible cases and modeled costs for the last 500 calls. Skipped calls include missing amounts, overrides, masked data and replay errors. This is a fixed-sample comparison with no behavioral forecast.
+
+Verify with `bun run test:unit test/next65.test.tsx`.
