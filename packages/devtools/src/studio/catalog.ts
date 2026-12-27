@@ -125,6 +125,7 @@ import Cohorts from "./Cohorts";
 import Funnel from "./Funnel";
 import Forecast from "./Forecast";
 import Hub from "./Hub";
+import Incident from "./Incident";
 export const catalog: {
   tab: string;
   title: string;
@@ -570,4 +571,9 @@ catalog.push({
   title: "Remote debugging hub",
   tab: "Sessions",
   component: Hub,
+});
+catalog.push({
+  title: "Incident investigation",
+  tab: "Sessions",
+  component: Incident,
 });

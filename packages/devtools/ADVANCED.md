@@ -409,3 +409,9 @@ Verify with `bun run test:unit test/next67.test.tsx`.
 Use observeMetrics from @usex/rule-engine-devtools/observe without mounting the development dock. Pass { sampleRate: 0.01, maxPerMinute: 60, limit: 100 } then read observer.snapshot() and call observer.destroy() on shutdown. Only rounded durations, mode, cache state and error flags are stored. No definitions, operands, identifiers, event objects or output values leave the callback. Sampling and a per-minute cap bound retention, but the engine still incurs diagnostics overhead. Measure on representative workloads before rollout.
 
 Verify with `bun run test:unit test/next68.test.tsx`.
+
+### 69. Incident investigation
+
+Sessions → **Incident investigation**. Choose an anchor decision and a time window in seconds. Switch between all nearby calls and the active correlation ID. Expand the incident timeline for timings, failed paths, errors and revision transitions. Add the investigation summary, review and save a local JSON report. IDs and narrative may be sensitive. Inputs and outputs are excluded.
+
+Verify with `bun run test:unit test/next69.test.tsx`.
