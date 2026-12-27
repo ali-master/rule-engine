@@ -13,3 +13,9 @@ Verify with `bun run test:unit test/next01.test.tsx`.
 Performance → **Execution waterfall**. Select the frame and compare the latest 60 runs with same-page tracedFetch requests on a common time axis. Each bar starts at the observed time and shows inclusive elapsed milliseconds. Fact and mutation offsets require the updated core. A tilde marks older subevents with unknown offsets. Requests omit queries and bodies.
 
 Verify with `bun run test:unit test/next02.test.tsx`.
+
+### 3. Live decision stream
+
+Timeline → **Live decision stream**. Newest decisions enter from above. Filter by rule, environment or outcome, hold a snapshot without pausing recording and open a retained row for details. The view renders at most 120 matches. An evicted item cannot be inspected.
+
+Verify with `bun run test:unit test/next03.test.tsx`.

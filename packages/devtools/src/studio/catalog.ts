@@ -67,6 +67,7 @@ import Audit from "./Audit";
 import Gates from "./Gates";
 import Cinema from "./Cinema";
 import Cascade from "./Cascade";
+import Stream from "./Stream";
 export const catalog: {
   tab: string;
   title: string;
@@ -258,4 +259,9 @@ catalog.push({
   title: "Execution waterfall",
   tab: "Performance",
   component: Cascade,
+});
+catalog.push({
+  title: "Live decision stream",
+  tab: "Timeline",
+  component: Stream,
 });
