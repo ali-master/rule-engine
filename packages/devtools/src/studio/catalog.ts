@@ -66,6 +66,7 @@ import Privacy from "./Privacy";
 import Audit from "./Audit";
 import Gates from "./Gates";
 import Cinema from "./Cinema";
+import Cascade from "./Cascade";
 export const catalog: {
   tab: string;
   title: string;
@@ -253,3 +254,8 @@ catalog.push({
 catalog.push({ title: "Audit timeline", tab: "Timeline", component: Audit });
 catalog.push({ title: "CI quality gates", tab: "Insights", component: Gates });
 catalog.push({ title: "Decision cinema", tab: "Debugger", component: Cinema });
+catalog.push({
+  title: "Execution waterfall",
+  tab: "Performance",
+  component: Cascade,
+});

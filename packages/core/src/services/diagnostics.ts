@@ -20,8 +20,9 @@ export interface EvaluationEvent {
   startedAt: number;
   durationMs: number;
   mutationMs: number;
+  mutationOffset?: number;
   cache: "off" | "hit" | "miss";
-  facts: { name: string; durationMs: number; index: number }[];
+  facts: { offset?: number; name: string; durationMs: number; index: number }[];
   steps: TraceStep[][];
   phase: "start" | "complete" | "error";
   result?: unknown;
@@ -90,7 +91,7 @@ export function registerDevelopmentOverride(handler: Override) {
 export class Observation {
   constructor(
     readonly event: EvaluationEvent,
-    private readonly start: number,
+    readonly start: number,
   ) {}
   record(rule: RuleType, steps: TraceStep[] = []) {
     this.event.steps.push(steps);

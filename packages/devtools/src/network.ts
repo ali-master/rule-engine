@@ -1,5 +1,6 @@
 import type { Recorder } from "./runtime";
 interface Entry {
+  at: number;
   id: string;
   method: string;
   path: string;
@@ -38,6 +39,7 @@ export async function tracedFetch(r: Recorder, id: string, request: Request) {
     throw new Error("Expected same-origin URL and opaque ID");
   const req = new Request(request, { redirect: "error" });
   req.headers.set("X-Rule-Trace", id);
+  const at = Date.now();
   const start = performance.now();
   let status = 0;
   try {
@@ -46,6 +48,7 @@ export async function tracedFetch(r: Recorder, id: string, request: Request) {
     return result;
   } finally {
     network(r).push({
+      at,
       id,
       method: req.method,
       path: url.pathname,

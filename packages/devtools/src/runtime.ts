@@ -52,6 +52,7 @@ export interface Run extends Policy {
   environment: string;
   duration: number;
   mutationMs: number;
+  mutationOffset?: number;
   cache: EvaluationEvent["cache"];
   facts: EvaluationEvent["facts"];
   trace: ExecutionTrace;
@@ -410,6 +411,8 @@ export function createRecorder(config: RecordingOptions = {}) {
           : undefined,
         duration: e.durationMs,
         cache: e.cache,
+        mutationOffset:
+          d.includeMutations === false ? undefined : e.mutationOffset,
         mutationMs: d.includeMutations === false ? 0 : e.mutationMs,
         facts:
           d.includeFacts === false ? [] : e.facts.filter((f) => f.index === i),

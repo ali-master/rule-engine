@@ -105,6 +105,7 @@ async function asyncResult<T, R>(
         } finally {
           observation?.event.facts.push({
             name: request,
+            offset: started - observation.start,
             durationMs: performance.now() - started,
             index: Math.max(0, observation.event.steps.length - 1),
           });

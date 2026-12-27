@@ -45,9 +45,15 @@ const schema = z.object({
           instance: natural,
           duration: ms,
           mutationMs: ms,
+          mutationOffset: ms.optional(),
           cache: z.enum(["off", "hit", "miss"]),
           facts: z.array(
-            z.object({ name: str, index: natural, durationMs: ms }),
+            z.object({
+              name: str,
+              offset: ms.optional(),
+              index: natural,
+              durationMs: ms,
+            }),
           ),
           batch: z
             .object({ id: natural, index: natural, size: natural })

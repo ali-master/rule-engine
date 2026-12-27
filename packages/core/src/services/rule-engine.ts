@@ -130,6 +130,7 @@ export class RuleEngine {
       obs.event.resolved = resolved;
       return resolved as I;
     } finally {
+      obs.event.mutationOffset = start - obs.start;
       obs.event.mutationMs = performance.now() - start;
     }
   }
