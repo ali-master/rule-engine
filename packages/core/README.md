@@ -168,7 +168,7 @@ await engine.evaluate(rule, data);
 ```typescript
 // Basic string operations
 { field: "name", operator: "equals", value: "John" }
-{ field: "email", operator: "like", value: "*@gmail.com" }
+{ field: "email", operator: "like", value: "%@gmail.com" }
 { field: "description", operator: "matches", value: "^Product.*" }
 
 // Validation

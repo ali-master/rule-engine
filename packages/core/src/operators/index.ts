@@ -237,6 +237,7 @@ export function isNullOrWhiteSpaceOperator(value: string): boolean {
 }
 
 export function isNumericOperator(value: any): boolean {
+  if (typeof value === "string" && value.trim() === "") return false;
   return !Number.isNaN(Number(value));
 }
 

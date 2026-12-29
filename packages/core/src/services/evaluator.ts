@@ -741,11 +741,14 @@ export class Evaluator<T = any> {
     }
 
     // Evaluate operator
-    const isPassed = operatorStrategy.evaluateAsync
+    const evaluated = operatorStrategy.evaluateAsync
       ? yield () => operatorStrategy.evaluateAsync!(context)
       : operatorStrategy.evaluate(context);
-    if (typeof isPassed !== "boolean")
+    if (typeof evaluated !== "boolean")
       throw new TypeError("Expected a boolean operator result");
+    let isPassed: boolean = evaluated;
+    if (!operatorStrategy.metadata.requiresValue && constraintValue === false)
+      isPassed = !isPassed;
     const value = isPassed as T;
 
     // Format message if provided

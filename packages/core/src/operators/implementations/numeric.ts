@@ -27,6 +27,7 @@ export class NumericOperator extends BaseOperatorStrategy<any, void> {
     }
 
     if (typeof fieldValue === "string") {
+      if (fieldValue.trim() === "") return false;
       const num = Number(fieldValue);
       return !Number.isNaN(num) && Number.isFinite(num);
     }

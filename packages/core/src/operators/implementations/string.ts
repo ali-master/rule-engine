@@ -32,26 +32,49 @@ export class LikeOperator extends BaseOperatorStrategy<string, string> {
     pattern: string,
     caseInsensitive = false,
   ): boolean {
-    // Escape special regex characters except our wildcards
-    const escapedPattern = pattern.replace(/([\\.^$*+?()[\]{}|])/g, "\\$1");
-
-    // Build the regular expression with pattern handling
+    // Build the regular expression while keeping only % and _ as wildcards.
+    // Leading ^, trailing $, and balanced [...] character sets remain supported
+    // for backwards compatibility; every other regex metacharacter is literal.
     let regexStr = "^";
     let i = 0;
 
-    while (i < escapedPattern.length) {
-      const char = escapedPattern[i];
+    while (i < pattern.length) {
+      const char = pattern[i]!;
 
-      if (char === "%" && (i === 0 || escapedPattern[i - 1] !== "\\")) {
+      if (char === "%") {
         // % matches any sequence of characters
         regexStr += ".*";
-      } else if (char === "_" && (i === 0 || escapedPattern[i - 1] !== "\\")) {
+      } else if (char === "_") {
         // _ matches exactly one character
         regexStr += ".";
-      } else if (char === "\\" && i + 1 < escapedPattern.length) {
-        // Handle escaped characters
-        i++;
-        regexStr += escapedPattern[i];
+      } else if (char === "[") {
+        const closingBracket = pattern.indexOf("]", i + 1);
+        if (closingBracket === -1) {
+          regexStr += "\\[";
+        } else {
+          regexStr += pattern.slice(i, closingBracket + 1);
+          i = closingBracket;
+        }
+      } else if (char === "^" && i === 0) {
+        regexStr += "^";
+      } else if (char === "$" && i === pattern.length - 1) {
+        regexStr += "$";
+      } else if (
+        char === "\\" ||
+        char === "]" ||
+        char === "." ||
+        char === "*" ||
+        char === "+" ||
+        char === "?" ||
+        char === "(" ||
+        char === ")" ||
+        char === "{" ||
+        char === "}" ||
+        char === "|" ||
+        char === "^" ||
+        char === "$"
+      ) {
+        regexStr += `\\${char}`;
       } else {
         regexStr += char;
       }
@@ -62,7 +85,6 @@ export class LikeOperator extends BaseOperatorStrategy<string, string> {
 
     return new RegExp(regexStr, caseInsensitive ? "i" : undefined).test(text);
   }
-
   isValidFieldType(value: unknown): value is string {
     return typeof value === "string";
   }
